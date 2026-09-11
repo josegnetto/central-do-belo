@@ -102,6 +102,15 @@ export function resolveByline(authorName: string | null | undefined): {
   return custom ? { name: custom, isDefault: false } : { name: EDITORIAL_BYLINE, isDefault: true };
 }
 
+/** Páginas institucionais — aparecem no rodapé e no menu do celular. */
+export const INSTITUTIONAL_LINKS = [
+  { label: "Sobre", href: "/sobre" },
+  { label: "Contato", href: "/contato" },
+  { label: "Política Editorial", href: "/politica-editorial" },
+  { label: "Política de Privacidade", href: "/politica-de-privacidade" },
+  { label: "Termos de Uso", href: "/termos-de-uso" },
+];
+
 export const DEVELOPER = {
   name: "josegnetto",
   github: "https://github.com/josegnetto",

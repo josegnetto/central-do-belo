@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, INSTITUTIONAL_LINKS } from "@/lib/constants";
 import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
@@ -12,8 +12,29 @@ import { cn } from "@/lib/cn";
 export function Navbar() {
   const [open, setOpen] = useState(false);
 
+  // Com a gaveta aberta, a página atrás não deve rolar junto: no celular isso
+  // faz o conteúdo escapar por baixo do menu enquanto se tenta rolar a lista.
+  useEffect(() => {
+    if (!open) return;
+
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", aoTeclar);
+
+    return () => {
+      document.body.style.overflow = anterior;
+      document.removeEventListener("keydown", aoTeclar);
+    };
+  }, [open]);
+
   return (
-    <header className="shadow-soft-sm sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+    // z-[60] para a gaveta do celular passar por cima do banner de cookies
+    // (z-50), que é irmão do cabeçalho e viria depois na ordem do documento.
+    <header className="shadow-soft-sm sticky top-0 z-[60] border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
         <Logo />
 
@@ -58,12 +79,45 @@ export function Navbar() {
         </div>
       </div>
 
-      {open ? (
-        <div className="menu-enter md:hidden border-t border-line px-4 pb-4 pt-2">
-          <div className="mb-3">
-            <SearchBox />
-          </div>
-          <nav className="flex flex-col gap-1">
+      {/* Fundo escurecido: fecha ao tocar fora e separa a gaveta do conteúdo. */}
+      <div
+        onClick={() => setOpen(false)}
+        aria-hidden
+        className={cn(
+          "fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] transition-opacity duration-300 md:hidden",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+
+      {/* A gaveta fica montada e só desliza para fora da tela: assim a saída
+          também é animada, em vez de o menu sumir de um quadro para o outro.
+          `inert` tira o conteúdo do alcance do teclado enquanto está fechada. */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!open}
+        className={cn(
+          "fixed right-0 top-0 z-50 flex h-dvh w-[min(20rem,85vw)] flex-col border-l border-line bg-paper transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:hidden",
+          open ? "translate-x-0" : "translate-x-full",
+        )}
+      >
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <Logo href={null} />
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Fechar menu"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:bg-paper-muted hover:text-accent active:scale-90"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <SearchBox />
+
+          <nav className="mt-5 flex flex-col gap-1">
             {CATEGORIES.map((category) => (
               <Link
                 key={category.value}
@@ -75,8 +129,27 @@ export function Navbar() {
               </Link>
             ))}
           </nav>
+
+          <div className="mt-6 border-t border-line pt-4">
+            <h2 className="flex items-center gap-2 px-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted">
+              <StarMark className="h-3 w-3" />
+              Institucional
+            </h2>
+            <nav className="mt-2 flex flex-col gap-1">
+              {INSTITUTIONAL_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-sm px-2 py-2 text-sm text-muted transition-all duration-300 hover:translate-x-1 hover:bg-paper-muted hover:text-accent active:translate-x-1 active:bg-paper-muted active:text-accent"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
-      ) : null}
+      </div>
     </header>
   );
 }

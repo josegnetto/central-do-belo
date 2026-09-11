@@ -306,27 +306,6 @@ body {
 }
 
 /* Entrada suave do menu mobile e de outros painéis que aparecem no toque */
-.menu-enter {
-  animation: menu-enter 0.3s var(--ease-smooth);
-}
-
-@keyframes menu-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-enter {
-    animation: none;
-  }
-}
-
 /* O escudo do Belo é quase todo preto e o fundo do site é #0a0a0a: sem
    tratamento, o corpo do escudo some e só sobram o contorno branco e a estrela
    flutuando. O halo claro recorta a silhueta contra o fundo. */

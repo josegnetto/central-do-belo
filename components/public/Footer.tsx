@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
   CATEGORIES,
   DEVELOPER,
+  INSTITUTIONAL_LINKS,
   PARTNERS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -76,13 +77,7 @@ export function Footer() {
                 Institucional
               </h4>
               <ul className="mt-4 flex flex-col items-center gap-2.5 md:items-start">
-                {[
-                  { label: "Sobre", href: "/sobre" },
-                  { label: "Contato", href: "/contato" },
-                  { label: "Política Editorial", href: "/politica-editorial" },
-                  { label: "Política de Privacidade", href: "/politica-de-privacidade" },
-                  { label: "Termos de Uso", href: "/termos-de-uso" },
-                ].map((item) => (
+                {INSTITUTIONAL_LINKS.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
