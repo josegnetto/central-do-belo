@@ -1,5 +1,4 @@
 import { InstagramIcon, XIcon } from "@/components/icons/BrandIcons";
-import { StarMark } from "@/components/ui/StarMark";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 /**
@@ -15,8 +14,9 @@ export function WelcomeStrip() {
   return (
     <div className="border-b border-line bg-paper-muted/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:px-6">
-        <p className="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft sm:tracking-[0.14em]">
-          <StarMark className="h-3 w-3 shrink-0" />
+        {/* Sem estrela aqui: o filete fica logo abaixo do logo do cabeçalho, e a
+            estrela dele cairia exatamente sob a do logo — duas na mesma coluna. */}
+        <p className="flex min-w-0 items-center text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft sm:tracking-[0.14em]">
           <span className="truncate">
             Cobertura independente do Botafogo-PB
             <span className="hidden text-muted md:inline"> — notícias, análises e scout</span>
