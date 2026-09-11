@@ -99,61 +99,63 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <Breadcrumbs
-        items={[
-          { label: "Início", href: "/" },
-          { label: category.label, href: `/${category.slug}` },
-          { label: post.title },
-        ]}
-      />
+      <div className="rise-in">
+        <Breadcrumbs
+          items={[
+            { label: "Início", href: "/" },
+            { label: category.label, href: `/${category.slug}` },
+            { label: post.title },
+          ]}
+        />
 
-      <div className="mt-3">
-        <Badge tone="accent" star>
-          {category.label}
-        </Badge>
-      </div>
-
-      <h1 className="mt-3 text-3xl md:text-4xl font-bold leading-tight text-ink">{post.title}</h1>
-
-      {post.excerpt ? <p className="mt-4 text-lg text-muted">{post.excerpt}</p> : null}
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-line py-3 text-sm text-muted">
-        <span>
-          Por{" "}
-          {byline.isDefault ? (
-            <Link
-              href="/politica-editorial"
-              className="font-semibold text-ink-soft transition-colors hover:text-accent"
-            >
-              {byline.name}
-            </Link>
-          ) : (
-            <span className="font-semibold text-ink-soft">{byline.name}</span>
-          )}{" "}
-          · {formatDate(post.published_at ?? post.created_at)} · {post.reading_time_minutes} min de
-          leitura
-        </span>
-        <ShareButtons url={getPostAbsoluteUrl(post)} title={post.title} />
-      </div>
-
-      {post.cover_image_url ? (
-        <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-sm">
-          <Image
-            src={proxiedCoverPath(post.cover_image_url)}
-            alt={post.title}
-            fill
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="object-cover"
-            style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
-            priority
-          />
+        <div className="mt-3">
+          <Badge tone="accent" star>
+            {category.label}
+          </Badge>
         </div>
-      ) : null}
 
-      <div
-        className="article-body prose prose-lg mt-8 max-w-none prose-headings:font-sans prose-headings:font-bold prose-a:text-accent"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+        <h1 className="mt-3 text-3xl md:text-4xl font-bold leading-tight text-ink">{post.title}</h1>
+
+        {post.excerpt ? <p className="mt-4 text-lg text-muted">{post.excerpt}</p> : null}
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-line py-3 text-sm text-muted">
+          <span>
+            Por{" "}
+            {byline.isDefault ? (
+              <Link
+                href="/politica-editorial"
+                className="font-semibold text-ink-soft transition-colors hover:text-accent"
+              >
+                {byline.name}
+              </Link>
+            ) : (
+              <span className="font-semibold text-ink-soft">{byline.name}</span>
+            )}{" "}
+            · {formatDate(post.published_at ?? post.created_at)} · {post.reading_time_minutes} min de
+            leitura
+          </span>
+          <ShareButtons url={getPostAbsoluteUrl(post)} title={post.title} />
+        </div>
+
+        {post.cover_image_url ? (
+          <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-sm">
+            <Image
+              src={proxiedCoverPath(post.cover_image_url)}
+              alt={post.title}
+              fill
+              sizes="(min-width: 768px) 768px, 100vw"
+              className="object-cover"
+              style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
+              priority
+            />
+          </div>
+        ) : null}
+
+        <div
+          className="article-body prose prose-lg mt-8 max-w-none prose-headings:font-sans prose-headings:font-bold prose-a:text-accent"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </div>
 
       <div className="mt-10">
         <AdSlot slot="article-bottom" className="min-h-24" />

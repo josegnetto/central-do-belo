@@ -6,7 +6,6 @@ import { PostCard } from "@/components/public/PostCard";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { AdSlot } from "@/components/public/AdSlot";
 import { PostGridSkeleton } from "@/components/public/Skeletons";
-import { Reveal } from "@/components/ui/Reveal";
 import { StarMark } from "@/components/ui/StarMark";
 
 export const revalidate = 60;
@@ -34,11 +33,9 @@ async function AllPostsFeed({ searchParams }: { searchParams: PageProps["searchP
         <p className="mt-10 text-muted">Nenhuma publicação ainda.</p>
       ) : (
         <>
-          <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, index) => (
-              <Reveal key={post.id} delay={(index % 3) * 80}>
-                <PostCard post={post} />
-              </Reveal>
+          <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} />
             ))}
           </div>
 

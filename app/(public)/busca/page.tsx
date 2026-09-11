@@ -30,7 +30,7 @@ async function SearchResults({ query }: { query: string }) {
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}

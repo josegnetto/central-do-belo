@@ -126,6 +126,54 @@ body {
   }
 }
 
+/* Entrada das notícias: sobem alguns pixels ganhando opacidade assim que
+   chegam na tela.
+
+   É CSS puro de propósito. A animação começa no instante em que o navegador
+   pinta o elemento — não espera o JavaScript baixar nem a página hidratar —,
+   então acompanha o conteúdo que chega por streaming em vez de segurar tudo
+   invisível até o React assumir. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in,
+.rise-in-stagger > * {
+  animation: rise-in 0.55s var(--ease-smooth) both;
+}
+
+/* Cascata: cada item entra logo depois do anterior, em vez de o bloco inteiro
+   surgir de uma vez. O atraso satura no 6º para a lista não demorar a fechar. */
+.rise-in-stagger > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+.rise-in-stagger > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+.rise-in-stagger > *:nth-child(4) {
+  animation-delay: 210ms;
+}
+.rise-in-stagger > *:nth-child(5) {
+  animation-delay: 280ms;
+}
+.rise-in-stagger > *:nth-child(n + 6) {
+  animation-delay: 350ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .rise-in-stagger > * {
+    animation: none;
+  }
+}
+
 /* Esqueleto de carregamento da home. Enquanto as notícias não chegam do banco,
    a página já desenha a própria estrutura no lugar certo — em vez de tela em
    branco esperando o servidor, o leitor vê o layout na hora e o conteúdo entra

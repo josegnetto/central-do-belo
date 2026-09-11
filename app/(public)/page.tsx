@@ -9,7 +9,6 @@ import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { WelcomeStrip } from "@/components/public/WelcomeStrip";
 import { HomeSkeleton } from "@/components/public/Skeletons";
-import { Reveal } from "@/components/ui/Reveal";
 import { StarMark } from "@/components/ui/StarMark";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { buildWebSiteJsonLd } from "@/lib/seo";
@@ -91,14 +90,14 @@ async function HomeFeed() {
       {/* Manchete + destaques: a primeira tela é notícia, não institucional. */}
       <section className="border-b border-line py-6 md:py-8">
         <div className={hasSidebar ? "grid gap-8 lg:grid-cols-3" : ""}>
-          <div className={hasSidebar ? "lg:col-span-2" : "mx-auto max-w-4xl"}>
+          <div className={hasSidebar ? "rise-in lg:col-span-2" : "rise-in mx-auto max-w-4xl"}>
             <LeadStory post={featured} />
           </div>
 
           {hasSidebar ? (
             <aside className="lg:col-span-1">
               <SectionHeading title="Destaques" />
-              <div className="divide-y divide-line">
+              <div className="rise-in-stagger divide-y divide-line">
                 {sidebar.map((post) => (
                   <Headline key={post.id} post={post} />
                 ))}
@@ -115,11 +114,9 @@ async function HomeFeed() {
       {gridPosts.length > 0 ? (
         <section className="pb-12">
           <SectionHeading title="Últimas publicações" href="/publicacoes" linkLabel="Ver todas" />
-          <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {gridPosts.map((post, index) => (
-              <Reveal key={post.id} delay={(index % 3) * 80}>
-                <PostCard post={post} />
-              </Reveal>
+          <div className="rise-in-stagger mt-6 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {gridPosts.map((post) => (
+              <PostCard key={post.id} post={post} />
             ))}
           </div>
         </section>
