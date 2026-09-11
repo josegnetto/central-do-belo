@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getCategoryBySlug, resolveByline } from "@/lib/constants";
@@ -18,6 +19,7 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { ShareButtons } from "@/components/public/ShareButtons";
 import { RelatedPosts } from "@/components/public/RelatedPosts";
 import { AdSlot } from "@/components/public/AdSlot";
+import { ArticleSkeleton } from "@/components/public/Skeletons";
 import { Badge } from "@/components/ui/Badge";
 
 export const revalidate = 60;
@@ -63,8 +65,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function PostPage({ params }: PageProps) {
-  const { category: categorySlug, slug } = await params;
+/**
+ * Aqui a publicação inteira depende do banco, então o artigo todo entra por
+ * streaming — o cabeçalho do site aparece na hora e o esqueleto segura o
+ * espaço do texto até a consulta voltar.
+ */
+async function Article({ categorySlug, slug }: { categorySlug: string; slug: string }) {
   const category = getCategoryBySlug(categorySlug);
   if (!category) notFound();
 
@@ -83,7 +89,7 @@ export default async function PostPage({ params }: PageProps) {
   ]);
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-8 md:px-6">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -154,6 +160,18 @@ export default async function PostPage({ params }: PageProps) {
       </div>
 
       <RelatedPosts posts={related} />
+    </>
+  );
+}
+
+export default async function PostPage({ params }: PageProps) {
+  const { category: categorySlug, slug } = await params;
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-8 md:px-6">
+      <Suspense fallback={<ArticleSkeleton />}>
+        <Article categorySlug={categorySlug} slug={slug} />
+      </Suspense>
     </article>
   );
 }

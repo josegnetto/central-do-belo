@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATEGORIES, getCategoryBySlug } from "@/lib/constants";
+import { Suspense } from "react";
+import { CATEGORIES, getCategoryBySlug, type CategoryDefinition } from "@/lib/constants";
 import { getPostsByCategory, POSTS_PER_PAGE } from "@/lib/posts";
 import { PostCard } from "@/components/public/PostCard";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { AdSlot } from "@/components/public/AdSlot";
+import { PostGridSkeleton } from "@/components/public/Skeletons";
 import { Reveal } from "@/components/ui/Reveal";
 import { StarMark } from "@/components/ui/StarMark";
 import Link from "next/link";
@@ -31,25 +33,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps) {
-  const { category: categorySlug } = await params;
+/**
+ * Só a grade espera o banco. O título e a descrição da editoria saem do slug
+ * da URL, então vão para a tela junto com o cabeçalho, sem esperar consulta.
+ */
+async function CategoryFeed({
+  category,
+  searchParams,
+}: {
+  category: CategoryDefinition;
+  searchParams: PageProps["searchParams"];
+}) {
   const { page: pageParam } = await searchParams;
-  const category = getCategoryBySlug(categorySlug);
-  if (!category) notFound();
-
   const page = Math.max(1, Number(pageParam) || 1);
   const { posts, total } = await getPostsByCategory(category.value, page);
   const totalPages = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
-      <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: category.label }]} />
-      <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold text-ink">
-        <StarMark className="h-6 w-6" />
-        {category.label}
-      </h1>
-      <p className="mt-1 text-muted">{category.description}</p>
-
+    <>
       {posts.length === 0 ? (
         <p className="mt-10 text-muted">Nenhuma publicação nesta categoria ainda.</p>
       ) : (
@@ -79,6 +80,27 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           ) : null}
         </>
       )}
+    </>
+  );
+}
+
+export default async function CategoryPage({ params, searchParams }: PageProps) {
+  const { category: categorySlug } = await params;
+  const category = getCategoryBySlug(categorySlug);
+  if (!category) notFound();
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
+      <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: category.label }]} />
+      <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold text-ink">
+        <StarMark className="h-6 w-6" />
+        {category.label}
+      </h1>
+      <p className="mt-1 text-muted">{category.description}</p>
+
+      <Suspense fallback={<PostGridSkeleton />}>
+        <CategoryFeed category={category} searchParams={searchParams} />
+      </Suspense>
 
       <div className="mt-12">
         <AdSlot slot="category-bottom" className="min-h-24" />

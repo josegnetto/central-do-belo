@@ -8,7 +8,7 @@ import { LeadStory } from "@/components/public/LeadStory";
 import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { WelcomeStrip } from "@/components/public/WelcomeStrip";
-import { HomeSkeleton } from "@/components/public/HomeSkeleton";
+import { HomeSkeleton } from "@/components/public/Skeletons";
 import { Reveal } from "@/components/ui/Reveal";
 import { StarMark } from "@/components/ui/StarMark";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
