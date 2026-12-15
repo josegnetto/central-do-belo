@@ -198,6 +198,7 @@ export interface FanVote {
   formation: string;
   /** Lista de { slot, playerId }, como é gravada no banco. */
   players: { slot: string; playerId: number }[];
+  captain?: number | null;
 }
 
 export interface CrowdSlot {
@@ -220,6 +221,8 @@ export interface CrowdResult {
   lineup: CrowdSlot[];
   /** Quem mais foi escalado em cada setor, contando todas as formações. */
   byLine: LineRanking[];
+  /** Capitão mais escolhido, entre quem escolheu um. */
+  captain: { playerId: number; share: number } | null;
 }
 
 export function aggregateVotes(votes: FanVote[]): CrowdResult {
@@ -318,5 +321,15 @@ export function aggregateVotes(votes: FanVote[]): CrowdResult {
       .sort((a, b) => b.votes - a.votes),
   }));
 
-  return { total, formations, formation, lineup, byLine };
+  const captainCount = new Map<number, number>();
+  let withCaptain = 0;
+  for (const vote of votes) {
+    if (vote.captain == null) continue;
+    withCaptain += 1;
+    captainCount.set(vote.captain, (captainCount.get(vote.captain) ?? 0) + 1);
+  }
+  const topCaptain = [...captainCount.entries()].sort((a, b) => b[1] - a[1])[0];
+  const captain = topCaptain ? { playerId: topCaptain[0], share: topCaptain[1] / withCaptain } : null;
+
+  return { total, formations, formation, lineup, byLine, captain };
 }

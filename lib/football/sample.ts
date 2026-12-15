@@ -275,6 +275,11 @@ export function sampleFanVotes(count = 412): FanVote[] {
       used.add(playerId);
       return { slot: slot.id, playerId };
     });
-    return { formation, players };
+    const captains = ([[119, 34], [114, 30], [117, 14], [111, 8], [101, 6]] as [number, number][]).filter(([id]) =>
+      used.has(id),
+    );
+    // Uns 15% não escolhem capitão.
+    const captain = captains.length && random() > 0.15 ? pick(captains) : null;
+    return { formation, players, captain };
   });
 }

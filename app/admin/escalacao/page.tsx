@@ -176,6 +176,18 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
               </ul>
             </section>
 
+            {result.captain ? (
+              <section>
+                <h2 className="text-sm font-semibold text-muted">Capitão da torcida</h2>
+                <p className="mt-2 font-display text-xl font-bold text-ink">
+                  {players.get(result.captain.playerId)?.name}{" "}
+                  <span className="text-base font-semibold text-muted">
+                    {pct(result.captain.share)} de quem escolheu capitão
+                  </span>
+                </p>
+              </section>
+            ) : null}
+
             <section>
               <h2 className="text-sm font-semibold text-muted">Mais escalados por setor</h2>
               <p className="mt-1 text-xs text-muted">Contando todas as formações: fatia dos torcedores que puseram o jogador no setor.</p>

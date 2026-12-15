@@ -41,6 +41,7 @@ export type FanLineupRow = {
   fixture_id: number;
   formation: string;
   players: { slot: string; playerId: number }[];
+  captain: number | null;
   voter_hash: string;
   ip_hash: string;
   created_at: string;
@@ -74,10 +75,15 @@ export type Database = {
           p_fixture_id: number;
           p_formation: string;
           p_players: { slot: string; playerId: number }[];
+          p_captain: number | null;
           p_voter_hash: string;
           p_ip_hash: string;
         };
         Returns: string;
+      };
+      fan_lineup_votes: {
+        Args: { p_fixture_id: number };
+        Returns: { formation: string; players: { slot: string; playerId: number }[]; captain: number | null }[];
       };
     };
   };

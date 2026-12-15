@@ -29,7 +29,7 @@ const RED = "#c0231b";
 const INK = "#f4f2ef";
 const MUTED = "#9c9a95";
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -39,20 +39,20 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** Família da fonte Archivo como o next/font a registrou na página. */
-function displayFont(): string {
+export function displayFont(): string {
   const probe = document.querySelector("h1, h2");
   const family = probe ? getComputedStyle(probe).fontFamily : "";
   return family || "Arial, sans-serif";
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+export function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let cut = text;
   while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
   return `${cut}…`;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -197,21 +197,6 @@ export async function renderLineupArt(options: ArtOptions): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Falha ao gerar a imagem."))), "image/png"),
   );
-}
-
-/** Abre o compartilhamento do celular com a imagem; sem suporte, baixa o arquivo. */
-export async function shareOrDownload(blob: Blob, filename: string, text: string): Promise<"shared" | "downloaded"> {
-  const file = new File([blob], filename, { type: "image/png" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: withHost(text) });
-      return "shared";
-    } catch (error) {
-      if ((error as Error).name === "AbortError") return "shared";
-    }
-  }
-  downloadBlob(blob, filename);
-  return "downloaded";
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

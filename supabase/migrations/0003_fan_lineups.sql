@@ -13,6 +13,8 @@ create table if not exists fan_lineups (
   formation text not null check (formation in ('4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '3-4-3', '5-3-2')),
   -- Lista de { "slot": "ataque-1", "playerId": 119 }, sempre com 11 itens.
   players jsonb not null check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) = 11),
+  -- Capitão escolhido pelo torcedor (opcional): id do jogador.
+  captain bigint,
   voter_hash text not null,
   ip_hash text not null,
   created_at timestamptz not null default now(),
@@ -39,6 +41,22 @@ create policy "admin_delete_fan_lineups" on fan_lineups
   to authenticated
   using (true);
 
+-- Leitura pública só do que importa para a soma (formação, jogadores e
+-- capitão), sem os resumos de aparelho e IP. Usada no cartão de compartilhar
+-- ("sintonia com a torcida") e no painel.
+create or replace function fan_lineup_votes(p_fixture_id bigint)
+returns table (formation text, players jsonb, captain bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select formation, players, captain from fan_lineups where fixture_id = p_fixture_id;
+$$;
+
+revoke all on function fan_lineup_votes(bigint) from public;
+grant execute on function fan_lineup_votes(bigint) to anon, authenticated;
+
 -- Grava ou atualiza a escalação de um aparelho. Quem já votou pode trocar a
 -- escalação até o apito (a rota do site barra depois do início do jogo).
 -- Devolve 'ok' ou 'limite' (muitos aparelhos diferentes saindo do mesmo IP).
@@ -46,6 +64,7 @@ create or replace function submit_fan_lineup(
   p_fixture_id bigint,
   p_formation text,
   p_players jsonb,
+  p_captain bigint,
   p_voter_hash text,
   p_ip_hash text
 )
@@ -69,11 +88,12 @@ begin
     end if;
   end if;
 
-  insert into fan_lineups (fixture_id, formation, players, voter_hash, ip_hash)
-  values (p_fixture_id, p_formation, p_players, p_voter_hash, p_ip_hash)
+  insert into fan_lineups (fixture_id, formation, players, captain, voter_hash, ip_hash)
+  values (p_fixture_id, p_formation, p_players, p_captain, p_voter_hash, p_ip_hash)
   on conflict (fixture_id, voter_hash)
   do update set formation = excluded.formation,
                 players = excluded.players,
+                captain = excluded.captain,
                 ip_hash = excluded.ip_hash,
                 updated_at = now();
 
@@ -81,5 +101,5 @@ begin
 end;
 $$;
 
-revoke all on function submit_fan_lineup(bigint, text, jsonb, text, text) from public;
-grant execute on function submit_fan_lineup(bigint, text, jsonb, text, text) to anon, authenticated;
+revoke all on function submit_fan_lineup(bigint, text, jsonb, bigint, text, text) from public;
+grant execute on function submit_fan_lineup(bigint, text, jsonb, bigint, text, text) to anon, authenticated;

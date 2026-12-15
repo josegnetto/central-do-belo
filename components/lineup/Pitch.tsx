@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 export interface PitchSpot {
   slot: Slot;
   player?: { name: string; number: number } | null;
+  captain?: boolean;
   /** Texto pequeno abaixo do nome, como "62%" na escalação da torcida. */
   note?: string;
 }
@@ -80,13 +81,13 @@ export function Pitch({
     >
       <PitchLines />
 
-      {spots.map(({ slot, player, note }) => {
+      {spots.map(({ slot, player, note, captain }) => {
         const selected = selectedSlot === slot.id;
         const content = (
           <>
             <span
               className={cn(
-                "flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-black transition-all duration-200 sm:h-12 sm:w-12 sm:text-base",
+                "relative flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-black transition-all duration-200 sm:h-12 sm:w-12 sm:text-base",
                 player
                   ? "bg-accent-deep text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.9)] ring-2 ring-white/80"
                   : "border-2 border-dashed border-white/45 bg-black/35 text-white/70",
@@ -94,6 +95,14 @@ export function Pitch({
               )}
             >
               {player ? player.number : <Plus aria-hidden className="h-4 w-4" />}
+              {captain ? (
+                <span
+                  aria-label="Capitão"
+                  className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-400 font-display text-[0.65rem] font-black text-black ring-2 ring-black/60"
+                >
+                  C
+                </span>
+              ) : null}
             </span>
             <span
               className={cn(

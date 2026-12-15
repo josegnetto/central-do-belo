@@ -1,7 +1,6 @@
 import { createClient as createPublicClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/types";
-import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 import { FORMATIONS, FORMATION_IDS, type FanVote, type SquadPlayer } from "./lineup";
 import { sampleFanVotes } from "./sample";
@@ -13,6 +12,7 @@ export const submissionSchema = z.object({
   players: z
     .array(z.object({ slot: z.string().max(20), playerId: z.number().int().positive() }))
     .length(11),
+  captain: z.number().int().positive().nullable().optional(),
 });
 
 export type Submission = z.infer<typeof submissionSchema>;
@@ -29,6 +29,7 @@ export function checkLineup(submission: Submission, squad: SquadPlayer[]): strin
   }
   const ids = submission.players.map((p) => p.playerId);
   if (new Set(ids).size !== ids.length) return "Um jogador aparece duas vezes.";
+  if (submission.captain != null && !ids.includes(submission.captain)) return "O capitão precisa estar em campo.";
   const squadIds = new Set(squad.map((p) => p.id));
   if (ids.some((id) => !squadIds.has(id))) return "Há um jogador que não é do elenco.";
   return null;
@@ -62,13 +63,11 @@ export async function submitFanLineup(
 ): Promise<SubmitStatus> {
   if (!isSupabaseConfigured()) return "nao_gravado";
 
-  const supabase = createPublicClient<Database>(getSupabaseUrl(), getSupabaseAnonKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await supabase.rpc("submit_fan_lineup", {
+  const { data, error } = await publicClient().rpc("submit_fan_lineup", {
     p_fixture_id: submission.fixtureId,
     p_formation: submission.formation,
     p_players: submission.players,
+    p_captain: submission.captain ?? null,
     p_voter_hash: await sha256(`${voterId}|${salt()}`),
     p_ip_hash: await sha256(`${ip}|${salt()}`),
   });
@@ -83,21 +82,34 @@ export async function submitFanLineup(
 
 export interface FanVotesResult {
   votes: FanVote[];
-  /** "exemplo" quando ainda não há voto real e o painel mostra votos inventados. */
+  /** "exemplo" quando ainda não há voto real e o site mostra votos inventados. */
   source: "banco" | "exemplo";
 }
 
+function publicClient() {
+  return createPublicClient<Database>(getSupabaseUrl(), getSupabaseAnonKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+// Cache curto por instância do Worker: o cartão de compartilhar consulta a
+// soma a cada abertura, e ela não precisa estar atualizada ao segundo.
+const cache = new Map<number, { at: number; value: FanVotesResult }>();
+const CACHE_MS = 60_000;
+
 export async function getFanVotes(fixtureId: number): Promise<FanVotesResult> {
+  const hit = cache.get(fixtureId);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+
+  let value: FanVotesResult = IS_SAMPLE_DATA
+    ? { votes: sampleFanVotes(), source: "exemplo" }
+    : { votes: [], source: "banco" };
+
   if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("fan_lineups")
-      .select("formation, players")
-      .eq("fixture_id", fixtureId)
-      .limit(20000);
-    if (!error && data && data.length > 0) {
-      return { votes: data as FanVote[], source: "banco" };
-    }
+    const { data, error } = await publicClient().rpc("fan_lineup_votes", { p_fixture_id: fixtureId });
+    if (!error && data && data.length > 0) value = { votes: data as FanVote[], source: "banco" };
   }
-  return IS_SAMPLE_DATA ? { votes: sampleFanVotes(), source: "exemplo" } : { votes: [], source: "banco" };
+
+  cache.set(fixtureId, { at: Date.now(), value });
+  return value;
 }

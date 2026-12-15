@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Eraser, Loader2, Send, Share2, X } from "lucide-react";
+import { Check, Eraser, Loader2, Send, Share2, Star, X } from "lucide-react";
 import {
   DEFAULT_FORMATION,
   FORMATIONS,
@@ -14,7 +14,7 @@ import {
   type SquadPlayer,
 } from "@/lib/football/lineup";
 import { Pitch } from "@/components/lineup/Pitch";
-import { renderLineupArt, shareOrDownload } from "@/components/lineup/lineup-art";
+import { ShareSheet } from "@/components/lineup/ShareSheet";
 import { cn } from "@/lib/cn";
 
 export interface BuilderMatch {
@@ -26,6 +26,7 @@ export interface BuilderMatch {
 interface SavedDraft {
   formation: string;
   picks: Picks;
+  captain?: number | null;
   sent: boolean;
 }
 
@@ -153,11 +154,13 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
   const [formation, setFormation] = useState(draft?.formation ?? DEFAULT_FORMATION);
   const [picks, setPicks] = useState<Picks>(draft?.picks ?? {});
   const [sent, setSent] = useState(draft?.sent ?? false);
+  const [captain, setCaptain] = useState<number | null>(draft?.captain ?? null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(() =>
     firstEmpty(draft?.picks ?? {}, draft?.formation ?? DEFAULT_FORMATION),
   );
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [busy, setBusy] = useState<"share" | "send" | null>(null);
+  const [busy, setBusy] = useState<"send" | null>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   const byId = useMemo(() => new Map(squad.map((p) => [p.id, p])), [squad]);
@@ -168,11 +171,11 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey(match.fixtureId), JSON.stringify({ formation, picks, sent }));
+      localStorage.setItem(storageKey(match.fixtureId), JSON.stringify({ formation, picks, captain, sent }));
     } catch {
       // Navegação anônima ou armazenamento bloqueado: o montador segue funcionando.
     }
-  }, [formation, picks, sent, match.fixtureId]);
+  }, [formation, picks, captain, sent, match.fixtureId]);
 
   function changed() {
     setSent(false);
@@ -220,9 +223,17 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
     changed();
   }
 
+  function toggleCaptain() {
+    if (!selectedSlot || picks[selectedSlot] === undefined) return;
+    const id = picks[selectedSlot];
+    setCaptain((current) => (current === id ? null : id));
+    changed();
+  }
+
   function removeSelected() {
     if (!selectedSlot) return;
     const next = { ...picks };
+    if (next[selectedSlot] === captain) setCaptain(null);
     delete next[selectedSlot];
     setPicks(next);
     changed();
@@ -230,39 +241,9 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
 
   function clearAll() {
     setPicks({});
+    setCaptain(null);
     setSelectedSlot(firstEmpty({}, formation));
     changed();
-  }
-
-  async function share() {
-    setBusy("share");
-    setMessage(null);
-    try {
-      const blob = await renderLineupArt({
-        format: "story",
-        heading: "Minha escalação",
-        matchLine: match.matchLine,
-        details: match.details,
-        formation,
-        players: slots
-          .filter((slot) => picks[slot.id] !== undefined)
-          .map((slot) => {
-            const player = byId.get(picks[slot.id])!;
-            return { x: slot.x, y: slot.y, name: player.name, number: player.number };
-          }),
-        footer: "Monte a sua em {site}/escalacao",
-      });
-      const result = await shareOrDownload(
-        blob,
-        "minha-escalacao-cdb.png",
-        `Minha escalação do Belo para ${match.matchLine}. Monte a sua: https://{site}/escalacao`,
-      );
-      if (result === "downloaded") setMessage({ tone: "ok", text: "Imagem salva. É só postar!" });
-    } catch {
-      setMessage({ tone: "error", text: "Não deu para gerar a imagem. Tente de novo." });
-    } finally {
-      setBusy(null);
-    }
   }
 
   async function send() {
@@ -276,6 +257,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
           fixtureId: match.fixtureId,
           formation,
           players: slots.map((slot) => ({ slot: slot.id, playerId: picks[slot.id] })),
+          captain,
         }),
       });
       const data = (await response.json()) as { ok: boolean; stored?: boolean; error?: string };
@@ -299,7 +281,11 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
 
   const spots = slots.map((slot) => {
     const player = picks[slot.id] !== undefined ? byId.get(picks[slot.id]) : undefined;
-    return { slot, player: player ? { name: player.name, number: player.number } : null };
+    return {
+      slot,
+      player: player ? { name: player.name, number: player.number } : null,
+      captain: player !== undefined && player.id === captain,
+    };
   });
 
   const list = (
@@ -351,6 +337,20 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
               {selected && picks[selected.id] !== undefined ? (
                 <button
                   type="button"
+                  onClick={toggleCaptain}
+                  aria-pressed={captain === picks[selected.id]}
+                  className={cn(
+                    "flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold hover:text-accent",
+                    captain === picks[selected.id] ? "text-yellow-400" : "text-ink-soft",
+                  )}
+                >
+                  <Star aria-hidden className={cn("h-3.5 w-3.5", captain === picks[selected.id] && "fill-current")} />
+                  Capitão
+                </button>
+              ) : null}
+              {selected && picks[selected.id] !== undefined ? (
+                <button
+                  type="button"
                   onClick={removeSelected}
                   className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-ink-soft hover:text-accent"
                 >
@@ -371,16 +371,19 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
             </div>
           </div>
 
-          <p className="mt-2 text-xs text-muted lg:hidden">Toque numa posição do campo para escolher o jogador.</p>
+          <p className="mt-2 text-xs text-muted">
+            <span className="lg:hidden">Toque numa posição do campo para escolher o jogador. </span>
+            Toque num jogador em campo e em <span className="text-ink-soft">Capitão</span> para dar a braçadeira.
+          </p>
 
           <div className="mt-5 grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={share}
+              onClick={() => setShareOpen(true)}
               disabled={!complete || busy !== null}
               className="kicker inline-flex items-center justify-center gap-2 border border-line px-4 py-3.5 text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {busy === "share" ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Share2 aria-hidden className="h-4 w-4" />}
+              <Share2 aria-hidden className="h-4 w-4" />
               Compartilhar
             </button>
             <button
@@ -471,6 +474,20 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
         </div>
         <div className="overflow-y-auto px-4 py-4">{list}</div>
       </div>
+
+      {complete ? (
+        <ShareSheet
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          fixtureId={match.fixtureId}
+          matchLine={match.matchLine}
+          details={match.details}
+          formation={formation}
+          picks={picks}
+          captain={captain}
+          squad={squad}
+        />
+      ) : null}
     </div>
   );
 }
