@@ -24,14 +24,6 @@ import { cn } from "@/lib/cn";
 
 const LINE_TAG = { gol: "GOL", defesa: "DEF", meio: "MEI", ataque: "ATA" } as const;
 
-/** Fundos de exemplo da prévia, só para mostrar que o adesivo não tem fundo. */
-const SAMPLE_BACKGROUND: Record<StickerColor, string> = {
-  branco:
-    "radial-gradient(60% 30% at 20% 8%, rgba(255,236,200,.55), transparent 70%), radial-gradient(50% 25% at 85% 12%, rgba(255,220,180,.4), transparent 70%), linear-gradient(180deg, #33405c 0%, #6b5a6e 38%, #3c5a35 39%, #26401f 100%)",
-  preto:
-    "radial-gradient(70% 35% at 70% 10%, rgba(255,255,255,.8), transparent 70%), linear-gradient(180deg, #a9cdea 0%, #dbe9f3 45%, #9cc27c 46%, #6f9c51 100%)",
-};
-
 type Mode = "adesivo" | "card";
 
 function pct(n: number) {
@@ -339,15 +331,17 @@ export function ShareSheet({
         </div>
 
         <div className="grid flex-1 gap-5 overflow-y-auto p-4 md:grid-cols-[minmax(0,19rem)_1fr] md:gap-8 md:p-6">
-          {/* Prévia. No adesivo, o fundo é só de exemplo (ou a foto do torcedor). */}
+          {/* Prévia. O adesivo aparece direto sobre a janela, sem moldura, para já
+              parecer o que é: transparente. O preto ganha um fundo claro para dar
+              para ver; com a foto do torcedor, ela vira o fundo. */}
           <div className="flex flex-col items-center gap-2">
             <div
-              className="relative aspect-[9/16] h-[44dvh] overflow-hidden border border-line bg-[#111] bg-cover bg-center md:h-auto md:w-full"
-              style={
-                mode === "adesivo"
-                  ? { backgroundImage: photo ? `url(${photo.url})` : SAMPLE_BACKGROUND[color] }
-                  : undefined
-              }
+              className={cn(
+                "relative aspect-[9/16] h-[44dvh] overflow-hidden bg-cover bg-center md:h-auto md:w-full",
+                mode !== "adesivo" && "border border-line bg-[#111]",
+                mode === "adesivo" && !photo && color === "preto" && "bg-[#ece9e4]",
+              )}
+              style={mode === "adesivo" && photo ? { backgroundImage: `url(${photo.url})` } : undefined}
             >
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -369,8 +363,7 @@ export function ShareSheet({
             </div>
             {mode === "adesivo" ? (
               <p className="text-center text-xs text-muted">
-                {photo ? "Prévia na sua foto." : "Fundo só de exemplo."} O adesivo é transparente: no Instagram, o fundo é a
-                foto que você escolher.
+                Sem fundo: no Instagram, o adesivo fica por cima da foto que você escolher.
               </p>
             ) : null}
           </div>
