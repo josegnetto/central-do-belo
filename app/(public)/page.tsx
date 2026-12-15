@@ -4,15 +4,24 @@ import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { getHomePosts } from "@/lib/posts";
 import { PostCard } from "@/components/public/PostCard";
-import { LeadStory } from "@/components/public/LeadStory";
+import { HeroCarousel, type HeroSlide } from "@/components/public/HeroCarousel";
 import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { WelcomeStrip } from "@/components/public/WelcomeStrip";
 import { HomeSkeleton } from "@/components/public/Skeletons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME, type CategoryDefinition } from "@/lib/constants";
+import {
+  CATEGORIES,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  getCategoryByValue,
+  type CategoryDefinition,
+} from "@/lib/constants";
 import type { PostListItem } from "@/lib/supabase/types";
-import { buildWebSiteJsonLd } from "@/lib/seo";
+import { buildWebSiteJsonLd, getPostUrlPath } from "@/lib/seo";
+import { formatRelativeTime } from "@/lib/format";
+import { coverObjectPosition } from "@/lib/cover-framing";
+import { proxiedCoverPath } from "@/lib/image-proxy";
 
 export const revalidate = 60;
 
@@ -21,8 +30,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const HERO_SIZE = 4;
 const RAIL_SIZE = 4;
 const POSTS_PER_SECTION = 3;
+
+function toHeroSlide(post: PostListItem): HeroSlide {
+  const category = getCategoryByValue(post.category);
+  const publishedAt = post.published_at ?? post.created_at;
+  return {
+    id: post.id,
+    href: getPostUrlPath(post),
+    title: post.title,
+    excerpt: post.excerpt,
+    categoryLabel: category.label,
+    categoryHref: `/${category.slug}`,
+    publishedAt,
+    relativeTime: formatRelativeTime(publishedAt),
+    readingMinutes: post.reading_time_minutes,
+    imageSrc: post.cover_image_url ? proxiedCoverPath(post.cover_image_url) : null,
+    imagePosition: coverObjectPosition(post.cover_image_url),
+  };
+}
 
 function WebSiteJsonLd() {
   return (
@@ -63,9 +91,8 @@ function EditoriaSection({ category, posts }: { category: CategoryDefinition; po
  */
 async function HomeFeed() {
   const posts = await getHomePosts();
-  const [featured, ...rest] = posts;
 
-  if (!featured) {
+  if (posts.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-24 text-center md:px-6">
         <h1 className="text-2xl font-bold text-ink">{SITE_NAME}</h1>
@@ -76,8 +103,10 @@ async function HomeFeed() {
     );
   }
 
+  const hero = posts.slice(0, HERO_SIZE);
+  const rest = posts.slice(HERO_SIZE);
   const rail = rest.slice(0, RAIL_SIZE);
-  const shown = new Set([featured.id, ...rail.map((post) => post.id)]);
+  const shown = new Set([...hero, ...rail].map((post) => post.id));
 
   // Cada editoria mostra as próximas publicações dela que ainda não apareceram
   // na manchete nem nos destaques. Só ganha seção própria quem tem material
@@ -105,9 +134,7 @@ async function HomeFeed() {
 
   return (
     <>
-      <div className="rise-in">
-        <LeadStory post={featured} />
-      </div>
+      <HeroCarousel slides={hero.map(toHeroSlide)} />
 
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         {rail.length > 0 ? (

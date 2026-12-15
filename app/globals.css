@@ -97,23 +97,86 @@ h4 {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Aproximação lenta da foto da manchete. */
-.ken-burns {
-  animation: ken-burns 18s ease-out both;
+/* Carrossel de manchetes. As animações valem só para o slide ativo
+   ([data-active="true"]): quando ele volta a ficar ativo, o atributo muda e
+   todas recomeçam do zero. */
+
+/* A foto se aproxima devagar durante todo o tempo em que a manchete está no ar. */
+[data-active="true"] .hero-zoom {
+  animation: hero-zoom 9s linear both;
 }
 
-@keyframes ken-burns {
+@keyframes hero-zoom {
   from {
-    transform: scale(1.08);
+    transform: scale(1.02);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.12);
+  }
+}
+
+/* O título sobe palavra por palavra de dentro de uma máscara. */
+[data-active="true"] .hero-word {
+  animation: hero-word 0.8s var(--ease-smooth) both;
+}
+
+@keyframes hero-word {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* O filete vermelho se desenha de cima para baixo. */
+[data-active="true"] .hero-rule {
+  animation: hero-rule 0.9s var(--ease-smooth) both;
+}
+
+@keyframes hero-rule {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+[data-active="true"] .hero-rise {
+  animation: rise-in 0.7s var(--ease-smooth) both;
+}
+
+/* Barrinha de progresso: a duração vem do componente, e o fim da animação é
+   o que dispara a troca de manchete. */
+.hero-progress {
+  animation-name: hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ken-burns {
+  [data-active="true"] .hero-zoom,
+  [data-active="true"] .hero-word,
+  [data-active="true"] .hero-rule,
+  [data-active="true"] .hero-rise {
     animation: none;
+  }
+
+  /* Sem animação a barra não termina, então não há troca automática; ela
+     fica cheia só para indicar qual manchete está na tela. */
+  .hero-progress {
+    animation: none;
+    transform: scaleX(1);
   }
 }
 
