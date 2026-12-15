@@ -10,6 +10,7 @@ import { AdSlot } from "@/components/public/AdSlot";
 import { IntroBand } from "@/components/public/IntroBand";
 import { HomeSkeleton } from "@/components/public/Skeletons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { CardRail } from "@/components/ui/CardRail";
 import {
   CATEGORIES,
   SITE_DESCRIPTION,
@@ -75,11 +76,11 @@ function EditoriaSection({ category, posts }: { category: CategoryDefinition; po
         </Link>
       </div>
 
-      <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <CardRail label={category.label} className="mt-8">
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
-      </div>
+      </CardRail>
     </section>
   );
 }
@@ -139,15 +140,11 @@ async function HomeFeed() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         {rail.length > 0 ? (
           <section aria-label="Destaques" className="py-10 md:py-12">
-            {/* No celular a faixa rola de lado, como um carrossel; do tablet
-                para cima vira grade. */}
-            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+            <CardRail columns={4}>
               {rail.map((post, index) => (
-                <div key={post.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
-                  <Headline post={post} position={index + 1} />
-                </div>
+                <Headline key={post.id} post={post} position={index + 1} />
               ))}
-            </div>
+            </CardRail>
           </section>
         ) : null}
 
@@ -162,11 +159,11 @@ async function HomeFeed() {
         {leftovers.length > 0 ? (
           <section className="border-t border-line py-12 md:py-16">
             <SectionTitle eyebrow="Continue lendo" label="Mais publicações" />
-            <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <CardRail label="Mais publicações" className="mt-8">
               {leftovers.map((post) => (
                 <PostCard key={post.id} post={post} />
               ))}
-            </div>
+            </CardRail>
           </section>
         ) : null}
 

@@ -13,7 +13,7 @@ export function PostCard({ post }: { post: PostListItem }) {
   const publishedAt = post.published_at ?? post.created_at;
 
   return (
-    <article className="card-glow group relative flex flex-col overflow-hidden border border-line border-t-2 border-t-accent bg-paper-muted/50">
+    <article className="card-glow group relative flex h-full flex-col overflow-hidden border border-line border-t-2 border-t-accent bg-paper-muted/50">
       <div className="shine-sweep relative aspect-[16/10] w-full overflow-hidden bg-paper-muted">
         {post.cover_image_url ? (
           <Image

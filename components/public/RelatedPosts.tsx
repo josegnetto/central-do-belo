@@ -1,5 +1,6 @@
 import type { PostRow } from "@/lib/supabase/types";
 import { PostCard } from "@/components/public/PostCard";
+import { CardRail } from "@/components/ui/CardRail";
 import { StarMark } from "@/components/ui/StarMark";
 
 export function RelatedPosts({ posts }: { posts: PostRow[] }) {
@@ -11,11 +12,11 @@ export function RelatedPosts({ posts }: { posts: PostRow[] }) {
         <StarMark className="h-4 w-4" />
         Notícias relacionadas
       </h2>
-      <div className="rise-in-stagger mt-5 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
+      <CardRail label="Notícias relacionadas" className="mt-5">
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}
-      </div>
+      </CardRail>
     </section>
   );
 }

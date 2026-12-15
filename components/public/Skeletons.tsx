@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { CardRail } from "@/components/ui/CardRail";
 
 /**
  * Esqueletos de carregamento das páginas que dependem do banco.
@@ -109,12 +110,12 @@ export function HomeSkeleton() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <div className="-mx-4 flex gap-5 overflow-hidden px-4 py-10 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:px-0 md:py-12 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="w-[78%] shrink-0 sm:w-[45%] md:w-auto">
-              <HeadlineSkeleton />
-            </div>
-          ))}
+        <div className="py-10 md:py-12">
+          <CardRail columns={4}>
+            {Array.from({ length: 4 }, (_, index) => (
+              <HeadlineSkeleton key={index} />
+            ))}
+          </CardRail>
         </div>
 
         <div className="border-t border-line py-12 md:py-16">
@@ -123,7 +124,11 @@ export function HomeSkeleton() {
             <Block className="mt-4 h-10 w-64 max-w-full md:h-12" />
             <Block className="mt-4 h-3 w-72 max-w-full" />
           </div>
-          <PostGridSkeleton count={3} />
+          <CardRail className="mt-8">
+            {Array.from({ length: 3 }, (_, index) => (
+              <PostCardSkeleton key={index} />
+            ))}
+          </CardRail>
         </div>
       </div>
     </div>
