@@ -8,6 +8,7 @@ import { HeroCarousel, type HeroSlide } from "@/components/public/HeroCarousel";
 import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { IntroBand } from "@/components/public/IntroBand";
+import { MatchCenter } from "@/components/football/MatchCenter";
 import { HomeSkeleton } from "@/components/public/Skeletons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CardRail } from "@/components/ui/CardRail";
@@ -149,6 +150,8 @@ async function HomeFeed() {
             </CardRail>
           </section>
         ) : null}
+
+        <MatchCenter />
 
         <div className="pb-10">
           <AdSlot slot="home-top" className="min-h-24" />

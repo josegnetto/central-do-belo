@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { CATEGORIES, INSTITUTIONAL_LINKS } from "@/lib/constants";
+import { CATEGORIES, INSTITUTIONAL_LINKS, MATCH_LINKS } from "@/lib/constants";
 import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
+import { NewPill } from "@/components/ui/NewPill";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
@@ -48,6 +49,16 @@ export function Navbar() {
               className="nav-underline py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
             >
               {category.label}
+            </Link>
+          ))}
+          <span aria-hidden className="h-4 w-px bg-line" />
+          {MATCH_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="nav-underline py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+            >
+              {item.label}
             </Link>
           ))}
         </nav>
@@ -137,6 +148,27 @@ export function Navbar() {
                 </Link>
               ))}
             </nav>
+
+            <div className="mt-6 border-t border-line pt-4">
+              <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-ink-soft">
+                <StarMark className="h-3 w-3" />
+                Belo em campo
+                <NewPill />
+              </h2>
+              <nav className="mt-2 flex flex-col gap-1">
+                {MATCH_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-sm px-2 py-2.5 transition-all duration-300 hover:translate-x-1 hover:bg-paper-muted active:translate-x-1 active:bg-paper-muted active:scale-[0.98]"
+                  >
+                    <span className="block text-sm font-medium text-ink-soft">{item.label}</span>
+                    <span className="block text-xs text-muted">{item.description}</span>
+                  </Link>
+                ))}
+              </nav>
+            </div>
 
             <div className="mt-6 border-t border-line pt-4">
               <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-ink-soft">

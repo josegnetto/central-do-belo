@@ -45,6 +45,12 @@ export default function SobrePage() {
           </li>
         </ul>
         <p>
+          Também acompanhamos o Belo dentro de campo: o{" "}
+          <Link href="/calendario">calendário de jogos</Link>, com data, horário e estádio de cada
+          partida, e a <Link href="/tabela">tabela de classificação</Link> das competições que o
+          clube disputa.
+        </p>
+        <p>
           Somos um veículo <strong>independente</strong>, sem vínculo oficial com o Botafogo-PB. As
           opiniões publicadas aqui são de responsabilidade dos nossos autores e não representam o
           clube.

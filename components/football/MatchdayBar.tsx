@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { CalendarDays, ChevronRight, ListOrdered } from "lucide-react";
+import {
+  COMPETITIONS,
+  IS_SAMPLE_DATA,
+  formatKickoffTime,
+  formatRelativeMatchDay,
+  getSpotlight,
+} from "@/lib/football";
+import { TeamCrest } from "@/components/football/TeamCrest";
+import { KickoffStatus } from "@/components/football/KickoffStatus";
+import { cn } from "@/lib/cn";
+
+/**
+ * Faixa logo abaixo do cabeçalho, em todas as páginas públicas, com o próximo
+ * jogo do Belo. No dia do jogo ela fica vermelha e ganha a contagem para o
+ * apito inicial. Tocar no confronto leva ao calendário; do tablet para cima,
+ * os atalhos de calendário e tabela ficam à direita.
+ */
+export async function MatchdayBar() {
+  const spotlight = await getSpotlight();
+  if (!spotlight) return null;
+
+  const { fixture: next, isMatchday: matchday } = spotlight;
+  const competition = COMPETITIONS[next.competition];
+
+  return (
+    <div
+      className={cn(
+        "relative border-b",
+        matchday ? "border-accent-deep bg-accent-deep text-white" : "border-line bg-paper-muted text-ink-soft",
+      )}
+    >
+      <div className="mx-auto flex h-11 max-w-6xl items-center gap-3 px-4 text-sm md:px-6">
+        <span
+          className={cn(
+            "shrink-0 font-display text-xs font-bold",
+            matchday ? "rounded-sm bg-white px-2 py-1 text-accent-deep" : "text-accent",
+          )}
+        >
+          {matchday ? "Dia de jogo" : "Próximo jogo"}
+        </span>
+
+        <Link
+          href="/calendario"
+          className="group flex min-w-0 shrink-0 items-center gap-2 font-display sm:shrink font-bold before:absolute before:inset-0 before:content-[''] md:before:content-none"
+          aria-label={`${next.home.name} x ${next.away.name}, ${formatRelativeMatchDay(next.kickoff)} às ${formatKickoffTime(next.kickoff)}. Ver calendário`}
+        >
+          <TeamCrest team={next.home} size="xs" />
+          <span className="truncate">
+            <span className="sm:hidden">{next.home.short}</span>
+            <span className="hidden sm:inline">{next.home.name}</span>
+            <span className={cn("mx-1.5 font-normal", matchday ? "text-white/70" : "text-muted")}>×</span>
+            <span className="sm:hidden">{next.away.short}</span>
+            <span className="hidden sm:inline">{next.away.name}</span>
+          </span>
+          <TeamCrest team={next.away} size="xs" />
+        </Link>
+
+        <span className={cn("hidden shrink-0 lg:inline", matchday ? "text-white/80" : "text-muted")}>
+          {competition.shortName} · {next.round} · {next.venue}
+        </span>
+
+        {/* No celular, em dia de jogo, o "Hoje" já está dito no selo vermelho. */}
+        <span className={cn("shrink-0 whitespace-nowrap", matchday ? "text-white/90" : "text-ink-soft")}>
+          <span className={matchday ? "hidden sm:inline" : undefined}>{formatRelativeMatchDay(next.kickoff)}, </span>
+          {formatKickoffTime(next.kickoff)}
+        </span>
+
+        <span className={cn("hidden font-semibold sm:inline", matchday ? "text-white" : "text-ink")}>
+          <KickoffStatus kickoff={next.kickoff} />
+        </span>
+
+        {IS_SAMPLE_DATA ? (
+          <span
+            title="Dados de exemplo"
+            className={cn(
+              "hidden shrink-0 rounded-sm border px-1.5 py-0.5 text-[0.65rem] xl:inline",
+              matchday ? "border-white/40 text-white/80" : "border-line text-muted",
+            )}
+          >
+            exemplo
+          </span>
+        ) : null}
+
+        <nav aria-label="Jogos e tabela" className="ml-auto hidden items-center gap-1 md:flex">
+          <Link
+            href="/calendario"
+            className={cn(
+              "flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
+              matchday ? "hover:bg-white/15" : "hover:bg-paper hover:text-accent",
+            )}
+          >
+            <CalendarDays aria-hidden className="h-3.5 w-3.5" />
+            Calendário
+          </Link>
+          <Link
+            href="/tabela"
+            className={cn(
+              "flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
+              matchday ? "hover:bg-white/15" : "hover:bg-paper hover:text-accent",
+            )}
+          >
+            <ListOrdered aria-hidden className="h-3.5 w-3.5" />
+            Tabela
+          </Link>
+        </nav>
+
+        <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 md:hidden" />
+      </div>
+    </div>
+  );
+}

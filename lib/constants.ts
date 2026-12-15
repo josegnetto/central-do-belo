@@ -102,6 +102,15 @@ export function resolveByline(authorName: string | null | undefined): {
   return custom ? { name: custom, isDefault: false } : { name: EDITORIAL_BYLINE, isDefault: true };
 }
 
+/**
+ * Páginas de jogos e classificação ("Belo em campo"). Aparecem no cabeçalho,
+ * no menu do celular e no rodapé, com o selo "Novo" enquanto forem novidade.
+ */
+export const MATCH_LINKS = [
+  { label: "Calendário", href: "/calendario", description: "Próximos jogos e resultados" },
+  { label: "Tabela", href: "/tabela", description: "Classificação do Paraibano e da Série C" },
+];
+
 /** Páginas institucionais — aparecem no rodapé e no menu do celular. */
 export const INSTITUTIONAL_LINKS = [
   { label: "Sobre", href: "/sobre" },

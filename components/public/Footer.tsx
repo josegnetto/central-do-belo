@@ -4,6 +4,7 @@ import {
   CATEGORIES,
   DEVELOPER,
   INSTITUTIONAL_LINKS,
+  MATCH_LINKS,
   PARTNERS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -66,6 +67,22 @@ export function Footer() {
                       className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {category.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-base font-bold text-ink">Belo em campo</h4>
+              <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
+                {MATCH_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
+                    >
+                      {item.label}
                     </Link>
                   </li>
                 ))}

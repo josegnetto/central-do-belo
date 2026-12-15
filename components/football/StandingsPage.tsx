@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Breadcrumbs } from "@/components/public/Breadcrumbs";
+import { SectionTitle } from "@/components/ui/SectionTitle";
+import { StandingsTable } from "@/components/football/StandingsTable";
+import { SampleDataNotice } from "@/components/football/Notices";
+import { COMPETITION_LIST, getStandings, type CompetitionId } from "@/lib/football";
+import { cn } from "@/lib/cn";
+
+/** Conteúdo comum de /tabela (Paraibano) e /tabela/serie-c. */
+export async function StandingsPage({ competitionId }: { competitionId: CompetitionId }) {
+  const standings = await getStandings(competitionId);
+  const { competition } = standings;
+  const title = `${competition.name} ${competition.season}`;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 md:px-6">
+      <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Tabela" }]} />
+      <SectionTitle
+        as="h1"
+        label="Tabela"
+        description="A classificação das competições que o Belo disputa, atualizada a cada rodada."
+        className="mt-6"
+      />
+
+      <SampleDataNotice className="mt-8" />
+
+      <nav aria-label="Competições" className="mt-8 flex flex-wrap gap-2">
+        {COMPETITION_LIST.map((c) => {
+          const active = c.id === competitionId;
+          return (
+            <Link
+              key={c.id}
+              href={c.tablePath}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "kicker border px-4 py-2.5 transition-colors",
+                active
+                  ? "border-accent-deep bg-accent-deep text-white"
+                  : "border-line text-ink-soft hover:border-accent hover:text-accent",
+              )}
+            >
+              {c.shortName}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+        <p className="text-sm text-muted">
+          {standings.round > 0 ? `Após a ${standings.round}ª rodada` : "O campeonato ainda não começou"}
+        </p>
+      </div>
+
+      <div className="mt-4">
+        <StandingsTable standings={standings} caption={`Classificação do ${title}`} />
+      </div>
+
+      <p className="mt-6 max-w-2xl text-sm text-muted">{competition.formatNote}</p>
+
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+        <p className="text-sm text-muted">Veja quando e onde o Belo joga nas próximas rodadas.</p>
+        <Link
+          href="/calendario"
+          className="kicker group inline-flex items-center gap-2 border border-line px-5 py-3 text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          Ver o calendário
+          <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </div>
+  );
+}

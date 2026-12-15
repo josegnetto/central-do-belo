@@ -562,6 +562,11 @@ body {
     drop-shadow(0 24px 42px rgba(0, 0, 0, 0.55));
 }
 
+/* Mesmo recorte, mais discreto, para o escudo pequeno nos jogos e na tabela. */
+.crest-relief-sm {
+  filter: drop-shadow(0 0 3px rgba(244, 242, 239, 0.35));
+}
+
 /* Logos dos parceiros no rodapé.
    As imagens já vêm com fundo transparente, mas cada marca tem sua própria cor
    — e duas delas (Impacto e Equilíbrio) são azul-marinho escuro, que sumiria
