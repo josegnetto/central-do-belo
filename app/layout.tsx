@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: SITE_NAME,
     // fallback para páginas sem imagem própria (home, categorias, institucionais)
-    images: [{ url: "/logobelo.png" }],
+    images: [{ url: "/og-cdb.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
