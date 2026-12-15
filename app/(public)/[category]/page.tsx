@@ -91,7 +91,6 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: category.label }]} />
       <SectionTitle
         as="h1"
-        eyebrow="Editoria"
         label={category.label}
         description={category.description}
         className="mt-6"

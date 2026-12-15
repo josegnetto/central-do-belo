@@ -36,7 +36,7 @@ export function Headline({ post, position }: { post: PostListItem; position: num
         </span>
       </div>
 
-      <p className="eyebrow mt-4 flex items-center gap-2 text-accent">
+      <p className="kicker mt-4 flex items-center gap-2 text-accent">
         <span aria-hidden className="h-3 w-0.5 bg-accent" />
         {category.label}
       </p>

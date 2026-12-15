@@ -22,7 +22,7 @@ export default function Error({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-20 text-center md:px-6">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold uppercase tracking-wide text-accent">
+      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-accent">
         <StarMark className="h-4 w-4" />
         Algo deu errado
       </p>

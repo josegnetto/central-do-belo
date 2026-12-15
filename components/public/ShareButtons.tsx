@@ -40,7 +40,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted">Compartilhar</span>
+      <span className="text-sm font-semibold text-muted">Compartilhar</span>
       {links.map(({ label, icon: Icon, href }) => (
         <a
           key={label}

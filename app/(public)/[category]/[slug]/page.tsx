@@ -109,7 +109,7 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
 
         <Link
           href={`/${category.slug}`}
-          className="eyebrow mt-6 inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
+          className="kicker mt-6 inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
         >
           <span aria-hidden className="h-3 w-0.5 bg-accent" />
           {category.label}

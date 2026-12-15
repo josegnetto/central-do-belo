@@ -30,7 +30,7 @@ export default function NotFound() {
           <Link
             key={category.value}
             href={`/${category.slug}`}
-            className="rounded-full border border-line px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             {category.label}
           </Link>

@@ -120,8 +120,7 @@ export function HomeSkeleton() {
 
         <div className="border-t border-line py-12 md:py-16">
           <div className="border-l-2 border-accent pl-5 md:pl-7">
-            <Block className="h-3 w-20" />
-            <Block className="mt-4 h-10 w-64 max-w-full md:h-12" />
+            <Block className="h-10 w-64 max-w-full md:h-12" />
             <Block className="mt-4 h-3 w-72 max-w-full" />
           </div>
           <CardRail className="mt-8">

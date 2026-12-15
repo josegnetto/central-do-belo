@@ -68,10 +68,10 @@ function EditoriaSection({ category, posts }: { category: CategoryDefinition; po
   return (
     <section className="border-t border-line py-12 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <SectionTitle eyebrow="Editoria" label={category.label} description={category.description} />
+        <SectionTitle label={category.label} description={category.description} />
         <Link
           href={`/${category.slug}`}
-          className="eyebrow group -my-3 inline-flex items-center gap-2 py-3 text-accent transition-colors hover:text-accent-dark md:my-0 md:py-0"
+          className="kicker group -my-3 inline-flex items-center gap-2 py-3 text-accent transition-colors hover:text-accent-dark md:my-0 md:py-0"
         >
           Ver tudo
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -160,7 +160,7 @@ async function HomeFeed() {
 
         {leftovers.length > 0 ? (
           <section className="border-t border-line py-12 md:py-16">
-            <SectionTitle eyebrow="Continue lendo" label="Mais publicações" />
+            <SectionTitle label="Mais publicações" />
             <CardRail label="Mais publicações" className="mt-8">
               {leftovers.map((post) => (
                 <PostCard key={post.id} post={post} />
@@ -172,7 +172,7 @@ async function HomeFeed() {
         <div className="border-t border-line py-12 text-center">
           <Link
             href="/publicacoes"
-            className="eyebrow group inline-flex items-center gap-2 border border-line px-7 py-4 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="kicker group inline-flex items-center gap-2 border border-line px-7 py-4 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             Todas as publicações
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

@@ -29,18 +29,16 @@ export function AccentedLabel({ label }: { label: string }) {
 }
 
 /**
- * Abertura de seção no padrão do site: filete vermelho à esquerda, rótulo
- * pequeno espaçado e título em caixa-alta. `as` define o nível do título —
- * `h1` no topo de uma página, `h2` numa seção da home.
+ * Abertura de seção no padrão do site: filete vermelho à esquerda e título em
+ * caixa-alta. `as` define o nível do título — `h1` no topo de uma página, `h2`
+ * numa seção da home.
  */
 export function SectionTitle({
-  eyebrow,
   label,
   description,
   as: Tag = "h2",
   className,
 }: {
-  eyebrow: string;
   label: string;
   description?: string;
   as?: "h1" | "h2";
@@ -48,8 +46,7 @@ export function SectionTitle({
 }) {
   return (
     <div className={cn("border-l-2 border-accent pl-5 md:pl-7", className)}>
-      <p className="eyebrow text-ink-soft">{eyebrow}</p>
-      <Tag className="display-title mt-3 text-4xl text-ink md:text-5xl">
+      <Tag className="display-title text-4xl text-ink md:text-5xl">
         <AccentedLabel label={label} />
       </Tag>
       {description ? <p className="mt-3 max-w-md text-sm text-muted">{description}</p> : null}

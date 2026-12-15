@@ -45,7 +45,7 @@ export function Navbar() {
             <Link
               key={category.value}
               href={`/${category.slug}`}
-              className="nav-underline py-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink-soft transition-colors duration-300 hover:text-ink"
+              className="nav-underline py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
             >
               {category.label}
             </Link>
@@ -139,7 +139,7 @@ export function Navbar() {
             </nav>
 
             <div className="mt-6 border-t border-line pt-4">
-              <h2 className="flex items-center gap-2 px-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+              <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-ink-soft">
                 <StarMark className="h-3 w-3" />
                 Institucional
               </h2>

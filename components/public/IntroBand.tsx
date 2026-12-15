@@ -26,29 +26,28 @@ export function IntroBand() {
       />
 
       <div className="relative z-[2] mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-5 gap-y-5 px-4 py-7 md:gap-x-14 md:px-6 md:py-10">
-        <div className="min-w-0">
-          <h2 id="apresentacao" className="display-title text-[1.6rem] text-ink sm:text-4xl lg:text-5xl">
-            Tudo sobre o <span className="text-accent">Belo</span>, em um só lugar.
-          </h2>
-          <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-ink-soft sm:block md:text-base">
-            Notícias, raio-x antes de cada jogo, análise depois do apito e o scout do mercado. Cobertura
-            independente, feita por quem vive o Botafogo-PB.
-          </p>
-        </div>
+        <h2 id="apresentacao" className="display-title min-w-0 text-[1.6rem] text-ink sm:text-4xl lg:text-5xl">
+          Tudo sobre o <span className="text-accent">Belo</span>, em um só lugar.
+        </h2>
 
-        <Crest3D className="h-28 w-[87px] sm:h-40 sm:w-[124px] md:row-span-2 lg:h-56 lg:w-[174px]" />
+        <Crest3D className="h-28 w-[87px] sm:h-40 sm:w-[124px] md:row-span-3 lg:h-56 lg:w-[174px]" />
 
-        {/* No celular os atalhos rolam de lado numa linha só, para a faixa não
-            crescer; do tablet para cima eles quebram linha normalmente. */}
-        <nav
-          aria-label="Editorias"
-          className="no-scrollbar col-span-2 -mx-4 flex items-center gap-2 overflow-x-auto px-4 md:col-span-1 md:mx-0 md:flex-wrap md:px-0"
-        >
+        {/* No celular a frase ocupa a largura toda, abaixo do título e do
+            escudo; do tablet para cima fica na coluna do título. */}
+        <p className="col-span-2 max-w-xl text-sm leading-relaxed text-ink-soft md:col-span-1 md:-mt-2 md:text-base">
+          Notícias, raio-x antes de cada jogo, análise depois do apito e o scout do mercado. Cobertura
+          independente, feita por quem vive o Botafogo-PB.
+        </p>
+
+        {/* Atalhos só do tablet para cima: no celular, a fileira de arrastar
+            para o lado atrapalhava mais do que ajudava, e as editorias já
+            estão no menu. */}
+        <nav aria-label="Editorias" className="hidden flex-wrap items-center gap-2 md:flex">
           {CATEGORIES.map((category) => (
             <Link
               key={category.value}
               href={`/${category.slug}`}
-              className="eyebrow shrink-0 border border-line bg-paper-muted/60 px-4 py-3.5 text-ink-soft md:px-3.5 md:py-2.5 transition-colors duration-300 hover:border-accent hover:bg-accent-deep hover:text-white"
+              className="kicker shrink-0 border border-line bg-paper-muted/60 px-3.5 py-2.5 text-ink-soft transition-colors duration-300 hover:border-accent hover:bg-accent-deep hover:text-white"
             >
               {category.label}
             </Link>
@@ -59,7 +58,7 @@ export function IntroBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram do Central do Belo"
-            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-ink-soft md:h-9 md:w-9 transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             <InstagramIcon className="h-4 w-4" />
           </a>
@@ -68,7 +67,7 @@ export function IntroBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="X (Twitter) do Central do Belo"
-            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-ink-soft md:h-9 md:w-9 transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             <XIcon className="h-4 w-4" />
           </a>

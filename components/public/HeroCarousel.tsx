@@ -236,7 +236,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   >
                     <span
                       aria-hidden
-                      className="eyebrow inline-flex items-center gap-2 bg-accent-deep px-6 py-3.5 text-white shadow-[0_10px_30px_-8px_var(--color-accent-soft)] transition-colors duration-300 group-hover:bg-accent"
+                      className="kicker inline-flex items-center gap-2 bg-accent-deep px-6 py-3.5 text-white shadow-[0_10px_30px_-8px_var(--color-accent-soft)] transition-colors duration-300 group-hover:bg-accent"
                     >
                       Ler matéria
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -293,7 +293,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
           {/* Setas e contador só do tablet para cima; no celular é o arrastar. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden md:block">
             <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-6 pb-14">
-              <span className="font-display text-sm font-bold tabular-nums tracking-[0.2em] text-ink-soft">
+              <span className="font-display text-sm font-bold tabular-nums text-ink-soft">
                 <span className="text-ink">{String(active + 1).padStart(2, "0")}</span>
                 <span className="text-muted"> / {String(total).padStart(2, "0")}</span>
               </span>

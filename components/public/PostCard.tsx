@@ -29,7 +29,7 @@ export function PostCard({ post }: { post: PostListItem }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="eyebrow flex items-center gap-2 text-accent">
+        <p className="kicker flex items-center gap-2 text-accent">
           <span aria-hidden className="h-3 w-0.5 bg-accent" />
           {category.label}
         </p>

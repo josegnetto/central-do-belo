@@ -66,7 +66,6 @@ export default function AllPostsPage({ searchParams }: PageProps) {
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Todas as publicações" }]} />
       <SectionTitle
         as="h1"
-        eyebrow="Arquivo"
         label="Todas as publicações"
         description="Notícias, raio-x, análises e indicações de contratação, tudo em um só lugar."
         className="mt-6"
