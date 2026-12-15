@@ -20,7 +20,7 @@ export function PostCard({ post }: { post: PostListItem }) {
             src={proxiedCoverPath(post.cover_image_url)}
             alt=""
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 768px) 33vw, 80vw"
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
             style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
           />

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 
-const CREST_SRC = "/logobelo.png";
+const CREST_SRC = "/escudo-600.png";
 // Cópias empilhadas em profundidade que dão espessura ao escudo, como a borda
 // de uma moeda. Todas usam o mesmo arquivo, então o navegador baixa uma vez.
 const DEPTH_LAYERS = 10;
@@ -103,9 +103,10 @@ export function Crest3D({ className }: { className?: string }) {
             <Image
               key={index}
               src={CREST_SRC}
+              unoptimized
               alt=""
-              width={1550}
-              height={2000}
+              width={465}
+              height={600}
               className="crest3d-edge absolute inset-0 h-full w-full object-contain"
               style={{ transform: `translateZ(${-depth * LAYER_GAP_PX}px)` }}
             />
@@ -113,9 +114,10 @@ export function Crest3D({ className }: { className?: string }) {
         })}
         <Image
           src={CREST_SRC}
+          unoptimized
           alt="Escudo do Botafogo-PB"
-          width={1550}
-          height={2000}
+          width={465}
+          height={600}
           priority
           className="absolute inset-0 h-full w-full object-contain"
         />

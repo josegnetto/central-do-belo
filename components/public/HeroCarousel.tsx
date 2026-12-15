@@ -86,10 +86,22 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const multiple = total > 1;
   const paused = hovered || focused || touching || hidden;
 
+  // Fotos já pedidas ao servidor. Começa pela manchete na tela e pela próxima;
+  // cada troca acrescenta a seguinte. Assim o celular não baixa as quatro
+  // fotos de uma vez para mostrar uma — e quando a troca chega, a foto nova
+  // já está pronta, sem piscar.
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
+
   const goTo = useCallback(
     (index: number) => {
-      setActive(((index % total) + total) % total);
+      const target = ((index % total) + total) % total;
+      setActive(target);
       setCycle((value) => value + 1);
+      setLoaded((current) => {
+        const following = (target + 1) % total;
+        if (current.has(target) && current.has(following)) return current;
+        return new Set([...current, target, following]);
+      });
     },
     [total],
   );
@@ -163,7 +175,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 isActive ? "z-[1] opacity-100" : "z-0 opacity-0",
               )}
             >
-              {slide.imageSrc ? (
+              {slide.imageSrc && loaded.has(index) ? (
                 <div className="absolute inset-0 overflow-hidden">
                   <Image
                     src={slide.imageSrc}
@@ -258,7 +270,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   onClick={() => goTo(index)}
                   aria-label={`Ir para a manchete ${index + 1} de ${total}`}
                   aria-current={index === active ? "true" : undefined}
-                  className="group/bar flex-1 cursor-pointer py-2"
+                  className="group/bar flex-1 cursor-pointer py-4 md:py-2"
                 >
                   <span className="relative block h-[3px] overflow-hidden bg-white/25 transition-colors group-hover/bar:bg-white/40">
                     {index < active ? <span className="absolute inset-0 bg-ink" /> : null}

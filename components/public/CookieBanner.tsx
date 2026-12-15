@@ -46,21 +46,28 @@ export function CookieBanner() {
     <div
       role="dialog"
       aria-label="Aviso de cookies"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper md:bg-paper/95 md:backdrop-blur md:supports-[backdrop-filter]:bg-paper/85"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
-        <p className="text-sm text-ink-soft">
-          Usamos cookies para melhorar sua experiência, medir audiência e exibir anúncios. Ao
-          continuar navegando, você concorda com a nossa{" "}
+      {/* No celular o aviso cobria 165px (um quinto da tela) com o texto em
+          quatro linhas e o botão embaixo. Agora é uma faixa só, com texto
+          curto e o botão ao lado; do tablet para cima, o texto completo. */}
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:gap-4 md:px-6 md:py-4">
+        <p className="text-xs leading-snug text-ink-soft md:text-sm">
+          <span className="md:hidden">Usamos cookies para audiência e anúncios. </span>
+          <span className="hidden md:inline">
+            Usamos cookies para melhorar sua experiência, medir audiência e exibir anúncios. Ao
+            continuar navegando, você concorda com a nossa{" "}
+          </span>
           <Link href="/politica-de-privacidade" className="font-semibold text-accent hover:text-accent-dark">
-            Política de Privacidade
+            <span className="md:hidden">Saiba mais</span>
+            <span className="hidden md:inline">Política de Privacidade</span>
           </Link>
-          .
+          <span className="hidden md:inline">.</span>
         </p>
         <button
           type="button"
           onClick={handleAccept}
-          className="shrink-0 rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-paper hover:bg-accent-dark transition-colors cursor-pointer"
+          className="min-h-11 shrink-0 cursor-pointer rounded-sm bg-accent px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent-dark md:min-h-0 md:py-2.5"
         >
           Entendi
         </button>

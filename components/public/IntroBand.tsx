@@ -56,7 +56,7 @@ export function IntroBand() {
             <Link
               key={category.value}
               href={`/${category.slug}`}
-              className="eyebrow shrink-0 border border-line bg-paper-muted/60 px-3.5 py-2.5 text-[0.62rem] text-ink-soft transition-colors duration-300 hover:border-accent hover:bg-accent-deep hover:text-white"
+              className="eyebrow shrink-0 border border-line bg-paper-muted/60 px-4 py-3.5 text-ink-soft md:px-3.5 md:py-2.5 transition-colors duration-300 hover:border-accent hover:bg-accent-deep hover:text-white"
             >
               {category.label}
             </Link>
@@ -67,7 +67,7 @@ export function IntroBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram do Central do Belo"
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-ink-soft md:h-9 md:w-9 transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             <InstagramIcon className="h-4 w-4" />
           </a>
@@ -76,7 +76,7 @@ export function IntroBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="X (Twitter) do Central do Belo"
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-line text-ink-soft md:h-9 md:w-9 transition-colors duration-300 hover:border-accent hover:text-accent"
           >
             <XIcon className="h-4 w-4" />
           </a>

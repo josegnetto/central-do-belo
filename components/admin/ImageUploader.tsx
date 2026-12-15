@@ -156,6 +156,7 @@ export function ImageUploader({
           >
             <Image
               src={value}
+              unoptimized
               alt="Capa da publicação"
               fill
               sizes="(min-width: 768px) 640px, 100vw"

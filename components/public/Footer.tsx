@@ -53,17 +53,17 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-10 sm:flex-row sm:gap-16">
+          <div className="grid grid-cols-2 gap-6 sm:flex sm:flex-row sm:gap-16">
             <div>
               <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
                 Editorias
               </h4>
-              <ul className="mt-4 flex flex-col items-center gap-2.5 md:items-start">
+              <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {CATEGORIES.map((category) => (
                   <li key={category.value}>
                     <Link
                       href={`/${category.slug}`}
-                      className="nav-underline text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent"
+                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {category.label}
                     </Link>
@@ -76,12 +76,12 @@ export function Footer() {
               <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
                 Institucional
               </h4>
-              <ul className="mt-4 flex flex-col items-center gap-2.5 md:items-start">
+              <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {INSTITUTIONAL_LINKS.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="nav-underline text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent"
+                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {item.label}
                     </Link>
@@ -102,6 +102,7 @@ export function Footer() {
                 <span className="flex h-16 w-32 items-center justify-center p-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-active:scale-95">
                   <Image
                     src={partner.logo}
+                    unoptimized
                     alt={partner.name}
                     width={200}
                     height={100}
@@ -144,7 +145,7 @@ export function Footer() {
             href={DEVELOPER.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-1.5 transition-colors duration-300 hover:text-accent"
+            className="group flex items-center gap-1.5 py-2 transition-colors duration-300 hover:text-accent md:py-0"
           >
             <GitHubIcon className="h-3.5 w-3.5" />
             Desenvolvido por <span className="font-semibold">{DEVELOPER.name}</span>

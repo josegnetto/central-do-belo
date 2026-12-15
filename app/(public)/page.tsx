@@ -69,7 +69,7 @@ function EditoriaSection({ category, posts }: { category: CategoryDefinition; po
         <SectionTitle eyebrow="Editoria" label={category.label} description={category.description} />
         <Link
           href={`/${category.slug}`}
-          className="eyebrow group inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
+          className="eyebrow group -my-3 inline-flex items-center gap-2 py-3 text-accent transition-colors hover:text-accent-dark md:my-0 md:py-0"
         >
           Ver tudo
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

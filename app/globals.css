@@ -50,10 +50,19 @@ h4 {
 /* Rótulo pequeno e espaçado acima dos títulos ("MANCHETE · ANÁLISE PÓS-JOGO"). */
 .eyebrow {
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  /* 12px no celular, o mínimo confortável de leitura; no desktop, onde a
+     tela fica mais longe dos olhos, o rótulo pode ser um pouco menor. */
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.28em;
+  }
 }
 
 /* Título de impacto: caixa-alta, peso máximo e entrelinha apertada. */
@@ -84,6 +93,15 @@ h4 {
 .grain {
   position: relative;
   isolation: isolate;
+}
+
+/* Só do tablet para cima: no celular a camada com mix-blend-mode obriga a
+   recompor a foto a cada quadro da rolagem, e numa tela pequena a granulação
+   mal aparece. */
+@media (max-width: 767px) {
+  .grain::after {
+    display: none;
+  }
 }
 
 .grain::after {
@@ -142,8 +160,8 @@ h4 {
     transparent 48%
   );
   mix-blend-mode: soft-light;
-  -webkit-mask: url("/logobelo.png") center / contain no-repeat;
-  mask: url("/logobelo.png") center / contain no-repeat;
+  -webkit-mask: url("/escudo-600.png") center / contain no-repeat;
+  mask: url("/escudo-600.png") center / contain no-repeat;
   transform: translateZ(0.5px);
   pointer-events: none;
 }

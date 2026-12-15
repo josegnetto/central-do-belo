@@ -25,7 +25,7 @@ export function Headline({ post, position }: { post: PostListItem; position: num
             src={proxiedCoverPath(post.cover_image_url)}
             alt=""
             fill
-            sizes="(min-width: 1024px) 25vw, 80vw"
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 80vw"
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
             style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
           />
