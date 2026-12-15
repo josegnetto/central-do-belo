@@ -139,7 +139,7 @@ export function Navbar() {
             </nav>
 
             <div className="mt-6 border-t border-line pt-4">
-              <h2 className="flex items-center gap-2 px-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-muted">
+              <h2 className="flex items-center gap-2 px-2 text-xs font-bold uppercase tracking-[0.16em] text-muted">
                 <StarMark className="h-3 w-3" />
                 Institucional
               </h2>

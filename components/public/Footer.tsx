@@ -44,7 +44,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-soft transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:rotate-6 hover:border-accent hover:text-accent hover:shadow-[0_8px_20px_-6px_var(--color-accent-soft)] active:scale-90 active:border-accent active:text-accent"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft transition-all md:h-9 md:w-9 duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:rotate-6 hover:border-accent hover:text-accent hover:shadow-[0_8px_20px_-6px_var(--color-accent-soft)] active:scale-90 active:border-accent active:text-accent"
                 >
                   <Icon className="h-4 w-4" />
                 </a>

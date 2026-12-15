@@ -58,7 +58,10 @@ export function CookieBanner() {
             Usamos cookies para melhorar sua experiência, medir audiência e exibir anúncios. Ao
             continuar navegando, você concorda com a nossa{" "}
           </span>
-          <Link href="/politica-de-privacidade" className="font-semibold text-accent hover:text-accent-dark">
+          <Link
+            href="/politica-de-privacidade"
+            className="-my-3 inline-block py-3 font-semibold text-accent hover:text-accent-dark md:my-0 md:inline md:py-0"
+          >
             <span className="md:hidden">Saiba mais</span>
             <span className="hidden md:inline">Política de Privacidade</span>
           </Link>

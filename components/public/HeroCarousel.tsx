@@ -210,7 +210,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     </span>
                     <Link
                       href={slide.categoryHref}
-                      className="relative z-10 text-accent transition-colors hover:text-accent-dark"
+                      className="relative z-10 -my-2 inline-block py-2 text-accent transition-colors hover:text-accent-dark md:my-0 md:py-0"
                     >
                       {slide.categoryLabel}
                     </Link>
