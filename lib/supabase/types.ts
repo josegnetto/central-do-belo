@@ -36,6 +36,17 @@ export type PostListItem = Pick<
   | "author_name"
 >;
 
+export type FanLineupRow = {
+  id: string;
+  fixture_id: number;
+  formation: string;
+  players: { slot: string; playerId: number }[];
+  voter_hash: string;
+  ip_hash: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -49,8 +60,25 @@ export type Database = {
         Update: Partial<PostRow>;
         Relationships: [];
       };
+      fan_lineups: {
+        Row: FanLineupRow;
+        Insert: Omit<FanLineupRow, "id" | "created_at" | "updated_at">;
+        Update: Partial<FanLineupRow>;
+        Relationships: [];
+      };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      submit_fan_lineup: {
+        Args: {
+          p_fixture_id: number;
+          p_formation: string;
+          p_players: { slot: string; playerId: number }[];
+          p_voter_hash: string;
+          p_ip_hash: string;
+        };
+        Returns: string;
+      };
+    };
   };
 };

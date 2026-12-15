@@ -51,12 +51,14 @@ export function Navbar() {
               {category.label}
             </Link>
           ))}
-          <span aria-hidden className="h-4 w-px bg-line" />
+          {/* Só a partir de 1280px: entre 1024 e 1280 não cabem, e a barra de
+              jogo logo abaixo já tem os mesmos atalhos. */}
+          <span aria-hidden className="hidden h-4 w-px bg-line xl:block" />
           {MATCH_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="nav-underline py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+              className="nav-underline hidden py-1 xl:inline font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
             >
               {item.label}
             </Link>

@@ -1,0 +1,476 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Check, Eraser, Loader2, Send, Share2, X } from "lucide-react";
+import {
+  DEFAULT_FORMATION,
+  FORMATIONS,
+  FORMATION_IDS,
+  POSITION_LABEL,
+  isComplete,
+  remapPicks,
+  type Picks,
+  type PlayerPosition,
+  type SquadPlayer,
+} from "@/lib/football/lineup";
+import { Pitch } from "@/components/lineup/Pitch";
+import { renderLineupArt, shareOrDownload } from "@/components/lineup/lineup-art";
+import { cn } from "@/lib/cn";
+
+export interface BuilderMatch {
+  fixtureId: number;
+  matchLine: string;
+  details: string;
+}
+
+interface SavedDraft {
+  formation: string;
+  picks: Picks;
+  sent: boolean;
+}
+
+const POSITION_ORDER: PlayerPosition[] = ["GOL", "LAT", "ZAG", "VOL", "MEI", "ATA"];
+const POSITION_PLURAL: Record<PlayerPosition, string> = {
+  GOL: "Goleiros",
+  LAT: "Laterais",
+  ZAG: "Zagueiros",
+  VOL: "Volantes",
+  MEI: "Meias",
+  ATA: "Atacantes",
+};
+
+function storageKey(fixtureId: number) {
+  return `cdb:escalacao:${fixtureId}`;
+}
+
+// Rascunho salvo no aparelho: quem sai da página e volta encontra o time como
+// deixou. O componente só roda no navegador (ver LineupBuilderLoader), então
+// dá para ler direto no estado inicial.
+function loadDraft(fixtureId: number): SavedDraft | null {
+  try {
+    const raw = localStorage.getItem(storageKey(fixtureId));
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as SavedDraft;
+    return FORMATIONS[draft.formation] ? draft : null;
+  } catch {
+    return null;
+  }
+}
+
+function firstEmpty(picks: Picks, formation: string, preferFor?: PlayerPosition): string | null {
+  const slots = FORMATIONS[formation].slots.filter((slot) => picks[slot.id] === undefined);
+  if (preferFor) {
+    const fit = slots.find((slot) => slot.fits.includes(preferFor));
+    if (fit) return fit.id;
+  }
+  return slots[0]?.id ?? null;
+}
+
+function PlayerList({
+  squad,
+  picks,
+  formation,
+  selectedSlot,
+  onPick,
+}: {
+  squad: SquadPlayer[];
+  picks: Picks;
+  formation: string;
+  selectedSlot: string | null;
+  onPick: (player: SquadPlayer) => void;
+}) {
+  const slot = FORMATIONS[formation].slots.find((s) => s.id === selectedSlot);
+  const onPitch = new Set(Object.values(picks));
+  // Com uma vaga escolhida, os jogadores daquela função sobem para o topo.
+  const order = slot
+    ? [...slot.fits, ...POSITION_ORDER.filter((p) => !slot.fits.includes(p))]
+    : POSITION_ORDER;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {order.map((position, index) => {
+        const players = squad.filter((p) => p.position === position);
+        if (players.length === 0) return null;
+        const suggested = slot && slot.fits.includes(position);
+        return (
+          <section key={position}>
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted">
+              {POSITION_PLURAL[position]}
+              {suggested && index === 0 ? <span className="text-accent">· indicados para a vaga</span> : null}
+            </h3>
+            <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {players.map((player) => {
+                const used = onPitch.has(player.id);
+                return (
+                  <li key={player.id}>
+                    <button
+                      type="button"
+                      onClick={() => onPick(player)}
+                      className={cn(
+                        "flex w-full items-center gap-3 border px-3 py-2.5 text-left transition-colors",
+                        used
+                          ? "border-line bg-paper text-muted"
+                          : "border-line bg-paper-muted/60 text-ink hover:border-accent",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-black",
+                          used ? "bg-line text-muted" : "bg-accent-deep text-white",
+                        )}
+                      >
+                        {player.number}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-display text-sm font-bold">{player.name}</span>
+                        <span className="block text-xs text-muted">{POSITION_LABEL[player.position]}</span>
+                      </span>
+                      {used ? (
+                        <span className="shrink-0 text-muted" title="Já está em campo">
+                          <Check aria-hidden className="h-4 w-4" />
+                          <span className="sr-only">no campo</span>
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Montador de escalação do torcedor: escolhe a formação, toca numa vaga e
+ * depois no jogador. Pronto o time, pode compartilhar a arte ou enviar para o
+ * CDB, que soma os votos na "Escalação da torcida".
+ */
+export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: SquadPlayer[] }) {
+  const draft = useMemo(() => loadDraft(match.fixtureId), [match.fixtureId]);
+  const [formation, setFormation] = useState(draft?.formation ?? DEFAULT_FORMATION);
+  const [picks, setPicks] = useState<Picks>(draft?.picks ?? {});
+  const [sent, setSent] = useState(draft?.sent ?? false);
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(() =>
+    firstEmpty(draft?.picks ?? {}, draft?.formation ?? DEFAULT_FORMATION),
+  );
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [busy, setBusy] = useState<"share" | "send" | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+
+  const byId = useMemo(() => new Map(squad.map((p) => [p.id, p])), [squad]);
+  const slots = FORMATIONS[formation].slots;
+  const filled = slots.filter((slot) => picks[slot.id] !== undefined).length;
+  const complete = isComplete(picks, formation);
+  const selected = slots.find((slot) => slot.id === selectedSlot) ?? null;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey(match.fixtureId), JSON.stringify({ formation, picks, sent }));
+    } catch {
+      // Navegação anônima ou armazenamento bloqueado: o montador segue funcionando.
+    }
+  }, [formation, picks, sent, match.fixtureId]);
+
+  function changed() {
+    setSent(false);
+    setMessage(null);
+  }
+
+  function chooseFormation(next: string) {
+    if (next === formation) return;
+    const remapped = remapPicks(picks, formation, next);
+    setFormation(next);
+    setPicks(remapped);
+    setSelectedSlot(firstEmpty(remapped, next));
+    changed();
+  }
+
+  function tapSlot(slotId: string) {
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if (selectedSlot === slotId && isDesktop) {
+      setSelectedSlot(null);
+      return;
+    }
+    setSelectedSlot(slotId);
+    if (!isDesktop) setSheetOpen(true);
+  }
+
+  function pickPlayer(player: SquadPlayer) {
+    const target = selectedSlot ?? firstEmpty(picks, formation, player.position);
+    if (!target) {
+      setMessage({ tone: "error", text: "O time está completo. Toque numa posição do campo para trocar." });
+      return;
+    }
+    const next: Picks = { ...picks };
+    const currentSlot = Object.keys(next).find((slotId) => next[slotId] === player.id);
+    const displaced = next[target];
+    // Jogador que já estava em campo troca de lugar com quem ocupava a vaga.
+    if (currentSlot) {
+      if (displaced !== undefined) next[currentSlot] = displaced;
+      else delete next[currentSlot];
+    }
+    next[target] = player.id;
+    setPicks(next);
+    const following = firstEmpty(next, formation);
+    setSelectedSlot(following);
+    if (!following) setSheetOpen(false);
+    changed();
+  }
+
+  function removeSelected() {
+    if (!selectedSlot) return;
+    const next = { ...picks };
+    delete next[selectedSlot];
+    setPicks(next);
+    changed();
+  }
+
+  function clearAll() {
+    setPicks({});
+    setSelectedSlot(firstEmpty({}, formation));
+    changed();
+  }
+
+  async function share() {
+    setBusy("share");
+    setMessage(null);
+    try {
+      const blob = await renderLineupArt({
+        format: "story",
+        heading: "Minha escalação",
+        matchLine: match.matchLine,
+        details: match.details,
+        formation,
+        players: slots
+          .filter((slot) => picks[slot.id] !== undefined)
+          .map((slot) => {
+            const player = byId.get(picks[slot.id])!;
+            return { x: slot.x, y: slot.y, name: player.name, number: player.number };
+          }),
+        footer: "Monte a sua em {site}/escalacao",
+      });
+      const result = await shareOrDownload(
+        blob,
+        "minha-escalacao-cdb.png",
+        `Minha escalação do Belo para ${match.matchLine}. Monte a sua: https://{site}/escalacao`,
+      );
+      if (result === "downloaded") setMessage({ tone: "ok", text: "Imagem salva. É só postar!" });
+    } catch {
+      setMessage({ tone: "error", text: "Não deu para gerar a imagem. Tente de novo." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function send() {
+    setBusy("send");
+    setMessage(null);
+    try {
+      const response = await fetch("/api/escalacao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fixtureId: match.fixtureId,
+          formation,
+          players: slots.map((slot) => ({ slot: slot.id, playerId: picks[slot.id] })),
+        }),
+      });
+      const data = (await response.json()) as { ok: boolean; stored?: boolean; error?: string };
+      if (!data.ok) {
+        setMessage({ tone: "error", text: data.error ?? "Não deu para enviar." });
+        return;
+      }
+      setSent(true);
+      setMessage({
+        tone: "ok",
+        text: data.stored
+          ? "Escalação enviada! Mudou de ideia? Pode enviar de novo até o apito inicial."
+          : "Escalação recebida! (Prévia: os votos ainda não são gravados.)",
+      });
+    } catch {
+      setMessage({ tone: "error", text: "Sem conexão. Tente de novo." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const spots = slots.map((slot) => {
+    const player = picks[slot.id] !== undefined ? byId.get(picks[slot.id]) : undefined;
+    return { slot, player: player ? { name: player.name, number: player.number } : null };
+  });
+
+  const list = (
+    <PlayerList
+      squad={squad}
+      picks={picks}
+      formation={formation}
+      selectedSlot={selectedSlot}
+      onPick={pickPlayer}
+    />
+  );
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div>
+        <div role="group" aria-label="Formação" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          {FORMATION_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={formation === id}
+              onClick={() => chooseFormation(id)}
+              className={cn(
+                "kicker shrink-0 border px-4 py-2.5 tabular-nums transition-colors",
+                formation === id
+                  ? "border-accent-deep bg-accent-deep text-white"
+                  : "border-line text-ink-soft hover:border-accent hover:text-accent",
+              )}
+            >
+              {id}
+            </button>
+          ))}
+        </div>
+
+        <div className="mx-auto mt-5 max-w-[34rem]">
+          <Pitch spots={spots} selectedSlot={selectedSlot} onSlotClick={tapSlot} />
+
+          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+            <p className="text-muted">
+              <span className="font-display font-bold text-ink tabular-nums">{filled}/11</span> escalados
+              {selected ? (
+                <>
+                  {" · "}
+                  <span className="text-ink-soft">{selected.label}</span>
+                </>
+              ) : null}
+            </p>
+            <div className="flex items-center gap-1">
+              {selected && picks[selected.id] !== undefined ? (
+                <button
+                  type="button"
+                  onClick={removeSelected}
+                  className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-ink-soft hover:text-accent"
+                >
+                  <X aria-hidden className="h-3.5 w-3.5" />
+                  Tirar
+                </button>
+              ) : null}
+              {filled > 0 ? (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-ink-soft hover:text-accent"
+                >
+                  <Eraser aria-hidden className="h-3.5 w-3.5" />
+                  Limpar
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <p className="mt-2 text-xs text-muted lg:hidden">Toque numa posição do campo para escolher o jogador.</p>
+
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={share}
+              disabled={!complete || busy !== null}
+              className="kicker inline-flex items-center justify-center gap-2 border border-line px-4 py-3.5 text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {busy === "share" ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Share2 aria-hidden className="h-4 w-4" />}
+              Compartilhar
+            </button>
+            <button
+              type="button"
+              onClick={send}
+              disabled={!complete || busy !== null}
+              className="kicker inline-flex items-center justify-center gap-2 bg-accent-deep px-4 py-3.5 text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {busy === "send" ? (
+                <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+              ) : sent ? (
+                <Check aria-hidden className="h-4 w-4" />
+              ) : (
+                <Send aria-hidden className="h-4 w-4" />
+              )}
+              {sent ? "Enviada" : "Enviar para o CDB"}
+            </button>
+          </div>
+          {!complete ? (
+            <p className="mt-2 text-center text-xs text-muted">Complete os 11 para compartilhar e enviar.</p>
+          ) : null}
+
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "mt-3 min-h-5 text-center text-sm",
+              message?.tone === "error" ? "text-accent" : "text-ink-soft",
+            )}
+          >
+            {message?.text}
+          </p>
+        </div>
+      </div>
+
+      {/* Do notebook para cima: elenco sempre ao lado do campo. */}
+      <aside aria-label="Elenco" className="hidden lg:block">
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto border border-line bg-paper-muted/40 p-4">
+          <p className="mb-4 text-sm text-ink-soft">
+            {selected ? (
+              <>
+                Escolha o <strong className="text-ink">{selected.label.toLowerCase()}</strong>
+              </>
+            ) : (
+              "Toque num jogador para colocá-lo em campo, ou numa posição do campo para trocar."
+            )}
+          </p>
+          {list}
+        </div>
+      </aside>
+
+      {/* Celular e tablet: o elenco sobe numa gaveta ao tocar numa posição. */}
+      <div
+        aria-hidden
+        onClick={() => setSheetOpen(false)}
+        className={cn(
+          "fixed inset-0 z-[70] bg-black/70 transition-opacity duration-300 lg:hidden",
+          sheetOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Escolher jogador"
+        inert={!sheetOpen}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-[71] flex max-h-[78dvh] flex-col border-t border-line bg-paper transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden",
+          sheetOpen ? "translate-y-0" : "translate-y-full",
+        )}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <p className="text-sm text-ink-soft">
+            <span className="font-display font-bold text-ink tabular-nums">{filled}/11</span>
+            {selected ? (
+              <>
+                {" · "}Escolha o <strong className="text-ink">{selected.label.toLowerCase()}</strong>
+              </>
+            ) : null}
+          </p>
+          <button
+            type="button"
+            onClick={() => setSheetOpen(false)}
+            className="kicker flex items-center gap-1.5 px-2 py-2 text-ink-soft hover:text-accent"
+          >
+            {complete ? "Pronto" : "Fechar"}
+            <X aria-hidden className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-4 py-4">{list}</div>
+      </div>
+    </div>
+  );
+}

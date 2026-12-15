@@ -50,6 +50,12 @@ export default function PoliticaDePrivacidadePage() {
           os cookies nas configurações do seu navegador, mas algumas funcionalidades podem deixar
           de funcionar corretamente.
         </p>
+        <p>
+          Quem envia uma escalação em <Link href="/escalacao">Monte sua escalação</Link> recebe um
+          cookie com um código aleatório, usado só para contar um voto por aparelho em cada jogo e
+          permitir trocar a escalação até o início da partida. Não pedimos nome, e-mail nem login.
+          Do endereço IP guardamos apenas um resumo irreversível, usado para barrar envios em massa.
+        </p>
 
         <h2>3. Google Analytics</h2>
         <p>

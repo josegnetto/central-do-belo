@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/calendario`, changeFrequency: "daily", priority: 0.7 },
     { url: `${siteUrl}/tabela`, changeFrequency: "daily", priority: 0.7 },
     { url: `${siteUrl}/tabela/serie-c`, changeFrequency: "daily", priority: 0.6 },
+    { url: `${siteUrl}/escalacao`, changeFrequency: "daily", priority: 0.6 },
     { url: `${siteUrl}/sobre`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/contato`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/politica-editorial`, changeFrequency: "monthly", priority: 0.3 },

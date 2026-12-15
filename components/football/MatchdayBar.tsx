@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ListOrdered } from "lucide-react";
+import { CalendarDays, ChevronRight, ListOrdered, Shirt } from "lucide-react";
 import {
   COMPETITIONS,
   IS_SAMPLE_DATA,
@@ -57,7 +57,7 @@ export async function MatchdayBar() {
           <TeamCrest team={next.away} size="xs" />
         </Link>
 
-        <span className={cn("hidden shrink-0 lg:inline", matchday ? "text-white/80" : "text-muted")}>
+        <span className={cn("hidden shrink-0 2xl:inline", matchday ? "text-white/80" : "text-muted")}>
           {competition.shortName} · {next.round} · {next.venue}
         </span>
 
@@ -75,7 +75,7 @@ export async function MatchdayBar() {
           <span
             title="Dados de exemplo"
             className={cn(
-              "hidden shrink-0 rounded-sm border px-1.5 py-0.5 text-[0.65rem] xl:inline",
+              "hidden shrink-0 rounded-sm border px-1.5 py-0.5 text-[0.65rem] 2xl:inline",
               matchday ? "border-white/40 text-white/80" : "border-line text-muted",
             )}
           >
@@ -87,7 +87,7 @@ export async function MatchdayBar() {
           <Link
             href="/calendario"
             className={cn(
-              "flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
+              "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
               matchday ? "hover:bg-white/15" : "hover:bg-paper hover:text-accent",
             )}
           >
@@ -97,12 +97,22 @@ export async function MatchdayBar() {
           <Link
             href="/tabela"
             className={cn(
-              "flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
+              "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
               matchday ? "hover:bg-white/15" : "hover:bg-paper hover:text-accent",
             )}
           >
             <ListOrdered aria-hidden className="h-3.5 w-3.5" />
             Tabela
+          </Link>
+          <Link
+            href="/escalacao"
+            className={cn(
+              "flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 py-1.5 font-display text-xs font-bold transition-colors",
+              matchday ? "bg-white text-accent-deep hover:bg-white/90" : "hover:bg-paper hover:text-accent",
+            )}
+          >
+            <Shirt aria-hidden className="h-3.5 w-3.5" />
+            Monte sua escalação
           </Link>
         </nav>
 

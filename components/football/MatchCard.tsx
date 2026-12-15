@@ -4,6 +4,7 @@ import {
   COMPETITIONS,
   formatKickoffTime,
   formatRelativeMatchDay,
+  isVotingOpen,
   resultForBelo,
   type Fixture,
 } from "@/lib/football";
@@ -36,7 +37,9 @@ export function MatchCard({ fixture, kind }: { fixture: Fixture; kind: "next" | 
       : { href: "/analise-pos-jogo", label: "Análise pós-jogo" };
   const secondary =
     kind === "next"
-      ? { href: "/calendario", label: "Calendário" }
+      ? isVotingOpen(fixture)
+        ? { href: "/escalacao", label: "Monte a escalação" }
+        : { href: "/calendario", label: "Calendário" }
       : { href: "/calendario#resultados", label: "Resultados" };
 
   return (

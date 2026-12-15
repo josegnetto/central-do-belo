@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus2, LayoutDashboard } from "lucide-react";
+import { FilePlus2, LayoutDashboard, Users } from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { Logo } from "@/components/ui/Logo";
 
@@ -33,6 +33,13 @@ export function AdminShell({
               >
                 <FilePlus2 className="h-4 w-4" />
                 Nova publicação
+              </Link>
+              <Link
+                href="/admin/escalacao"
+                className="flex items-center gap-1.5 text-sm text-ink-soft hover:text-accent transition-colors"
+              >
+                <Users className="h-4 w-4" />
+                Escalação da torcida
               </Link>
             </nav>
           </div>

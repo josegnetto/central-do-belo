@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ListOrdered } from "lucide-react";
+import { ArrowRight, CalendarDays, ListOrdered, Shirt } from "lucide-react";
 import {
   COMPETITIONS,
   IS_SAMPLE_DATA,
@@ -7,6 +7,8 @@ import {
   getLastResult,
   getNextFixture,
   getStandings,
+  getOpponent,
+  getVotingFixture,
 } from "@/lib/football";
 import { MatchCard } from "@/components/football/MatchCard";
 import { MiniStandings } from "@/components/football/StandingsTable";
@@ -23,6 +25,7 @@ export async function MatchCenter() {
   const fixtures = await getFixtures();
   const next = getNextFixture(fixtures);
   const last = getLastResult(fixtures);
+  const voting = getVotingFixture(fixtures);
   const competitionId = next?.competition ?? last?.competition ?? "paraibano";
   const standings = await getStandings(competitionId);
   const competition = COMPETITIONS[competitionId];
@@ -84,6 +87,28 @@ export async function MatchCenter() {
           </div>
         </article>
       </CardRail>
+
+      {voting ? (
+        <Link
+          href="/escalacao"
+          className="group mt-6 flex items-center gap-4 border border-accent-deep bg-accent-deep/15 px-5 py-4 transition-colors hover:bg-accent-deep/25 md:px-6"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-deep text-white">
+            <Shirt aria-hidden className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 font-display text-base font-bold text-ink md:text-lg">
+              Monte sua escalação
+              <NewPill />
+            </span>
+            <span className="mt-0.5 block text-sm text-ink-soft">
+              Quem entra contra o {getOpponent(voting).name}?
+              Escolha os 11, compartilhe e ajude a formar a escalação da torcida.
+            </span>
+          </span>
+          <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
+        </Link>
+      ) : null}
     </section>
   );
 }

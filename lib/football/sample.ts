@@ -1,5 +1,6 @@
 import { APP_TIME_ZONE, saoPauloLocalToUtcIso } from "@/lib/format";
 import type { Competition, CompetitionId, Fixture, Standings, StandingRow, Team } from "./types";
+import { FORMATIONS, type FanVote, type SquadPlayer } from "./lineup";
 
 /**
  * DADOS DE EXEMPLO. Placares, datas e classificação abaixo são inventados e
@@ -196,4 +197,84 @@ export function sampleStandings(id: CompetitionId): Standings {
     round: 0,
     rows: rows(serieC.map((t) => [t, 0, 0, 0, 0, 0, ""] as RowSeed)),
   };
+}
+
+/* --------------------------- Elenco de exemplo --------------------------- */
+
+
+/**
+ * Elenco FICTÍCIO do Belo, só para a prévia do "Monte sua escalação". Os nomes
+ * são inventados; com a API-Football, o elenco real (com fotos) vem da rota de
+ * elencos dela.
+ */
+export const SAMPLE_SQUAD: SquadPlayer[] = [
+  { id: 101, name: "Rafael Lima", number: 1, position: "GOL" },
+  { id: 102, name: "Diogo Alves", number: 12, position: "GOL" },
+  { id: 103, name: "Caio Mendes", number: 2, position: "LAT" },
+  { id: 104, name: "Wesley Rocha", number: 13, position: "LAT" },
+  { id: 105, name: "Lucas Prado", number: 6, position: "LAT" },
+  { id: 106, name: "Ítalo Dias", number: 16, position: "LAT" },
+  { id: 107, name: "Bruno Sales", number: 3, position: "ZAG" },
+  { id: 108, name: "Henrique Paz", number: 4, position: "ZAG" },
+  { id: 109, name: "Marcão", number: 14, position: "ZAG" },
+  { id: 110, name: "Tiago Nery", number: 15, position: "ZAG" },
+  { id: 111, name: "Felipe Duarte", number: 5, position: "VOL" },
+  { id: 112, name: "Juninho", number: 8, position: "VOL" },
+  { id: 113, name: "Renan Costa", number: 17, position: "VOL" },
+  { id: 114, name: "Gabriel Sousa", number: 10, position: "MEI" },
+  { id: 115, name: "Vitinho", number: 20, position: "MEI" },
+  { id: 116, name: "André Luiz", number: 18, position: "MEI" },
+  { id: 117, name: "Matheus Nunes", number: 7, position: "ATA" },
+  { id: 118, name: "Pedrinho", number: 11, position: "ATA" },
+  { id: 119, name: "Thiago Brito", number: 9, position: "ATA" },
+  { id: 120, name: "Érick Santos", number: 19, position: "ATA" },
+  { id: 121, name: "Kauã", number: 21, position: "ATA" },
+];
+
+/**
+ * Votos inventados para o painel mostrar a "Escalação da torcida" antes de
+ * existir voto de verdade. Sorteio com semente fixa: o resultado é sempre o
+ * mesmo e tem uma disputa no ataque (Thiago Brito x Érick Santos).
+ */
+export function sampleFanVotes(count = 412): FanVote[] {
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const pick = <T,>(options: [T, number][]): T => {
+    let r = random() * options.reduce((sum, [, w]) => sum + w, 0);
+    for (const [value, weight] of options) {
+      r -= weight;
+      if (r <= 0) return value;
+    }
+    return options[0][0];
+  };
+
+  const preferences: Record<string, [number, number][]> = {
+    GOL: [[101, 9], [102, 1]],
+    LD: [[103, 7], [104, 3]],
+    LE: [[105, 6], [106, 4]],
+    ZAG: [[107, 5], [108, 4], [109, 3], [110, 1]],
+    VOL: [[111, 7], [112, 4], [113, 2]],
+    MEI: [[114, 8], [115, 4], [116, 2]],
+    MD: [[115, 5], [117, 4], [116, 2]],
+    ME: [[116, 4], [118, 5], [115, 2]],
+    PD: [[117, 7], [121, 3]],
+    PE: [[118, 7], [121, 2], [115, 1]],
+    ATA: [[119, 54], [120, 46]],
+  };
+
+  return Array.from({ length: count }, () => {
+    const formation = pick<string>([["4-3-3", 48], ["4-4-2", 22], ["4-2-3-1", 18], ["3-5-2", 7], ["5-3-2", 5]]);
+    const used = new Set<number>();
+    const players = FORMATIONS[formation].slots.map((slot) => {
+      const options = preferences[slot.role].filter(([id]) => !used.has(id));
+      const fallback = SAMPLE_SQUAD.find((p) => slot.fits.includes(p.position) && !used.has(p.id))!;
+      const playerId = options.length ? pick(options) : fallback.id;
+      used.add(playerId);
+      return { slot: slot.id, playerId };
+    });
+    return { formation, players };
+  });
 }

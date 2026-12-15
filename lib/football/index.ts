@@ -1,5 +1,6 @@
 import { APP_TIME_ZONE } from "@/lib/format";
-import { BOTAFOGO_PB, COMPETITIONS, sampleFixtures, sampleStandings } from "./sample";
+import { BOTAFOGO_PB, COMPETITIONS, SAMPLE_SQUAD, sampleFixtures, sampleStandings } from "./sample";
+import type { SquadPlayer } from "./lineup";
 import type { Competition, CompetitionId, Fixture, FormResult, Standings, Team } from "./types";
 
 export type * from "./types";
@@ -25,6 +26,28 @@ export async function getFixtures(): Promise<Fixture[]> {
 
 export async function getStandings(id: CompetitionId): Promise<Standings> {
   return sampleStandings(id);
+}
+
+/** Elenco do Belo para o "Monte sua escalação". */
+export async function getSquad(): Promise<SquadPlayer[]> {
+  return SAMPLE_SQUAD;
+}
+
+/**
+ * Jogo aberto para o "Monte sua escalação": o próximo que ainda não começou.
+ * A votação fecha no apito inicial; daí em diante vale o jogo seguinte.
+ */
+export function getVotingFixture(fixtures: Fixture[], now = Date.now()): Fixture | undefined {
+  return fixtures.find((f) => f.status !== "finished" && Date.parse(f.kickoff) > now);
+}
+
+/** A escalação da torcida para este jogo ainda aceita envios? */
+export function isVotingOpen(fixture: Fixture): boolean {
+  return fixture.status !== "finished" && Date.parse(fixture.kickoff) > Date.now();
+}
+
+export async function getFixtureById(id: number): Promise<Fixture | undefined> {
+  return (await getFixtures()).find((f) => f.id === id);
 }
 
 export function isBotafogo(team: Team): boolean {

@@ -1,0 +1,140 @@
+import { Plus } from "lucide-react";
+import type { Slot } from "@/lib/football/lineup";
+import { cn } from "@/lib/cn";
+
+export interface PitchSpot {
+  slot: Slot;
+  player?: { name: string; number: number } | null;
+  /** Texto pequeno abaixo do nome, como "62%" na escalação da torcida. */
+  note?: string;
+}
+
+const ROLE_SHORT: Record<string, string> = {
+  GOL: "GOL",
+  LD: "LD",
+  LE: "LE",
+  ZAG: "ZAG",
+  VOL: "VOL",
+  MEI: "MEI",
+  MD: "MD",
+  ME: "ME",
+  PD: "PD",
+  PE: "PE",
+  ATA: "ATA",
+};
+
+/**
+ * No celular o espaço de cada vaga é curto: nomes compostos longos viram só o
+ * sobrenome ("Matheus Nunes" → "Nunes"), como nas transmissões.
+ */
+function compactName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return words.length > 1 && name.length > 9 ? words[words.length - 1] : name;
+}
+
+/** Linhas do campo, em SVG, desenhadas por cima do gramado. */
+function PitchLines() {
+  return (
+    <svg aria-hidden viewBox="0 0 68 90" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+      <g fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.35">
+        <rect x="2" y="2" width="64" height="86" />
+        <line x1="2" y1="2" x2="66" y2="2" />
+        {/* Grande área e pequena área do nosso gol (embaixo) */}
+        <rect x="14" y="72" width="40" height="16" />
+        <rect x="24.5" y="82.5" width="19" height="5.5" />
+        <path d="M 27 72 A 8 8 0 0 1 41 72" />
+        {/* Área do adversário (em cima) */}
+        <rect x="14" y="2" width="40" height="16" />
+        <rect x="24.5" y="2" width="19" height="5.5" />
+        <path d="M 27 18 A 8 8 0 0 0 41 18" />
+        {/* Meio-campo */}
+        <line x1="2" y1="45" x2="66" y2="45" />
+        <circle cx="34" cy="45" r="8" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Campo com as vagas da formação. Com `onSlotClick`, cada vaga vira um botão
+ * (montador do torcedor); sem ele, é só leitura (escalação da torcida).
+ */
+export function Pitch({
+  spots,
+  selectedSlot,
+  onSlotClick,
+  className,
+}: {
+  spots: PitchSpot[];
+  selectedSlot?: string | null;
+  onSlotClick?: (slotId: string) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative aspect-[68/90] w-full overflow-hidden border border-line",
+        "bg-[repeating-linear-gradient(180deg,#0f2116_0,#0f2116_10%,#11261a_10%,#11261a_20%)]",
+        className,
+      )}
+    >
+      <PitchLines />
+
+      {spots.map(({ slot, player, note }) => {
+        const selected = selectedSlot === slot.id;
+        const content = (
+          <>
+            <span
+              className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-black transition-all duration-200 sm:h-12 sm:w-12 sm:text-base",
+                player
+                  ? "bg-accent-deep text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.9)] ring-2 ring-white/80"
+                  : "border-2 border-dashed border-white/45 bg-black/35 text-white/70",
+                selected && "scale-110 ring-4 ring-white",
+              )}
+            >
+              {player ? player.number : <Plus aria-hidden className="h-4 w-4" />}
+            </span>
+            <span
+              className={cn(
+                "mt-1 max-w-[4.75rem] truncate rounded-sm px-1.5 py-0.5 text-center font-display text-[0.65rem] font-bold leading-tight sm:max-w-[6.5rem] sm:text-xs",
+                player ? "bg-black/70 text-white" : "text-white/70",
+              )}
+            >
+              {player ? (
+                <>
+                  <span className="sm:hidden">{compactName(player.name)}</span>
+                  <span className="hidden sm:inline">{player.name}</span>
+                </>
+              ) : (
+                ROLE_SHORT[slot.role]
+              )}
+            </span>
+            {note ? <span className="mt-0.5 text-[0.65rem] font-semibold text-white/80 sm:text-xs">{note}</span> : null}
+          </>
+        );
+
+        const style = { left: `${slot.x}%`, top: `${slot.y}%` };
+        const base = "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center";
+
+        return onSlotClick ? (
+          <button
+            key={slot.id}
+            type="button"
+            onClick={() => onSlotClick(slot.id)}
+            aria-pressed={selected}
+            aria-label={player ? `${slot.label}: ${player.name}. Trocar` : `${slot.label}: escolher jogador`}
+            className={cn(base, "rounded-full focus-visible:outline-offset-4")}
+            style={style}
+          >
+            {content}
+          </button>
+        ) : (
+          <div key={slot.id} className={base} style={style}>
+            {content}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

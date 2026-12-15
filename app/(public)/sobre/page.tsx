@@ -48,7 +48,9 @@ export default function SobrePage() {
           Também acompanhamos o Belo dentro de campo: o{" "}
           <Link href="/calendario">calendário de jogos</Link>, com data, horário e estádio de cada
           partida, e a <Link href="/tabela">tabela de classificação</Link> das competições que o
-          clube disputa.
+          clube disputa. Antes de cada jogo, a torcida pode{" "}
+          <Link href="/escalacao">montar a própria escalação</Link>, e a mais votada vira a
+          escalação da torcida nas nossas redes.
         </p>
         <p>
           Somos um veículo <strong>independente</strong>, sem vínculo oficial com o Botafogo-PB. As
