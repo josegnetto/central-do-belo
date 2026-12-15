@@ -32,9 +32,9 @@ export function IntroBand() {
 
         <Crest3D className="h-28 w-[87px] sm:h-40 sm:w-[124px] md:row-span-3 lg:h-56 lg:w-[174px]" />
 
-        {/* No celular a frase ocupa a largura toda, abaixo do título e do
-            escudo; do tablet para cima fica na coluna do título. */}
-        <p className="col-span-2 max-w-xl text-sm leading-relaxed text-ink-soft md:col-span-1 md:-mt-2 md:text-base">
+        {/* Só do tablet para cima: no celular a faixa fica só com o título e o
+            escudo, a pedido do cliente, para as notícias subirem. */}
+        <p className="hidden max-w-xl text-base leading-relaxed text-ink-soft md:-mt-2 md:block">
           Notícias, raio-x antes de cada jogo, análise depois do apito e o scout do mercado. Cobertura
           independente, feita por quem vive o Botafogo-PB.
         </p>
