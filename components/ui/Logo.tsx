@@ -41,7 +41,7 @@ export function Logo({ layout = "inline", size = "sm", href = "/", className }: 
     layout === "stacked" ? (
       <span className={cn("group inline-flex flex-col items-center gap-1 leading-none", className)}>
         <MainStar className={STAR_SIZE[size]} />
-        <span className={cn("font-serif font-black tracking-tight text-ink", CDB_SIZE[size])}>
+        <span className={cn("font-display font-black tracking-tight text-ink", CDB_SIZE[size])}>
           {SITE_SHORT_NAME}
         </span>
         <span
@@ -56,7 +56,12 @@ export function Logo({ layout = "inline", size = "sm", href = "/", className }: 
     ) : (
       <span className={cn("inline-flex items-center gap-2", className)}>
         <MainStar className={STAR_SIZE[size]} />
-        <span className={cn("font-serif font-bold tracking-tight text-ink", INLINE_TEXT_SIZE[size])}>
+        <span
+          className={cn(
+            "font-display font-extrabold uppercase tracking-[-0.01em] text-ink",
+            INLINE_TEXT_SIZE[size],
+          )}
+        >
           {SITE_NAME}
         </span>
       </span>

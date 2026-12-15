@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { PostRow } from "@/lib/supabase/types";
+import type { PostListItem } from "@/lib/supabase/types";
 import { getCategoryByValue } from "@/lib/constants";
 import { getPostUrlPath } from "@/lib/seo";
 import { formatRelativeTime } from "@/lib/format";
@@ -8,51 +8,46 @@ import { coverObjectPosition } from "@/lib/cover-framing";
 import { proxiedCoverPath } from "@/lib/image-proxy";
 
 /**
- * Linha de manchete compacta: miniatura, chapéu, título e horário.
- *
- * É a unidade que deixa um portal denso — cabem várias na mesma altura de um
- * card, e o leitor varre muitos títulos de uma vez. Usada na coluna de
- * destaques ao lado da manchete e na lista de últimas.
+ * Destaque numerado da faixa logo abaixo da manchete: miniatura, numeral em
+ * contorno, editoria, título e horário. O filete do topo fica vermelho ao
+ * passar o mouse ou ao focar pelo teclado.
  */
-export function Headline({ post, showThumb = true }: { post: PostRow; showThumb?: boolean }) {
+export function Headline({ post, position }: { post: PostListItem; position: number }) {
   const category = getCategoryByValue(post.category);
   const href = getPostUrlPath(post);
   const publishedAt = post.published_at ?? post.created_at;
 
   return (
-    <article className="group flex gap-3 py-4">
-      {showThumb && post.cover_image_url ? (
-        <Link
-          href={href}
-          className="relative h-16 w-24 shrink-0 overflow-hidden rounded-sm bg-paper-muted sm:h-[4.5rem] sm:w-28"
-        >
+    <article className="group relative flex h-full flex-col border-t-2 border-line pt-4 transition-colors duration-300 hover:border-accent focus-within:border-accent">
+      <div className="relative aspect-[16/9] overflow-hidden bg-paper-muted">
+        {post.cover_image_url ? (
           <Image
             src={proxiedCoverPath(post.cover_image_url)}
-            alt={post.title}
+            alt=""
             fill
-            sizes="112px"
+            sizes="(min-width: 1024px) 25vw, 80vw"
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
             style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
           />
-        </Link>
-      ) : null}
-
-      <div className="min-w-0 flex-1">
-        <span className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-accent">
-          {category.label}
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" aria-hidden />
+        <span aria-hidden className="numeral-outline absolute bottom-1 left-3 text-5xl leading-none">
+          {String(position).padStart(2, "0")}
         </span>
-        <h3 className="mt-1 text-[0.95rem] font-semibold leading-snug text-ink">
-          <Link
-            href={href}
-            className="transition-colors duration-200 group-hover:text-accent focus-visible:text-accent"
-          >
-            {post.title}
-          </Link>
-        </h3>
-        <p className="mt-1.5 text-xs text-muted">
-          <time dateTime={publishedAt}>{formatRelativeTime(publishedAt)}</time>
-        </p>
       </div>
+
+      <p className="eyebrow mt-4 flex items-center gap-2 text-accent">
+        <span aria-hidden className="h-3 w-0.5 bg-accent" />
+        {category.label}
+      </p>
+      <h3 className="mt-2 text-[1.05rem] font-bold leading-snug text-ink transition-colors duration-200 group-hover:text-accent">
+        <Link href={href} className="before:absolute before:inset-0 before:content-['']">
+          {post.title}
+        </Link>
+      </h3>
+      <p className="mt-auto pt-3 text-xs text-muted">
+        <time dateTime={publishedAt}>{formatRelativeTime(publishedAt)}</time>
+      </p>
     </article>
   );
 }

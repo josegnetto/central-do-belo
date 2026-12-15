@@ -16,10 +16,13 @@ export function WelcomeStrip() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:px-6">
         {/* Sem estrela aqui: o filete fica logo abaixo do logo do cabeçalho, e a
             estrela dele cairia exatamente sob a do logo — duas na mesma coluna. */}
-        <p className="flex min-w-0 items-center text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft sm:tracking-[0.14em]">
+        <p className="flex min-w-0 items-center font-display text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ink-soft sm:tracking-[0.24em]">
           <span className="truncate">
             Cobertura independente do Botafogo-PB
-            <span className="hidden text-muted md:inline"> — notícias, análises e scout</span>
+            <span className="hidden text-muted md:inline">
+              {" "}
+              <span className="text-accent">·</span> notícias, análises e scout
+            </span>
           </span>
         </p>
 

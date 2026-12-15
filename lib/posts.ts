@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, shouldUseMockData } from "@/lib/supabase/env";
 import { MOCK_POSTS } from "@/lib/mock-data";
-import type { PostRow } from "@/lib/supabase/types";
+import type { PostListItem, PostRow } from "@/lib/supabase/types";
 import type { PostCategory, PostStatus } from "@/lib/constants";
 
 export const POSTS_PER_PAGE = 12;
@@ -34,6 +34,32 @@ export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
   const { data, error } = await supabase
     .from("posts")
     .select("*")
+    .or(liveFilterOr(nowIso))
+    .order("published_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+// Colunas de uma listagem. O `content` (JSON do editor) é de longe o campo mais
+// pesado da tabela e nenhum card usa: trazê-lo só gasta tráfego do Supabase.
+const LIST_COLUMNS =
+  "id, title, slug, excerpt, cover_image_url, category, published_at, created_at, reading_time_minutes";
+
+/** Publicações da home: uma consulta só, que a página reparte entre manchete, destaques e editorias. */
+export async function getHomePosts(limit = 40): Promise<PostListItem[]> {
+  const nowIso = new Date().toISOString();
+
+  if (!isSupabaseConfigured()) {
+    if (!shouldUseMockData()) return [];
+    return MOCK_POSTS.filter((p) => isLive(p, nowIso)).sort(sortByPublishedDesc).slice(0, limit);
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(LIST_COLUMNS)
     .or(liveFilterOr(nowIso))
     .order("published_at", { ascending: false })
     .limit(limit);

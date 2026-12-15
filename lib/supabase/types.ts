@@ -21,6 +21,20 @@ export type PostRow = {
   updated_at: string;
 };
 
+/** O que uma listagem de publicações precisa mostrar — sem o corpo do texto. */
+export type PostListItem = Pick<
+  PostRow,
+  | "id"
+  | "title"
+  | "slug"
+  | "excerpt"
+  | "cover_image_url"
+  | "category"
+  | "published_at"
+  | "created_at"
+  | "reading_time_minutes"
+>;
+
 export type Database = {
   public: {
     Tables: {

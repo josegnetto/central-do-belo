@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Lora } from "next/font/google";
+import { Archivo, Inter, Lora } from "next/font/google";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
@@ -14,6 +14,13 @@ const inter = Inter({
 
 const lora = Lora({
   variable: "--font-lora",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Fonte de títulos: grotesca pesada, a mesma linguagem das peças do clube.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
 });
@@ -90,7 +97,10 @@ export default function RootLayout({
   const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL || null;
 
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${lora.variable} h-full`}>
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${lora.variable} ${archivo.variable} h-full`}
+    >
       <head>
         {supabaseOrigin ? <link rel="preconnect" href={supabaseOrigin} crossOrigin="" /> : null}
         {/* Preconnect adianta o handshake DNS/TLS dos scripts de anúncio/analytics,

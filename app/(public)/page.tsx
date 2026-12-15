@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
-import { getLatestPosts } from "@/lib/posts";
+import { getHomePosts } from "@/lib/posts";
 import { PostCard } from "@/components/public/PostCard";
 import { LeadStory } from "@/components/public/LeadStory";
 import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { WelcomeStrip } from "@/components/public/WelcomeStrip";
 import { HomeSkeleton } from "@/components/public/Skeletons";
-import { StarMark } from "@/components/ui/StarMark";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
+import { SectionTitle } from "@/components/ui/SectionTitle";
+import { CATEGORIES, SITE_DESCRIPTION, SITE_NAME, type CategoryDefinition } from "@/lib/constants";
+import type { PostListItem } from "@/lib/supabase/types";
 import { buildWebSiteJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
+
+const RAIL_SIZE = 4;
+const POSTS_PER_SECTION = 3;
 
 function WebSiteJsonLd() {
   return (
@@ -29,47 +33,41 @@ function WebSiteJsonLd() {
   );
 }
 
-function SectionHeading({
-  title,
-  href,
-  linkLabel,
-}: {
-  title: string;
-  href?: string;
-  linkLabel?: string;
-}) {
+function EditoriaSection({ category, posts }: { category: CategoryDefinition; posts: PostListItem[] }) {
   return (
-    <div className="mb-1 flex items-center justify-between gap-3 border-b-2 border-accent pb-2">
-      <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-ink">
-        <StarMark className="h-3.5 w-3.5" />
-        {title}
-      </h2>
-      {href && linkLabel ? (
+    <section className="border-t border-line py-12 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <SectionTitle eyebrow="Editoria" label={category.label} description={category.description} />
         <Link
-          href={href}
-          className="group flex shrink-0 items-center gap-1 text-xs font-bold uppercase tracking-wide text-accent transition-colors duration-300 hover:text-accent-dark"
+          href={`/${category.slug}`}
+          className="eyebrow group inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
         >
-          {linkLabel}
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:translate-x-1" />
+          Ver tudo
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
-      ) : null}
-    </div>
+      </div>
+
+      <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} />
+        ))}
+      </div>
+    </section>
   );
 }
 
 /**
  * O feed fica num componente à parte para que só ele espere o banco: o
  * cabeçalho e o filete são enviados ao navegador na hora, e as notícias entram
- * em seguida por streaming, no lugar do esqueleto. Sem isso, a página inteira
- * só começa a aparecer depois que a consulta volta.
+ * em seguida por streaming, no lugar do esqueleto.
  */
 async function HomeFeed() {
-  const posts = await getLatestPosts(13);
+  const posts = await getHomePosts();
   const [featured, ...rest] = posts;
 
   if (!featured) {
     return (
-      <div className="py-24 text-center">
+      <div className="mx-auto max-w-6xl px-4 py-24 text-center md:px-6">
         <h1 className="text-2xl font-bold text-ink">{SITE_NAME}</h1>
         <p className="mt-3 text-muted">
           Nenhuma publicação ainda. Assim que o primeiro conteúdo for publicado, ele aparece aqui.
@@ -78,49 +76,76 @@ async function HomeFeed() {
     );
   }
 
-  // A coluna de destaques só faz sentido com material para preencher; com
-  // pouca publicação, a manchete ocupa a largura toda em vez de deixar um
-  // vazio ao lado.
-  const sidebar = rest.slice(0, 4);
-  const hasSidebar = sidebar.length >= 2;
-  const gridPosts = rest.slice(hasSidebar ? sidebar.length : 0);
+  const rail = rest.slice(0, RAIL_SIZE);
+  const shown = new Set([featured.id, ...rail.map((post) => post.id)]);
+
+  // Cada editoria mostra as próximas publicações dela que ainda não apareceram
+  // na manchete nem nos destaques. Só ganha seção própria quem tem material
+  // para fechar a linha: uma seção com um card só deixa dois terços da largura
+  // vazios. As publicações das editorias que ficaram de fora vão para a grade
+  // final, em vez de sumirem da home.
+  const candidates = CATEGORIES.map((category) => ({
+    category,
+    posts: rest
+      .filter((post) => post.category === category.value && !shown.has(post.id))
+      .slice(0, POSTS_PER_SECTION),
+  }));
+  const sections = candidates.filter((section) => section.posts.length === POSTS_PER_SECTION);
+  const leftovers = candidates
+    .filter((section) => section.posts.length < POSTS_PER_SECTION)
+    .flatMap((section) => section.posts)
+    .sort((a, b) => ((b.published_at ?? b.created_at) > (a.published_at ?? a.created_at) ? 1 : -1));
 
   return (
     <>
-      {/* Manchete + destaques: a primeira tela é notícia, não institucional. */}
-      <section className="border-b border-line py-6 md:py-8">
-        <div className={hasSidebar ? "grid gap-8 lg:grid-cols-3" : ""}>
-          <div className={hasSidebar ? "rise-in lg:col-span-2" : "rise-in mx-auto max-w-4xl"}>
-            <LeadStory post={featured} />
-          </div>
-
-          {hasSidebar ? (
-            <aside className="lg:col-span-1">
-              <SectionHeading title="Destaques" />
-              <div className="rise-in-stagger divide-y divide-line">
-                {sidebar.map((post) => (
-                  <Headline key={post.id} post={post} />
-                ))}
-              </div>
-            </aside>
-          ) : null}
-        </div>
-      </section>
-
-      <div className="py-6">
-        <AdSlot slot="home-top" className="min-h-24" />
+      <div className="rise-in">
+        <LeadStory post={featured} />
       </div>
 
-      {gridPosts.length > 0 ? (
-        <section className="pb-12">
-          <SectionHeading title="Últimas publicações" href="/publicacoes" linkLabel="Ver todas" />
-          <div className="rise-in-stagger mt-6 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {gridPosts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <div className="mx-auto max-w-6xl px-4 md:px-6">
+        {rail.length > 0 ? (
+          <section aria-label="Destaques" className="py-10 md:py-12">
+            {/* No celular a faixa rola de lado, como um carrossel; do tablet
+                para cima vira grade. */}
+            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+              {rail.map((post, index) => (
+                <div key={post.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
+                  <Headline post={post} position={index + 1} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <div className="pb-10">
+          <AdSlot slot="home-top" className="min-h-24" />
+        </div>
+
+        {sections.map(({ category, posts: sectionPosts }) => (
+          <EditoriaSection key={category.value} category={category} posts={sectionPosts} />
+        ))}
+
+        {leftovers.length > 0 ? (
+          <section className="border-t border-line py-12 md:py-16">
+            <SectionTitle eyebrow="Continue lendo" label="Mais publicações" />
+            <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {leftovers.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <div className="border-t border-line py-12 text-center">
+          <Link
+            href="/publicacoes"
+            className="eyebrow group inline-flex items-center gap-2 border border-line px-7 py-4 text-ink transition-colors duration-300 hover:border-accent hover:text-accent"
+          >
+            Todas as publicações
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </div>
     </>
   );
 }
@@ -131,11 +156,9 @@ export default function HomePage() {
       <WebSiteJsonLd />
       <WelcomeStrip />
 
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <Suspense fallback={<HomeSkeleton />}>
-          <HomeFeed />
-        </Suspense>
-      </div>
+      <Suspense fallback={<HomeSkeleton />}>
+        <HomeFeed />
+      </Suspense>
     </div>
   );
 }

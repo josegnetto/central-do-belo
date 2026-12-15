@@ -20,7 +20,6 @@ import { ShareButtons } from "@/components/public/ShareButtons";
 import { RelatedPosts } from "@/components/public/RelatedPosts";
 import { AdSlot } from "@/components/public/AdSlot";
 import { ArticleSkeleton } from "@/components/public/Skeletons";
-import { Badge } from "@/components/ui/Badge";
 
 export const revalidate = 60;
 
@@ -108,13 +107,17 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
           ]}
         />
 
-        <div className="mt-3">
-          <Badge tone="accent" star>
-            {category.label}
-          </Badge>
-        </div>
+        <Link
+          href={`/${category.slug}`}
+          className="eyebrow mt-6 inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
+        >
+          <span aria-hidden className="h-3 w-0.5 bg-accent" />
+          {category.label}
+        </Link>
 
-        <h1 className="mt-3 text-3xl md:text-4xl font-bold leading-tight text-ink">{post.title}</h1>
+        <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-[2.75rem] md:leading-[1.1]">
+          {post.title}
+        </h1>
 
         {post.excerpt ? <p className="mt-4 text-lg text-muted">{post.excerpt}</p> : null}
 

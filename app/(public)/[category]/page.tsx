@@ -7,7 +7,7 @@ import { PostCard } from "@/components/public/PostCard";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { AdSlot } from "@/components/public/AdSlot";
 import { PostGridSkeleton } from "@/components/public/Skeletons";
-import { StarMark } from "@/components/ui/StarMark";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import Link from "next/link";
 
 export const revalidate = 60;
@@ -89,11 +89,13 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: category.label }]} />
-      <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold text-ink">
-        <StarMark className="h-6 w-6" />
-        {category.label}
-      </h1>
-      <p className="mt-1 text-muted">{category.description}</p>
+      <SectionTitle
+        as="h1"
+        eyebrow="Editoria"
+        label={category.label}
+        description={category.description}
+        className="mt-6"
+      />
 
       <Suspense fallback={<PostGridSkeleton />}>
         <CategoryFeed category={category} searchParams={searchParams} />

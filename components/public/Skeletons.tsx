@@ -13,17 +13,15 @@ function Block({ className }: { className?: string }) {
   return <div className={cn("skeleton rounded-sm", className)} aria-hidden />;
 }
 
-/** Linha de manchete compacta (coluna "Destaques" da home). */
-function HeadlineRowSkeleton() {
+/** Destaque numerado da faixa abaixo da manchete. */
+function HeadlineSkeleton() {
   return (
-    <div className="flex gap-3 py-4">
-      <Block className="h-16 w-24 shrink-0 sm:h-[4.5rem] sm:w-28" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <Block className="h-2.5 w-16" />
-        <Block className="h-3.5 w-full" />
-        <Block className="h-3.5 w-4/5" />
-        <Block className="h-2.5 w-14" />
-      </div>
+    <div className="border-t-2 border-line pt-4">
+      <Block className="aspect-[16/9] w-full rounded-none" />
+      <Block className="mt-4 h-3 w-24" />
+      <Block className="mt-3 h-4 w-full" />
+      <Block className="mt-2 h-4 w-4/5" />
+      <Block className="mt-4 h-3 w-16" />
     </div>
   );
 }
@@ -31,10 +29,10 @@ function HeadlineRowSkeleton() {
 /** Card de publicação, como o usado nas grades de listagem. */
 function PostCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-md border border-line">
+    <div className="overflow-hidden border border-line border-t-2 border-t-accent">
       <Block className="aspect-[16/10] w-full rounded-none" />
-      <div className="space-y-2.5 p-4">
-        <Block className="h-4 w-24 rounded-full" />
+      <div className="space-y-2.5 p-5">
+        <Block className="h-3 w-24" />
         <Block className="h-4 w-full" />
         <Block className="h-4 w-3/4" />
         <Block className="h-3 w-32" />
@@ -63,7 +61,7 @@ export function ArticleSkeleton() {
   return (
     <div role="status" aria-label="Carregando publicação">
       <Block className="h-3 w-56 max-w-full" />
-      <Block className="mt-3 h-6 w-28 rounded-full" />
+      <Block className="mt-6 h-3 w-24" />
 
       <div className="mt-3 space-y-2">
         <Block className="h-8 w-full md:h-10" />
@@ -94,43 +92,39 @@ export function ArticleSkeleton() {
   );
 }
 
-/** Home: manchete, coluna de destaques e grade das últimas. */
+/** Home: manchete da largura da tela, faixa de destaques e primeira editoria. */
 export function HomeSkeleton() {
   return (
     <div role="status" aria-label="Carregando publicações">
-      <section className="border-b border-line py-6 md:py-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <Block className="aspect-[16/9] w-full rounded-md lg:aspect-[21/9]" />
-            <div className="mt-4 space-y-3">
-              <Block className="h-3 w-20" />
-              <Block className="h-7 w-11/12 md:h-9" />
-              <Block className="h-7 w-3/5 md:h-9" />
-              <Block className="h-4 w-full" />
-              <Block className="h-4 w-2/3" />
-            </div>
+      <div className="border-b border-line bg-paper-muted/40">
+        <div className="mx-auto flex min-h-[540px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[600px] md:px-6 md:pb-14 lg:min-h-[640px]">
+          <div className="max-w-4xl border-l-2 border-accent pl-5 md:pl-8">
+            <Block className="h-3 w-56 max-w-full" />
+            <Block className="mt-5 h-10 w-full md:h-14" />
+            <Block className="mt-3 h-10 w-4/5 md:h-14" />
+            <Block className="mt-3 h-10 w-3/5 md:h-14" />
+            <Block className="mt-7 h-12 w-44 rounded-none" />
           </div>
-
-          <aside className="lg:col-span-1">
-            <div className="mb-1 border-b-2 border-accent pb-2">
-              <Block className="h-4 w-28" />
-            </div>
-            <div className="divide-y divide-line">
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-            </div>
-          </aside>
         </div>
-      </section>
+      </div>
 
-      <div className="pb-12 pt-6">
-        <div className="mb-1 flex items-center justify-between gap-3 border-b-2 border-accent pb-2">
-          <Block className="h-4 w-44" />
-          <Block className="h-4 w-20" />
+      <div className="mx-auto max-w-6xl px-4 md:px-6">
+        <div className="-mx-4 flex gap-5 overflow-hidden px-4 py-10 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:px-0 md:py-12 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="w-[78%] shrink-0 sm:w-[45%] md:w-auto">
+              <HeadlineSkeleton />
+            </div>
+          ))}
         </div>
-        <PostGridSkeleton count={3} />
+
+        <div className="border-t border-line py-12 md:py-16">
+          <div className="border-l-2 border-accent pl-5 md:pl-7">
+            <Block className="h-3 w-20" />
+            <Block className="mt-4 h-10 w-64 max-w-full md:h-12" />
+            <Block className="mt-4 h-3 w-72 max-w-full" />
+          </div>
+          <PostGridSkeleton count={3} />
+        </div>
       </div>
     </div>
   );

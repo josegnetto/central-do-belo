@@ -6,7 +6,7 @@ import { PostCard } from "@/components/public/PostCard";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { AdSlot } from "@/components/public/AdSlot";
 import { PostGridSkeleton } from "@/components/public/Skeletons";
-import { StarMark } from "@/components/ui/StarMark";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 
 export const revalidate = 60;
 
@@ -64,11 +64,13 @@ export default function AllPostsPage({ searchParams }: PageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Todas as publicações" }]} />
-      <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold text-ink">
-        <StarMark className="h-6 w-6" />
-        Todas as publicações
-      </h1>
-      <p className="mt-1 text-muted">Notícias, raio-x, análises e indicações de contratação, tudo em um só lugar.</p>
+      <SectionTitle
+        as="h1"
+        eyebrow="Arquivo"
+        label="Todas as publicações"
+        description="Notícias, raio-x, análises e indicações de contratação, tudo em um só lugar."
+        className="mt-6"
+      />
 
       <Suspense fallback={<PostGridSkeleton />}>
         <AllPostsFeed searchParams={searchParams} />

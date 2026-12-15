@@ -1,77 +1,50 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { PostRow } from "@/lib/supabase/types";
+import type { PostListItem } from "@/lib/supabase/types";
 import { getCategoryByValue } from "@/lib/constants";
 import { getPostUrlPath } from "@/lib/seo";
 import { formatRelativeTime } from "@/lib/format";
 import { coverObjectPosition } from "@/lib/cover-framing";
 import { proxiedCoverPath } from "@/lib/image-proxy";
-import { Badge } from "@/components/ui/Badge";
 
-export function PostCard({
-  post,
-  size = "default",
-}: {
-  post: PostRow;
-  size?: "default" | "large";
-}) {
+export function PostCard({ post }: { post: PostListItem }) {
   const category = getCategoryByValue(post.category);
   const href = getPostUrlPath(post);
+  const publishedAt = post.published_at ?? post.created_at;
 
   return (
-    <article
-      className={`card-glow group flex flex-col overflow-hidden rounded-md border border-line bg-paper-muted/40 ${
-        size === "large" ? "card-glow-featured" : ""
-      }`}
-    >
-      <Link href={href} className="shine-sweep relative block overflow-hidden bg-paper-muted">
-        <span className="absolute inset-x-0 top-0 z-10 h-0.5 bg-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-active:opacity-100" />
-        <div
-          className={
-            size === "large"
-              ? "relative aspect-[16/9] w-full"
-              : "relative aspect-[16/10] w-full"
-          }
-        >
-          {post.cover_image_url ? (
-            <Image
-              src={proxiedCoverPath(post.cover_image_url)}
-              alt={post.title}
-              fill
-              sizes={size === "large" ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
-              priority={size === "large"}
-              className="object-cover"
-              style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
-            />
-          ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-        </div>
-      </Link>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <Badge tone="accent" star>
-          {category.label}
-        </Badge>
-        <Link href={href}>
-          <h3
-            className={
-              size === "large"
-                ? "text-2xl md:text-3xl font-bold leading-tight text-ink transition-colors duration-300 group-hover:text-accent group-active:text-accent"
-                : "text-lg font-bold leading-snug text-ink transition-colors duration-300 group-hover:text-accent group-active:text-accent"
-            }
-          >
-            {post.title}
-          </h3>
-        </Link>
-        {post.excerpt ? (
-          <p className="text-sm text-muted line-clamp-2">{post.excerpt}</p>
+    <article className="card-glow group relative flex flex-col overflow-hidden border border-line border-t-2 border-t-accent bg-paper-muted/50">
+      <div className="shine-sweep relative aspect-[16/10] w-full overflow-hidden bg-paper-muted">
+        {post.cover_image_url ? (
+          <Image
+            src={proxiedCoverPath(post.cover_image_url)}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+            style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
+          />
         ) : null}
-        <div className="mt-auto pt-2 text-xs text-muted">
-          <time dateTime={post.published_at ?? post.created_at}>
-            {formatRelativeTime(post.published_at ?? post.created_at)}
-          </time>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" aria-hidden />
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <p className="eyebrow flex items-center gap-2 text-accent">
+          <span aria-hidden className="h-3 w-0.5 bg-accent" />
+          {category.label}
+        </p>
+        <h3 className="mt-3 text-lg font-bold leading-snug text-ink transition-colors duration-300 group-hover:text-accent">
+          {/* O ::before estende o link pelo card inteiro. */}
+          <Link href={href} className="before:absolute before:inset-0 before:z-10 before:content-['']">
+            {post.title}
+          </Link>
+        </h3>
+        {post.excerpt ? <p className="mt-2 line-clamp-2 text-sm text-muted">{post.excerpt}</p> : null}
+        <p className="mt-auto pt-4 text-xs text-muted">
+          <time dateTime={publishedAt}>{formatRelativeTime(publishedAt)}</time>
           {" · "}
           {post.reading_time_minutes} min de leitura
-        </div>
+        </p>
       </div>
     </article>
   );

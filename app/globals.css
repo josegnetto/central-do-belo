@@ -10,6 +10,9 @@
   --color-accent: #e8352b;
   --color-accent-dark: #ff5b4f;
   --color-accent-soft: rgba(232, 53, 43, 0.32);
+  /* Vermelho mais fechado para botões sólidos: o branco sobre ele passa do
+     contraste mínimo de leitura, o que não acontece com o vermelho vivo. */
+  --color-accent-deep: #c0231b;
   --color-line: #2a2a2a;
   --color-muted: #9c9a95;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0);
@@ -28,11 +31,124 @@
   --color-accent: var(--color-accent);
   --color-accent-dark: var(--color-accent-dark);
   --color-accent-soft: var(--color-accent-soft);
+  --color-accent-deep: var(--color-accent-deep);
   --color-line: var(--color-line);
   --color-muted: var(--color-muted);
 
   --font-sans: var(--font-inter);
   --font-serif: var(--font-lora);
+  --font-display: var(--font-archivo);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+
+/* Rótulo pequeno e espaçado acima dos títulos ("MANCHETE · ANÁLISE PÓS-JOGO"). */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Título de impacto: caixa-alta, peso máximo e entrelinha apertada. */
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+/* Numeral só com contorno, usado na lista de destaques. */
+.numeral-outline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 242, 239, 0.28);
+  transition: -webkit-text-stroke-color 0.35s var(--ease-smooth);
+}
+
+.group:hover .numeral-outline,
+.group:focus-within .numeral-outline {
+  -webkit-text-stroke-color: var(--color-accent);
+}
+
+/* Granulação de filme por cima das fotos, como nas peças do clube. É um ruído
+   em SVG embutido: não baixa arquivo nenhum e não pesa na página. */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Aproximação lenta da foto da manchete. */
+.ken-burns {
+  animation: ken-burns 18s ease-out both;
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns {
+    animation: none;
+  }
+}
+
+/* Faixa rolável no celular sem a barra de rolagem aparente. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barra vermelha de progresso de leitura no topo do cabeçalho. Usa animação
+   guiada pela rolagem (sem JavaScript); navegador que não suporta simplesmente
+   não mostra a barra. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: left;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 html {
