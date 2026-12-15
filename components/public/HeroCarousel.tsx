@@ -187,7 +187,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 aria-hidden
               />
 
-              <div className="relative z-[2] mx-auto flex min-h-[560px] max-w-6xl flex-col justify-end px-4 pb-10 pt-24 md:min-h-[620px] md:px-6 md:pb-14 lg:min-h-[660px]">
+              <div className="relative z-[2] mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
                 <div className="relative max-w-4xl pl-5 md:pl-8">
                   <span aria-hidden className="hero-rule absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
 

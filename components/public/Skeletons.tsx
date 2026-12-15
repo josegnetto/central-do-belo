@@ -97,7 +97,7 @@ export function HomeSkeleton() {
   return (
     <div role="status" aria-label="Carregando publicações">
       <div className="border-b border-line bg-paper-muted/40">
-        <div className="mx-auto flex min-h-[560px] max-w-6xl flex-col justify-end px-4 pb-10 pt-24 md:min-h-[620px] md:px-6 md:pb-14 lg:min-h-[660px]">
+        <div className="mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
           <div className="max-w-4xl border-l-2 border-accent pl-5 md:pl-8">
             <Block className="h-3 w-56 max-w-full" />
             <Block className="mt-5 h-10 w-full md:h-14" />
