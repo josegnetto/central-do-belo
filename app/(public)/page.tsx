@@ -91,10 +91,17 @@ async function HomeFeed() {
       .slice(0, POSTS_PER_SECTION),
   }));
   const sections = candidates.filter((section) => section.posts.length === POSTS_PER_SECTION);
-  const leftovers = candidates
+  const remaining = candidates
     .filter((section) => section.posts.length < POSTS_PER_SECTION)
     .flatMap((section) => section.posts)
     .sort((a, b) => ((b.published_at ?? b.created_at) > (a.published_at ?? a.created_at) ? 1 : -1));
+  // Só linhas completas: a grade final existe para não perder conteúdo, não
+  // para repetir o vazio que a regra acima evita. O que sobra continua a um
+  // clique, na página da editoria e em "Todas as publicações".
+  const leftovers = remaining.slice(
+    0,
+    Math.floor(remaining.length / POSTS_PER_SECTION) * POSTS_PER_SECTION,
+  );
 
   return (
     <>
