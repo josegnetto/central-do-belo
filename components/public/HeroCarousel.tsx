@@ -191,14 +191,11 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 </div>
               ) : null}
 
-              {/* Escuro só onde fica o texto (embaixo e à esquerda), e um brilho
-                  vermelho saindo do canto da manchete. */}
+              {/* Escuro só onde fica o texto (embaixo e à esquerda). O brilho
+                  vermelho que saía do canto inferior esquerdo foi retirado a
+                  pedido do cliente. */}
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" aria-hidden />
               <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/15 to-transparent" aria-hidden />
-              <div
-                className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(232,53,43,0.32),transparent_55%)]"
-                aria-hidden
-              />
 
               <div className="relative z-[2] mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
                 <div className="relative max-w-4xl pl-5 md:pl-8">
