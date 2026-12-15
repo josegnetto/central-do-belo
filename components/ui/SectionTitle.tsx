@@ -1,20 +1,29 @@
 import { cn } from "@/lib/cn";
 
-/** Texto com a última palavra em vermelho ("ANÁLISE PÓS-JOGO"); palavra única ganha um ponto vermelho. */
+/**
+ * Texto com a última palavra em vermelho ("ANÁLISE PÓS-JOGO"); palavra única
+ * ganha um ponto vermelho. Cada palavra fica inteira na linha: sem isso, no
+ * celular "PRÉ-JOGO" quebrava no hífen, com "PRÉ-" numa linha e "JOGO" na outra.
+ */
 export function AccentedLabel({ label }: { label: string }) {
   const words = label.split(" ");
   if (words.length === 1) {
     return (
-      <>
+      <span className="whitespace-nowrap">
         {label}
         <span className="text-accent">.</span>
-      </>
+      </span>
     );
   }
   const last = words.pop();
   return (
     <>
-      {words.join(" ")} <span className="text-accent">{last}</span>
+      {words.map((word, index) => (
+        <span key={index}>
+          <span className="whitespace-nowrap">{word}</span>{" "}
+        </span>
+      ))}
+      <span className="whitespace-nowrap text-accent">{last}</span>
     </>
   );
 }
