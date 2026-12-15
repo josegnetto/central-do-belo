@@ -6,16 +6,15 @@ import { displayFont, fitText, loadImage, roundRect, withHost } from "@/componen
  * algo sobre quem montou (sintonia com a torcida, escolha ousada, perfil).
  *
  * Tudo é desenhado no aparelho, num <canvas>. A foto do modelo "Sua foto" não
- * sai do celular de ninguém.
+ * sai do celular de ninguém. Os adesivos transparentes ficam em stickers.ts.
  */
 
-export type CardTemplate = "campo" | "ficha" | "foto" | "adesivo";
+export type CardTemplate = "campo" | "ficha" | "foto";
 
 export const TEMPLATES: { id: CardTemplate; label: string; hint: string }[] = [
   { id: "campo", label: "Campo", hint: "O time no gramado, com seus números" },
   { id: "ficha", label: "Ficha", hint: "Cartaz com os números em destaque" },
   { id: "foto", label: "Sua foto", hint: "Sua foto com a escalação por cima" },
-  { id: "adesivo", label: "Adesivo", hint: "Fundo transparente para pôr no seu story" },
 ];
 
 export interface CardPlayer {
@@ -84,28 +83,26 @@ async function drawLogo(ctx: Ctx, x: number, y: number, height: number) {
   return width;
 }
 
-/** Gramado, linhas e jogadores. `transparent` desenha só as linhas (adesivo). */
+/** Gramado, linhas e jogadores. */
 function drawPitch(
   ctx: Ctx,
   font: string,
   box: { x: number; y: number; w: number; h: number },
   players: CardPlayer[],
-  options: { transparent?: boolean; scale?: number } = {},
+  options: { scale?: number } = {},
 ) {
   const { x, y, w, h } = box;
   const k = options.scale ?? 1;
 
-  if (!options.transparent) {
-    for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = i % 2 ? "#11261a" : "#0f2116";
-      ctx.fillRect(x, y + (h / 10) * i, w, h / 10 + 1);
-    }
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 ? "#11261a" : "#0f2116";
+    ctx.fillRect(x, y + (h / 10) * i, w, h / 10 + 1);
   }
 
   const sx = w / 68;
   const sy = h / 90;
-  ctx.strokeStyle = options.transparent ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.22)";
-  ctx.lineWidth = options.transparent ? 4 : 3;
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.lineWidth = 3;
   const rect = (rx: number, ry: number, rw: number, rh: number) =>
     ctx.strokeRect(x + rx * sx, y + ry * sy, rw * sx, rh * sy);
   rect(2, 2, 64, 86);
@@ -364,40 +361,10 @@ async function foto(ctx: Ctx, font: string, data: CardData) {
   drawFooter(ctx, font, H - 80);
 }
 
-async function adesivo(ctx: Ctx, font: string, data: CardData) {
-  // Fundo transparente: o torcedor cola por cima da própria foto no story.
-  ctx.clearRect(0, 0, W, H);
-  await drawLogo(ctx, (W - 220) / 2, 120, 160);
-
-  shadow(ctx, true);
-  ctx.textAlign = "center";
-  ctx.fillStyle = INK;
-  ctx.fillText(fitFont(ctx, font, 900, data.matchLine.toUpperCase(), W - 140, 56, 32), W / 2, 380);
-  ctx.textAlign = "left";
-  shadow(ctx, false);
-
-  const pitchH = 1000;
-  const pitchW = pitchH * (68 / 90);
-  drawPitch(ctx, font, { x: (W - pitchW) / 2, y: 430, w: pitchW, h: pitchH }, data.players, {
-    transparent: true,
-    scale: 0.92,
-  });
-
-  shadow(ctx, true);
-  drawStatsGrid(ctx, font, data.stats.slice(0, 3), 90, 1530, W - 120, 3);
-  ctx.textAlign = "center";
-  ctx.fillStyle = INK;
-  setFont(ctx, font, 800, 30);
-  ctx.fillText(withHost("{site}/escalacao"), W / 2, H - 100);
-  ctx.textAlign = "left";
-  shadow(ctx, false);
-}
-
 const DRAW: Record<CardTemplate, (ctx: Ctx, font: string, data: CardData) => Promise<void>> = {
   campo,
   ficha,
   foto,
-  adesivo,
 };
 
 export async function renderShareCard(template: CardTemplate, data: CardData): Promise<Blob> {
