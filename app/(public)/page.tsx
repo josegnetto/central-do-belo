@@ -16,6 +16,7 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   getCategoryByValue,
+  resolveByline,
   type CategoryDefinition,
 } from "@/lib/constants";
 import type { PostListItem } from "@/lib/supabase/types";
@@ -48,6 +49,7 @@ function toHeroSlide(post: PostListItem): HeroSlide {
     publishedAt,
     relativeTime: formatRelativeTime(publishedAt),
     readingMinutes: post.reading_time_minutes,
+    author: resolveByline(post.author_name).name,
     imageSrc: post.cover_image_url ? proxiedCoverPath(post.cover_image_url) : null,
     imagePosition: coverObjectPosition(post.cover_image_url),
   };

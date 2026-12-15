@@ -33,6 +33,7 @@ export type PostListItem = Pick<
   | "published_at"
   | "created_at"
   | "reading_time_minutes"
+  | "author_name"
 >;
 
 export type Database = {

@@ -27,15 +27,7 @@ export function IntroBand() {
 
       <div className="relative z-[2] mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-5 gap-y-5 px-4 py-7 md:gap-x-14 md:px-6 md:py-10">
         <div className="min-w-0">
-          <p className="eyebrow text-ink-soft">
-            {/* No celular o nome já está no cabeçalho, logo acima; repeti-lo
-                aqui só quebraria o rótulo em duas linhas. */}
-            <span className="hidden sm:inline">
-              Central do Belo <span className="text-accent">·</span>{" "}
-            </span>
-            Portal independente
-          </p>
-          <h2 id="apresentacao" className="display-title mt-3 text-[1.6rem] text-ink sm:text-4xl lg:text-5xl">
+          <h2 id="apresentacao" className="display-title text-[1.6rem] text-ink sm:text-4xl lg:text-5xl">
             Tudo sobre o <span className="text-accent">Belo</span>, em um só lugar.
           </h2>
           <p className="mt-3 hidden max-w-xl text-sm leading-relaxed text-ink-soft sm:block md:text-base">

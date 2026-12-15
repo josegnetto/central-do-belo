@@ -45,7 +45,7 @@ export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
 // Colunas de uma listagem. O `content` (JSON do editor) é de longe o campo mais
 // pesado da tabela e nenhum card usa: trazê-lo só gasta tráfego do Supabase.
 const LIST_COLUMNS =
-  "id, title, slug, excerpt, cover_image_url, category, published_at, created_at, reading_time_minutes";
+  "id, title, slug, excerpt, cover_image_url, category, published_at, created_at, reading_time_minutes, author_name";
 
 /** Publicações da home: uma consulta só, que a página reparte entre manchete, destaques e editorias. */
 export async function getHomePosts(limit = 40): Promise<PostListItem[]> {

@@ -21,6 +21,7 @@ export interface HeroSlide {
   publishedAt: string;
   relativeTime: string;
   readingMinutes: number;
+  author: string;
   imageSrc: string | null;
   imagePosition: string;
 }
@@ -203,22 +204,14 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 <div className="relative max-w-4xl pl-5 md:pl-8">
                   <span aria-hidden className="hero-rule absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
 
-                  <p className="hero-rise eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-soft">
-                    <span>Manchete</span>
-                    <span aria-hidden className="text-accent">
-                      ·
-                    </span>
-                    <Link
-                      href={slide.categoryHref}
-                      className="relative z-10 -my-2 inline-block py-2 text-accent transition-colors hover:text-accent-dark md:my-0 md:py-0"
-                    >
-                      {slide.categoryLabel}
-                    </Link>
-                    <span aria-hidden className="text-accent">
-                      ·
-                    </span>
-                    <time dateTime={slide.publishedAt}>{slide.relativeTime}</time>
-                  </p>
+                  {/* Chapéu da editoria, como nos portais: selo sólido, texto
+                      normal. Fica acima do link que cobre o slide. */}
+                  <Link
+                    href={slide.categoryHref}
+                    className="hero-rise relative z-10 inline-block bg-accent-deep px-3 py-1.5 font-display text-sm font-bold text-white transition-colors hover:bg-accent"
+                  >
+                    {slide.categoryLabel}
+                  </Link>
 
                   <Heading className={cn("display-title mt-4 text-ink", titleSize(slide.title))}>
                     {/* O ::before estende o link pelo slide: foto e texto são
@@ -248,7 +241,13 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                       Ler matéria
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
-                    <span className="text-xs text-ink-soft">{slide.readingMinutes} min de leitura</span>
+                    <p className="text-sm text-ink-soft">
+                      Por <span className="font-semibold text-ink">{slide.author}</span>
+                      {" · "}
+                      <time dateTime={slide.publishedAt}>{slide.relativeTime}</time>
+                      {" · "}
+                      {slide.readingMinutes} min de leitura
+                    </p>
                   </div>
                 </div>
               </div>

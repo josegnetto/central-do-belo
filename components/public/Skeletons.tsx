@@ -100,7 +100,7 @@ export function HomeSkeleton() {
       <div className="border-b border-line bg-paper-muted/40">
         <div className="mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
           <div className="max-w-4xl border-l-2 border-accent pl-5 md:pl-8">
-            <Block className="h-3 w-56 max-w-full" />
+            <Block className="h-8 w-24 rounded-none" />
             <Block className="mt-5 h-10 w-full md:h-14" />
             <Block className="mt-3 h-10 w-4/5 md:h-14" />
             <Block className="mt-3 h-10 w-3/5 md:h-14" />
