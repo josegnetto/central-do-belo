@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus2, LayoutDashboard, Users } from "lucide-react";
+import { ArrowLeftRight, FilePlus2, LayoutDashboard, Users } from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { Logo } from "@/components/ui/Logo";
 
@@ -40,6 +40,13 @@ export function AdminShell({
               >
                 <Users className="h-4 w-4" />
                 Escalação da torcida
+              </Link>
+              <Link
+                href="/admin/mercado"
+                className="flex items-center gap-1.5 text-sm text-ink-soft hover:text-accent transition-colors"
+              >
+                <ArrowLeftRight className="h-4 w-4" />
+                Mercado da Bola
               </Link>
             </nav>
           </div>

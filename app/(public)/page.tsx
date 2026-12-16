@@ -9,6 +9,7 @@ import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
 import { MatchCenter } from "@/components/football/MatchCenter";
 import { HomeSkeleton } from "@/components/public/Skeletons";
+import { MercadoHome } from "@/components/mercado/MercadoHome";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CardRail } from "@/components/ui/CardRail";
 import {
@@ -151,6 +152,8 @@ async function HomeFeed() {
         ) : null}
 
         <MatchCenter />
+
+        <MercadoHome />
 
         <div className="pb-10">
           <AdSlot slot="home-top" className="min-h-24" />

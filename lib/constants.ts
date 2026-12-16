@@ -126,6 +126,7 @@ export const MATCH_LINKS = [
   { label: "Calendário", href: "/calendario", description: "Próximos jogos e resultados" },
   { label: "Tabela", href: "/tabela", description: "Classificação do Paraibano e da Série C" },
   { label: "Escalação", href: "/escalacao", description: "Monte o time do Belo para o próximo jogo" },
+  { label: "Mercado", href: "/mercado", description: "Chegadas, saídas e negociações do Belo" },
 ];
 
 /** Páginas institucionais — aparecem no rodapé e no menu do celular. */
