@@ -610,3 +610,26 @@ body {
   }
 }
 
+
+/* Foto emoldurada da manchete (fotos pequenas ou em pé): entra subindo de
+   leve, sem o zoom contínuo, que esticaria a foto além do tamanho real. */
+[data-active="true"] .hero-frame {
+  animation: hero-frame 0.9s var(--ease-smooth) both;
+}
+
+@keyframes hero-frame {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-active="true"] .hero-frame {
+    animation: none;
+  }
+}

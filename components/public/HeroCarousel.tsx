@@ -30,6 +30,23 @@ export interface HeroSlide {
 const SLIDE_MS = 7000;
 
 /**
+ * Como a foto entra na manchete, do tablet para cima.
+ *
+ * "cover": ocupa o fundo inteiro, como sempre foi. Só serve para foto
+ * horizontal e grande; esticar uma foto pequena até a largura da tela é o que
+ * deixava as manchetes borradas (muitas capas chegam do Instagram ou do
+ * WhatsApp com 600 a 1000 px de largura, ou em pé).
+ *
+ * "framed": o fundo vira a própria foto desfocada e escurecida (o desfoque
+ * esconde a falta de resolução) e a foto aparece inteira e nítida à direita,
+ * nunca maior que o tamanho original dela.
+ */
+type PhotoFit = { fit: "cover" | "framed"; width: number; height: number };
+
+/** Acima disso (foto exibida 15% maior que o tamanho real) já perde nitidez. */
+const MAX_UPSCALE = 1.15;
+
+/**
  * Corpo do título pelo tamanho do texto. Em caixa-alta e peso máximo, uma
  * manchete longa no tamanho de uma curta passaria de dez linhas no celular;
  * aqui ela diminui em vez de ser cortada — título de notícia nunca é truncado.
@@ -82,6 +99,25 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   // inclusive quando o leitor volta para o mesmo slide.
   const [cycle, setCycle] = useState(0);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [fits, setFits] = useState<Record<number, PhotoFit>>({});
+
+  // Decide o modo da foto assim que ela carrega, pelo tamanho real dela. No
+  // celular a foto sempre cobre o fundo (a tela é pequena e o texto ocupa a
+  // largura toda), então a decisão só vale do tablet para cima.
+  const measure = useCallback((index: number, img: HTMLImageElement | null) => {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    setFits((current) => {
+      if (current[index]) return current;
+      const width = img.naturalWidth;
+      const height = img.naturalHeight;
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      const box = sectionRef.current?.getBoundingClientRect();
+      const upscale = box ? Math.max(box.width / width, box.height / height) : 1;
+      const framed = wide && (height > width || upscale > MAX_UPSCALE);
+      return { ...current, [index]: { fit: framed ? "framed" : "cover", width, height } };
+    });
+  }, []);
 
   const total = slides.length;
   const multiple = total > 1;
@@ -133,6 +169,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
+      ref={sectionRef}
       aria-roledescription="carrossel"
       aria-label="Manchetes"
       className="relative isolate overflow-hidden border-b border-line bg-black"
@@ -163,6 +200,8 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         {slides.map((slide, index) => {
           const isActive = index === active;
           const Heading = index === 0 ? "h1" : "h2";
+          const fit = fits[index];
+          const framed = fit?.fit === "framed";
           return (
             <article
               key={slide.id}
@@ -176,18 +215,37 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                 isActive ? "z-[1] opacity-100" : "z-0 opacity-0",
               )}
             >
+              {/* As três camadas usam a mesma foto com o mesmo srcset: o
+                  navegador baixa uma vez só. Do tablet para cima, a foto em
+                  tela cheia só aparece depois de medida, para não piscar
+                  borrada antes de virar moldura. */}
               {slide.imageSrc && loaded.has(index) ? (
                 <div className="absolute inset-0 overflow-hidden">
                   <Image
+                    ref={(img) => measure(index, img)}
+                    onLoad={(event) => measure(index, event.currentTarget)}
                     src={slide.imageSrc}
                     alt=""
                     fill
                     sizes="100vw"
                     priority={index === 0}
                     loading={index === 0 ? undefined : "eager"}
-                    className="hero-zoom object-cover saturate-[1.05]"
+                    className={cn(
+                      "hero-zoom object-cover saturate-[1.05] transition-opacity duration-500",
+                      (!fit || framed) && "md:opacity-0",
+                    )}
                     style={{ objectPosition: slide.imagePosition }}
                   />
+                  {framed ? (
+                    <Image
+                      src={slide.imageSrc}
+                      alt=""
+                      aria-hidden
+                      fill
+                      sizes="100vw"
+                      className="hidden scale-110 object-cover blur-2xl brightness-[0.55] saturate-[1.3] md:block"
+                    />
+                  ) : null}
                 </div>
               ) : null}
 
@@ -197,8 +255,28 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" aria-hidden />
               <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/15 to-transparent" aria-hidden />
 
+              {framed && slide.imageSrc ? (
+                <div className="pointer-events-none absolute inset-0 z-[1] hidden md:block" aria-hidden>
+                  <div className="mx-auto flex h-full max-w-6xl items-center justify-end px-6 pb-14 pt-20">
+                    <Image
+                      src={slide.imageSrc}
+                      alt=""
+                      width={fit.width}
+                      height={fit.height}
+                      sizes="100vw"
+                      className="hero-frame h-auto w-auto object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+                      style={{
+                        // Pode crescer no máximo 10% além do tamanho real.
+                        maxWidth: `min(42%, ${Math.round(fit.width * 1.1)}px)`,
+                        maxHeight: `min(100%, ${Math.round(fit.height * 1.1)}px)`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+
               <div className="relative z-[2] mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
-                <div className="relative max-w-4xl pl-5 md:pl-8">
+                <div className={cn("relative max-w-4xl pl-5 md:pl-8", framed && "md:max-w-[56%]")}>
                   <span aria-hidden className="hero-rule absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
 
                   {/* Chapéu da editoria, como nos portais: selo sólido, texto
