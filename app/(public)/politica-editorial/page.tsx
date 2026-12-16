@@ -22,7 +22,7 @@ export default function PoliticaEditorialPage() {
         <StarMark className="h-6 w-6" />
         Política Editorial
       </h1>
-      <p className="mt-2 text-sm text-muted">Última atualização: 7 de agosto de 2026</p>
+      <p className="mt-2 text-sm text-muted">Última atualização: 16 de dezembro de 2026</p>
 
       <div className="article-body prose prose-lg mt-6 max-w-none">
         <p>
@@ -69,6 +69,13 @@ export default function PoliticaEditorialPage() {
           <li>
             <strong>Raio-X Pré-Jogo</strong> e <strong>Análise Pós-Jogo</strong> — leitura tática,
             baseada em dados e observação, com interpretação da redação.
+          </li>
+          <li>
+            <strong>Mercado da Bola</strong> — registro de chegadas e saídas do elenco.{" "}
+            <strong>Oficial</strong> é o que foi anunciado pelo clube ou tem contrato assinado.{" "}
+            <strong>Negociando</strong> indica conversas em andamento, sem anúncio oficial, e pode
+            não se confirmar; sempre que possível, citamos a fonte. Quando uma negociação não
+            fecha, ela fica no histórico como &ldquo;não fechou&rdquo;.
           </li>
         </ul>
 

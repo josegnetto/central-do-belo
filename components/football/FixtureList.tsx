@@ -68,7 +68,7 @@ function FixtureRow({
       </div>
 
       <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted md:justify-center">
           {highlight ? (
             <span className="rounded-sm bg-accent-deep px-1.5 py-0.5 font-display font-bold text-white">
               {view.isToday ? "Hoje" : "Próximo jogo"}

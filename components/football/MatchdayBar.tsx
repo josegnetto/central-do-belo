@@ -15,7 +15,9 @@ import { cn } from "@/lib/cn";
  * Faixa logo abaixo do cabeçalho, em todas as páginas públicas, com o próximo
  * jogo do Belo. No dia do jogo ela fica vermelha e ganha a contagem para o
  * apito inicial. Tocar no confronto leva ao calendário; do tablet para cima,
- * os atalhos de calendário e tabela ficam à direita.
+ * os atalhos de calendário e tabela ficam à direita. Entre 768 e 1023 px os
+ * atalhos disputam espaço com o confronto: ali ele usa as siglas e some a
+ * contagem, para não cortar o adversário.
  */
 export async function MatchdayBar() {
   const spotlight = await getSpotlight();
@@ -48,11 +50,11 @@ export async function MatchdayBar() {
         >
           <TeamCrest team={next.home} size="xs" />
           <span className="truncate">
-            <span className="sm:hidden">{next.home.short}</span>
-            <span className="hidden sm:inline">{next.home.name}</span>
+            <span className="sm:hidden md:inline lg:hidden">{next.home.short}</span>
+            <span className="hidden sm:inline md:hidden lg:inline">{next.home.name}</span>
             <span className={cn("mx-1.5 font-normal", matchday ? "text-white/70" : "text-muted")}>×</span>
-            <span className="sm:hidden">{next.away.short}</span>
-            <span className="hidden sm:inline">{next.away.name}</span>
+            <span className="sm:hidden md:inline lg:hidden">{next.away.short}</span>
+            <span className="hidden sm:inline md:hidden lg:inline">{next.away.name}</span>
           </span>
           <TeamCrest team={next.away} size="xs" />
         </Link>
@@ -67,7 +69,7 @@ export async function MatchdayBar() {
           {formatKickoffTime(next.kickoff)}
         </span>
 
-        <span className={cn("hidden font-semibold sm:inline", matchday ? "text-white" : "text-ink")}>
+        <span className={cn("hidden font-semibold sm:inline md:hidden lg:inline", matchday ? "text-white" : "text-ink")}>
           <KickoffStatus kickoff={next.kickoff} />
         </span>
 

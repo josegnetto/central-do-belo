@@ -307,7 +307,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <div>
+      <div className="mx-auto w-full max-w-[34rem] lg:max-w-none xl:max-w-[34rem]">
         <div role="group" aria-label="Formação" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           {FORMATION_IDS.map((id) => (
             <button
@@ -327,7 +327,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
           ))}
         </div>
 
-        <div className="mx-auto mt-5 max-w-[34rem]">
+        <div className="mt-5">
           <Pitch spots={spots} selectedSlot={selectedSlot} onSlotClick={tapSlot} />
 
           <div className="mt-3 flex items-center justify-between gap-3 text-sm">
@@ -428,7 +428,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
 
       {/* Do notebook para cima: elenco sempre ao lado do campo. */}
       <aside aria-label="Elenco" className="hidden lg:block">
-        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto border border-line bg-paper-muted/40 p-4">
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto border border-line bg-paper-muted/40 p-4 pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.25rem),transparent)]">
           <p className="mb-4 text-sm text-ink-soft">
             {selected ? (
               <>

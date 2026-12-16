@@ -26,7 +26,7 @@ export default function SobrePage() {
           torcedores e dedicado exclusivamente à cobertura do <strong>Botafogo Futebol Clube da
           Paraíba</strong>, o Belo.
         </p>
-        <p>Nossa produção editorial é organizada em quatro frentes:</p>
+        <p>Nossa produção editorial é organizada em três frentes:</p>
         <ul>
           <li>
             <strong>Notícias</strong> — o dia a dia do clube: bastidores, elenco, diretoria e
@@ -45,7 +45,8 @@ export default function SobrePage() {
           Também acompanhamos o Belo dentro de campo: o{" "}
           <Link href="/calendario">calendário de jogos</Link>, com data, horário e estádio de cada
           partida, e a <Link href="/tabela">tabela de classificação</Link> das competições que o
-          clube disputa. Antes de cada jogo, a torcida pode{" "}
+          clube disputa. No <Link href="/mercado">mercado da bola</Link>, registramos quem chega e
+          quem sai do elenco e o que está em negociação. Antes de cada jogo, a torcida pode{" "}
           <Link href="/escalacao">montar a própria escalação</Link>, e a mais votada vira a
           escalação da torcida nas nossas redes.
         </p>

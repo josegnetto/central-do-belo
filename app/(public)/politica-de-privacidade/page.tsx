@@ -25,7 +25,7 @@ export default function PoliticaDePrivacidadePage() {
         <StarMark className="h-6 w-6" />
         Política de Privacidade
       </h1>
-      <p className="mt-2 text-sm text-muted">Última atualização: 13 de julho de 2026</p>
+      <p className="mt-2 text-sm text-muted">Última atualização: 16 de dezembro de 2026</p>
 
       <div className="article-body prose prose-lg mt-6 max-w-none">
         <p>

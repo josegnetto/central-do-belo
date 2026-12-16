@@ -51,37 +51,41 @@ export function MatchCard({ fixture, kind }: { fixture: Fixture; kind: "next" | 
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <TeamColumn team={fixture.home} />
-        {finished ? (
-          <p className="display-title whitespace-nowrap text-3xl text-ink tabular-nums sm:text-4xl">
-            {fixture.homeGoals}
-            <span className="mx-1.5 text-muted">×</span>
-            {fixture.awayGoals}
-          </p>
-        ) : (
-          <p className="flex flex-col items-center">
-            <span className="font-display text-2xl font-black leading-none text-ink sm:text-3xl">{formatKickoffTime(fixture.kickoff)}</span>
-            <span className="mt-1 text-xs text-muted">{formatRelativeMatchDay(fixture.kickoff)}</span>
-          </p>
-        )}
-        <TeamColumn team={fixture.away} />
-      </div>
+      {/* O miolo ocupa o espaço livre do cartão e fica centrado nele: ao lado do
+          cartão da classificação, que é mais alto, não sobra um vão no meio. */}
+      <div className="flex flex-1 flex-col justify-center py-5">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <TeamColumn team={fixture.home} />
+          {finished ? (
+            <p className="display-title whitespace-nowrap text-3xl text-ink tabular-nums sm:text-4xl">
+              {fixture.homeGoals}
+              <span className="mx-1.5 text-muted">×</span>
+              {fixture.awayGoals}
+            </p>
+          ) : (
+            <p className="flex flex-col items-center">
+              <span className="font-display text-2xl font-black leading-none text-ink sm:text-3xl">{formatKickoffTime(fixture.kickoff)}</span>
+              <span className="mt-1 text-xs text-muted">{formatRelativeMatchDay(fixture.kickoff)}</span>
+            </p>
+          )}
+          <TeamColumn team={fixture.away} />
+        </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted">
-        {finished ? <span>{formatRelativeMatchDay(fixture.kickoff)}</span> : null}
-        <span>
-          {fixture.venue}, {fixture.city}
-        </span>
-        {result ? (
-          <span className={cn("rounded-sm px-1.5 py-0.5 font-display text-[0.7rem] font-bold", RESULT_TONE[result])}>
-            {RESULT_LABEL[result]}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted">
+          {finished ? <span>{formatRelativeMatchDay(fixture.kickoff)}</span> : null}
+          <span>
+            {fixture.venue}, {fixture.city}
           </span>
-        ) : null}
-        {!finished ? <KickoffStatus kickoff={fixture.kickoff} className="font-semibold text-accent" /> : null}
+          {result ? (
+            <span className={cn("rounded-sm px-1.5 py-0.5 font-display text-[0.7rem] font-bold", RESULT_TONE[result])}>
+              {RESULT_LABEL[result]}
+            </span>
+          ) : null}
+          {!finished ? <KickoffStatus kickoff={fixture.kickoff} className="font-semibold text-accent" /> : null}
+        </div>
       </div>
 
-      <div className="mt-auto flex flex-wrap gap-2 pt-6">
+      <div className="mt-auto flex flex-wrap gap-2">
         <Link
           href={primary.href}
           className="kicker group inline-flex flex-auto items-center justify-center gap-2 whitespace-nowrap bg-accent-deep px-4 py-3 text-white transition-colors hover:bg-accent"
