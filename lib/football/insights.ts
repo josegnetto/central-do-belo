@@ -16,11 +16,14 @@ export interface CrowdSnapshot {
   formation: string;
 }
 
-export function snapshotFromVotes(votes: FanVote[]): CrowdSnapshot {
-  const result = aggregateVotes(votes);
+export function snapshotFromVotes(votes: FanVote[], eligible?: ReadonlySet<number>): CrowdSnapshot {
+  const result = aggregateVotes(votes, eligible);
   const counts = new Map<number, number>();
   for (const vote of votes) {
-    for (const { playerId } of vote.players) counts.set(playerId, (counts.get(playerId) ?? 0) + 1);
+    for (const { playerId } of vote.players) {
+      if (eligible && !eligible.has(playerId)) continue;
+      counts.set(playerId, (counts.get(playerId) ?? 0) + 1);
+    }
   }
   return {
     total: votes.length,

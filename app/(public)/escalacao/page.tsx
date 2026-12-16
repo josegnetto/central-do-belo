@@ -11,9 +11,9 @@ import {
   formatKickoffTime,
   formatRelativeMatchDay,
   getFixtures,
-  getSquad,
   getVotingFixture,
 } from "@/lib/football";
+import { getSquad } from "@/lib/football/squad";
 
 export const revalidate = 300;
 

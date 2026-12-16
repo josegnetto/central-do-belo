@@ -39,6 +39,7 @@ function sample(
   status: TransferStatus,
   days: number,
   notes: string | null = null,
+  shirt: number | null = null,
 ): Transfer {
   sampleId += 1;
   const date = daysAgo(days);
@@ -57,6 +58,8 @@ function sample(
     source_url: null,
     article_url: null,
     notes,
+    shirt_number: shirt,
+    seq: sampleId,
     created_at: `${date}T12:00:00Z`,
     updated_at: `${date}T12:00:00Z`,
   };
@@ -66,7 +69,7 @@ function sample(
 function sampleTransfers(): Transfer[] {
   sampleId = 0;
   return [
-    sample("Leandro Viana", "ATA", 27, "chegada", "Náutico", "contratacao", "confirmado", 1, "Contrato até dezembro de 2027."),
+    sample("Leandro Viana", "ATA", 27, "chegada", "Náutico", "contratacao", "confirmado", 1, "Contrato até dezembro de 2027.", 22),
     sample("Douglas Ferraz", "ZAG", 29, "chegada", "CRB", "contratacao", "confirmado", 3),
     sample("Paulinho Sá", "MEI", 24, "chegada", "Fortaleza", "emprestimo", "confirmado", 4, "Empréstimo até o fim da Série C."),
     sample("Yuri Bastos", "LAT", 25, "chegada", "Treze", "contratacao", "confirmado", 6),

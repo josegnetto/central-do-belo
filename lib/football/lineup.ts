@@ -23,6 +23,8 @@ export interface SquadPlayer {
   number: number;
   position: PlayerPosition;
   photo?: string;
+  /** Saiu do elenco pelo mercado. Só aparece em votos e links antigos, nunca no montador. */
+  departed?: boolean;
 }
 
 export type Line = "gol" | "defesa" | "meio" | "ataque";
@@ -225,7 +227,19 @@ export interface CrowdResult {
   captain: { playerId: number; share: number } | null;
 }
 
-export function aggregateVotes(votes: FanVote[]): CrowdResult {
+/**
+ * Soma os votos. Com `eligible`, só contam os jogadores que ainda estão no
+ * elenco: quem saiu pelo mercado depois do voto não entra na escalação da
+ * torcida (a vaga dele fica para o próximo mais votado).
+ */
+export function aggregateVotes(rawVotes: FanVote[], eligible?: ReadonlySet<number>): CrowdResult {
+  const votes: FanVote[] = eligible
+    ? rawVotes.map((vote) => ({
+        ...vote,
+        players: vote.players.filter((p) => eligible.has(p.playerId)),
+        captain: vote.captain != null && eligible.has(vote.captain) ? vote.captain : null,
+      }))
+    : rawVotes;
   const total = votes.length;
   const formationCount = new Map<string, number>();
   for (const vote of votes) formationCount.set(vote.formation, (formationCount.get(vote.formation) ?? 0) + 1);

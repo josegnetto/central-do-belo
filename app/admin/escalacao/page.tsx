@@ -9,9 +9,9 @@ import {
   formatKickoffTime,
   formatMatchDay,
   getFixtures,
-  getSquad,
   getVotingFixture,
 } from "@/lib/football";
+import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { aggregateVotes, LINE_LABEL } from "@/lib/football/lineup";
 import { getFanVotes } from "@/lib/football/votes";
 import { cn } from "@/lib/cn";
@@ -30,7 +30,7 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
   const user = await requireAdminUser();
   const { jogo } = await searchParams;
 
-  const [fixtures, squad] = await Promise.all([getFixtures(), getSquad()]);
+  const [fixtures, squad, known] = await Promise.all([getFixtures(), getSquad(), getKnownPlayers()]);
   const fixture =
     fixtures.find((f) => String(f.id) === jogo) ?? getVotingFixture(fixtures) ?? fixtures.at(-1);
 
@@ -43,8 +43,9 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
   }
 
   const { votes, source } = await getFanVotes(fixture.id);
-  const result = aggregateVotes(votes);
-  const players = new Map(squad.map((p) => [p.id, p]));
+  // Voto em quem já saiu do elenco (mercado) não entra na escalação da torcida.
+  const result = aggregateVotes(votes, new Set(squad.map((p) => p.id)));
+  const players = new Map(known.map((p) => [p.id, p]));
   const competition = COMPETITIONS[fixture.competition];
   const matchLine = `${fixture.home.name} × ${fixture.away.name}`;
   const details = `${competition.shortName} · ${fixture.round} · ${formatMatchDay(fixture.kickoff)}, ${formatKickoffTime(fixture.kickoff)}`;

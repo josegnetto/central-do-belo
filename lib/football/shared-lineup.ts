@@ -1,4 +1,5 @@
-import { COMPETITIONS, formatKickoffTime, formatMatchDay, getFixtureById, getSquad, type Fixture } from "./index";
+import { COMPETITIONS, formatKickoffTime, formatMatchDay, getFixtureById, type Fixture } from "./index";
+import { getKnownPlayers } from "./squad";
 import { FORMATIONS, type SquadPlayer, type Slot } from "./lineup";
 import { computeInsights, snapshotFromVotes, type LineupInsights } from "./insights";
 import { decodeLineup, type SharedLineup } from "./share-code";
@@ -17,16 +18,17 @@ export interface ResolvedSharedLineup {
 
 /**
  * Abre um link compartilhado (/e/<código>): confere o jogo e os jogadores e
- * calcula os mesmos números do cartão. Código adulterado ou de jogador que não
- * é do elenco devolve nulo, e a página responde 404.
+ * calcula os mesmos números do cartão. Código adulterado ou de jogador que nunca
+ * foi do elenco devolve nulo, e a página responde 404.
  */
 export async function resolveSharedLineup(code: string): Promise<ResolvedSharedLineup | null> {
   const lineup = decodeLineup(code);
   if (!lineup) return null;
 
-  const [fixture, squad] = await Promise.all([getFixtureById(lineup.fixtureId), getSquad()]);
+  // Também vale quem já saiu do elenco: o link foi feito quando ele ainda estava.
+  const [fixture, players] = await Promise.all([getFixtureById(lineup.fixtureId), getKnownPlayers()]);
   if (!fixture) return null;
-  const byId = new Map(squad.map((player) => [player.id, player]));
+  const byId = new Map(players.map((player) => [player.id, player]));
 
   const spots = FORMATIONS[lineup.formation].slots.map((slot) => ({ slot, player: byId.get(lineup.picks[slot.id]) }));
   if (spots.some((spot) => !spot.player)) return null;

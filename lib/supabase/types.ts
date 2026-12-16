@@ -74,8 +74,8 @@ export type Database = {
       };
       transfers: {
         Row: TransferRow;
-        Insert: Omit<TransferRow, "id" | "created_at" | "updated_at">;
-        Update: Partial<Omit<TransferRow, "id" | "created_at" | "updated_at">>;
+        Insert: Omit<TransferRow, "id" | "seq" | "created_at" | "updated_at">;
+        Update: Partial<Omit<TransferRow, "id" | "seq" | "created_at" | "updated_at">>;
         Relationships: [];
       };
     };

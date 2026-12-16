@@ -22,9 +22,19 @@ create table if not exists transfers (
   source_url text,
   article_url text,
   notes text check (char_length(notes) <= 280),
+  -- Número da camisa de quem chega (opcional): é o que aparece no campo do
+  -- "Monte sua escalação". Vazio = o site escolhe um número livre.
+  shirt_number smallint check (shirt_number between 1 and 99),
+  -- Identificador numérico estável: vira o id do jogador no "Monte sua
+  -- escalação" (os votos guardam números, não nomes).
+  seq integer generated always as identity,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Para quem já criou a tabela com a versão anterior desta migração.
+alter table transfers add column if not exists shirt_number smallint check (shirt_number between 1 and 99);
+alter table transfers add column if not exists seq integer generated always as identity;
 
 create index if not exists transfers_season_date_idx on transfers (season, happened_on desc);
 

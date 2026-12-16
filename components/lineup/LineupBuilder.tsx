@@ -150,7 +150,14 @@ function PlayerList({
  * CDB, que soma os votos na "Escalação da torcida".
  */
 export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: SquadPlayer[] }) {
-  const draft = useMemo(() => loadDraft(match.fixtureId), [match.fixtureId]);
+  // Rascunho de antes de uma saída no elenco: tira quem não está mais nele.
+  const draft = useMemo(() => {
+    const saved = loadDraft(match.fixtureId);
+    if (!saved) return null;
+    const ids = new Set(squad.map((p) => p.id));
+    const picks = Object.fromEntries(Object.entries(saved.picks ?? {}).filter(([, id]) => ids.has(id)));
+    return { ...saved, picks, captain: saved.captain != null && ids.has(saved.captain) ? saved.captain : null };
+  }, [match.fixtureId, squad]);
   const [formation, setFormation] = useState(draft?.formation ?? DEFAULT_FORMATION);
   const [picks, setPicks] = useState<Picks>(draft?.picks ?? {});
   const [sent, setSent] = useState(draft?.sent ?? false);

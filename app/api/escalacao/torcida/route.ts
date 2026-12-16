@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getFixtureById } from "@/lib/football";
+import { getSquad } from "@/lib/football/squad";
 import { snapshotFromVotes } from "@/lib/football/insights";
 import { getFanVotes } from "@/lib/football/votes";
 
@@ -14,9 +15,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Jogo não encontrado." }, { status: 404 });
   }
 
-  const { votes, source } = await getFanVotes(id);
+  const [{ votes, source }, squad] = await Promise.all([getFanVotes(id), getSquad()]);
   return NextResponse.json(
-    { ...snapshotFromVotes(votes), source },
+    { ...snapshotFromVotes(votes, new Set(squad.map((p) => p.id))), source },
     { headers: { "Cache-Control": "public, max-age=60" } },
   );
 }

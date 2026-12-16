@@ -1,5 +1,5 @@
 import { APP_TIME_ZONE } from "@/lib/format";
-import { BOTAFOGO_PB, COMPETITIONS, SAMPLE_SQUAD, sampleFixtures, sampleStandings } from "./sample";
+import { BOTAFOGO_PB, COMPETITIONS, sampleFixtures, sampleStandings } from "./sample";
 import type { SquadPlayer } from "./lineup";
 import type { Competition, CompetitionId, Fixture, FormResult, Standings, Team } from "./types";
 
@@ -26,11 +26,6 @@ export async function getFixtures(): Promise<Fixture[]> {
 
 export async function getStandings(id: CompetitionId): Promise<Standings> {
   return sampleStandings(id);
-}
-
-/** Elenco do Belo para o "Monte sua escalação". */
-export async function getSquad(): Promise<SquadPlayer[]> {
-  return SAMPLE_SQUAD;
 }
 
 /**

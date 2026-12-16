@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getFixtureById, getSquad } from "@/lib/football";
+import { getFixtureById } from "@/lib/football";
+import { getSquad } from "@/lib/football/squad";
 import { checkLineup, submissionSchema, submitFanLineup } from "@/lib/football/votes";
 
 const VOTER_COOKIE = "cdb_torcedor";

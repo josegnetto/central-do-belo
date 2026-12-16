@@ -1,4 +1,4 @@
-import { getSquad } from "@/lib/football";
+import { getKnownPlayers } from "@/lib/football/squad";
 import { BELO, NO_CLUB, otherClub, type Transfer } from "@/lib/mercado/shared";
 import type { PlayerOption } from "@/components/admin/TransferForm";
 
@@ -7,9 +7,9 @@ import type { PlayerOption } from "@/components/admin/TransferForm";
  * (para registrar a saída de um reforço) e os clubes que já apareceram.
  */
 export async function transferFormOptions(transfers: Transfer[]) {
-  const squad = await getSquad();
+  // O elenco atual e quem já saiu (para registrar uma volta), sem repetir nomes.
   const players = new Map<string, PlayerOption>();
-  for (const p of squad) players.set(p.name.toLowerCase(), { name: p.name, position: p.position });
+  for (const p of await getKnownPlayers()) players.set(p.name.toLowerCase(), { name: p.name, position: p.position });
   for (const t of transfers) {
     if (t.direction === "chegada") players.set(t.player_name.toLowerCase(), { name: t.player_name, position: t.position });
   }

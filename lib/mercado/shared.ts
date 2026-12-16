@@ -30,6 +30,10 @@ export interface Transfer {
   source_url: string | null;
   article_url: string | null;
   notes: string | null;
+  /** Número da camisa de quem chega; nulo = o site escolhe um livre. */
+  shirt_number: number | null;
+  /** Identificador numérico estável, usado como id do jogador no elenco. */
+  seq: number;
   created_at: string;
   updated_at: string;
 }
@@ -106,6 +110,7 @@ export const transferSchema = z
     playerName: z.string().trim().min(2, "Informe o nome do jogador.").max(80),
     position: z.enum(["GOL", "ZAG", "LAT", "VOL", "MEI", "ATA"], { message: "Escolha a posição." }),
     age: z.number().int().min(14, "Idade inválida.").max(50, "Idade inválida.").nullable(),
+    shirtNumber: z.number().int().min(1, "Camisa inválida (1 a 99).").max(99, "Camisa inválida (1 a 99).").nullable(),
     direction: z.enum(["chegada", "saida"]),
     otherClub: z.string().trim().min(2, "Informe o clube.").max(60),
     kind: z.enum(["contratacao", "emprestimo", "retorno", "fim_contrato", "venda", "rescisao"]),
@@ -138,6 +143,8 @@ export function toTransferRow(payload: TransferPayload) {
     player_name: payload.playerName,
     position: payload.position,
     age: payload.age,
+    // Só quem chega precisa de número: quem sai já está no elenco.
+    shirt_number: payload.direction === "chegada" ? payload.shirtNumber : null,
     direction: payload.direction,
     from_club: payload.direction === "chegada" ? payload.otherClub : BELO,
     to_club: payload.direction === "chegada" ? BELO : payload.otherClub,

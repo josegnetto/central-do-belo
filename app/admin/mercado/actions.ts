@@ -16,6 +16,9 @@ function refresh() {
   revalidatePath("/mercado");
   revalidatePath("/");
   revalidatePath("/admin/mercado");
+  // O elenco do "Monte sua escalação" segue o mercado.
+  revalidatePath("/escalacao");
+  revalidatePath("/admin/escalacao");
 }
 
 export async function createTransfer(input: TransferInput): Promise<TransferActionResult> {

@@ -90,6 +90,7 @@ export function TransferForm({
   const [playerName, setPlayerName] = useState(transfer?.player_name ?? "");
   const [position, setPosition] = useState<PlayerPosition | "">(transfer?.position ?? "");
   const [age, setAge] = useState(transfer?.age ? String(transfer.age) : "");
+  const [shirt, setShirt] = useState(transfer?.shirt_number ? String(transfer.shirt_number) : "");
   const [club, setClub] = useState(transfer ? otherClub(transfer) : "");
   const [status, setStatus] = useState<TransferStatus>(transfer?.status ?? "negociando");
   const [kind, setKind] = useState<TransferKind>(transfer?.kind ?? "contratacao");
@@ -131,6 +132,7 @@ export function TransferForm({
       playerName,
       position,
       age: age ? Number(age) : null,
+      shirtNumber: direction === "chegada" && shirt ? Number(shirt) : null,
       direction,
       otherClub: club,
       kind,
@@ -216,7 +218,7 @@ export function TransferForm({
         </div>
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-[1fr_12rem_7rem]">
+      <fieldset className={cn("grid gap-4", direction === "chegada" ? "sm:grid-cols-[1fr_12rem_6rem_6rem]" : "sm:grid-cols-[1fr_12rem_7rem]")}>
         <legend className="sr-only">Jogador</legend>
         <Field label="Jogador" htmlFor={`${ids}-player`}>
           <Input
@@ -257,7 +259,25 @@ export function TransferForm({
             onChange={(e) => setAge(e.target.value)}
           />
         </Field>
+        {direction === "chegada" ? (
+          <Field label="Camisa" hint="(opcional)" htmlFor={`${ids}-shirt`}>
+            <Input
+              id={`${ids}-shirt`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={99}
+              value={shirt}
+              onChange={(e) => setShirt(e.target.value)}
+            />
+          </Field>
+        ) : null}
       </fieldset>
+      {direction === "chegada" ? (
+        <p className="-mt-5 text-xs text-muted">
+          A camisa aparece no &ldquo;Monte sua escalação&rdquo;. Vazio: o site escolhe um número livre.
+        </p>
+      ) : null}
 
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-ink-soft">De onde vem e para onde vai</legend>
@@ -298,6 +318,11 @@ export function TransferForm({
           ))}
         </div>
       </fieldset>
+
+      <p className="-mt-5 text-xs text-muted">
+        Ao marcar <strong className="text-ink-soft">Confirmado</strong>, {direction === "chegada" ? "o jogador entra no" : "o jogador sai do"}{" "}
+        elenco do &ldquo;Monte sua escalação&rdquo;. Em negociação não mexe no elenco.
+      </p>
 
       <fieldset className="grid gap-4 sm:grid-cols-3">
         <legend className="sr-only">Detalhes</legend>
