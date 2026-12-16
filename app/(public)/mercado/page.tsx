@@ -164,12 +164,21 @@ export default async function MercadoPage({ searchParams }: PageProps) {
       <section aria-label="Resumo da janela" className="mt-10 grid border-y border-line md:grid-cols-[1fr_1fr_1.3fr]">
         <div className="grid grid-cols-2 md:contents">
           {[
-            { label: "Chegaram", value: summary.arrivals },
-            { label: "Saíram", value: summary.departures },
+            { label: "Chegaram", value: summary.arrivals, note: summary.arrivals === 1 ? "oficial" : "oficiais" },
+            { label: "Saíram", value: summary.departures, note: summary.departures === 1 ? "oficial" : "oficiais" },
           ].map((item, index) => (
-            <div key={item.label} className={cn("py-7 md:px-8 md:first:pl-0", index > 0 && "border-l border-line pl-6")}>
+            // Centrado na altura: a célula do saldo, ao lado, é mais alta, e o
+            // número não pode ficar grudado no topo com um vão embaixo.
+            <div
+              key={item.label}
+              className={cn(
+                "flex flex-col justify-center py-7 md:px-8 md:first:pl-0",
+                index > 0 && "border-l border-line pl-6",
+              )}
+            >
               <p className="kicker text-muted">{item.label}</p>
-              <p className="mt-2 font-display text-6xl font-black leading-none text-ink md:text-7xl">{item.value}</p>
+              <p className="mt-3 font-display text-6xl font-black leading-none text-ink md:text-7xl">{item.value}</p>
+              <p className="mt-3 text-sm text-muted">{item.note}</p>
             </div>
           ))}
         </div>
