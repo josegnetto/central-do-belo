@@ -51,7 +51,14 @@ const MAX_UPSCALE = 1.15;
  * manchete longa no tamanho de uma curta passaria de dez linhas no celular;
  * aqui ela diminui em vez de ser cortada — título de notícia nunca é truncado.
  */
-function titleSize(title: string): string {
+function titleSize(title: string, framed = false): string {
+  // Com a foto ao lado, a coluna do texto é mais estreita: um degrau menor,
+  // senão a manchete ganha linhas demais e estica o carrossel inteiro.
+  if (framed) {
+    if (title.length <= 55) return "text-[2.5rem] sm:text-5xl lg:text-6xl";
+    if (title.length <= 90) return "text-[2rem] sm:text-4xl lg:text-5xl";
+    return "text-[1.7rem] sm:text-3xl lg:text-[2.6rem]";
+  }
   if (title.length <= 55) return "text-[2.5rem] sm:text-6xl lg:text-7xl";
   if (title.length <= 90) return "text-[2rem] sm:text-5xl lg:text-6xl";
   return "text-[1.7rem] sm:text-4xl lg:text-[3.25rem]";
@@ -115,7 +122,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       const box = sectionRef.current?.getBoundingClientRect();
       const upscale = box ? Math.max(box.width / width, box.height / height) : 1;
       const framed = wide && (height > width || upscale > MAX_UPSCALE);
-      return { ...current, [index]: { fit: framed ? "framed" : "cover", width, height } };
+      return {
+        ...current,
+        [index]: { fit: framed ? "framed" : "cover", width, height },
+      };
     });
   }, []);
 
@@ -181,7 +191,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       }}
       onTouchStart={(event) => {
         setTouching(true);
-        touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        touchStart.current = {
+          x: event.touches[0].clientX,
+          y: event.touches[0].clientY,
+        };
       }}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={() => {
@@ -195,7 +208,10 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       }}
     >
       {/* Todos os slides ocupam a mesma célula da grade: a altura do carrossel
-          é a do slide mais alto, então nada pula quando a manchete troca. */}
+          é a do slide mais alto, então nada pula quando a manchete troca. Cada
+          slide é uma coluna flex e o conteúdo estica até o pé dele: nos slides
+          mais baixos o texto continua colado embaixo, e a folga fica em cima,
+          sem buraco entre a manchete e a borda inferior. */}
       <div className="grid">
         {slides.map((slide, index) => {
           const isActive = index === active;
@@ -211,7 +227,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               aria-hidden={!isActive}
               inert={!isActive}
               className={cn(
-                "group grain relative [grid-area:1/1] transition-opacity duration-700 ease-out",
+                "group grain relative flex flex-col [grid-area:1/1] transition-opacity duration-700 ease-out",
                 isActive ? "z-[1] opacity-100" : "z-0 opacity-0",
               )}
             >
@@ -253,77 +269,90 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   vermelho que saía do canto inferior esquerdo foi retirado a
                   pedido do cliente. */}
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" aria-hidden />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/15 to-transparent" aria-hidden />
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/15 to-transparent"
+                aria-hidden
+              />
 
-              {framed && slide.imageSrc ? (
-                <div className="pointer-events-none absolute inset-0 z-[1] hidden md:block" aria-hidden>
-                  <div className="mx-auto flex h-full max-w-6xl items-center justify-end px-6 pb-14 pt-20">
+              {/* Com foto emoldurada, texto e foto dividem a mesma linha, centrados
+                  um no outro e presos ao pé da manchete; a folga de baixo é a das
+                  setas, para a foto não ficar por cima delas. */}
+              <div
+                className={cn(
+                  "relative z-[2] mx-auto flex min-h-[520px] w-full max-w-6xl flex-1 flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]",
+                  framed && "md:pb-24",
+                )}
+              >
+                <div className={cn(framed && "md:flex md:items-center md:gap-12")}>
+                  <div className={cn("relative max-w-4xl pl-5 md:pl-8", framed && "md:min-w-0 md:flex-1")}>
+                    <span aria-hidden className="hero-rule absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
+
+                    {/* Chapéu da editoria, como nos portais: selo sólido, texto
+                      normal. Fica acima do link que cobre o slide. */}
+                    <Link
+                      href={slide.categoryHref}
+                      className="hero-rise relative z-10 inline-block bg-accent-deep px-3 py-1.5 font-display text-sm font-bold text-white transition-colors hover:bg-accent"
+                    >
+                      {slide.categoryLabel}
+                    </Link>
+
+                    <Heading className={cn("display-title mt-4 text-ink", titleSize(slide.title, framed))}>
+                      {/* O ::before estende o link pelo slide: foto e texto são
+                        um alvo de toque só. */}
+                      <Link
+                        href={slide.href}
+                        className="before:absolute before:inset-0 before:z-[5] before:content-['']"
+                      >
+                        <AnimatedTitle text={slide.title} />
+                      </Link>
+                    </Heading>
+
+                    {slide.excerpt ? (
+                      <p
+                        className="hero-rise mt-5 hidden max-w-2xl text-base leading-relaxed text-ink-soft sm:block md:text-lg"
+                        style={{ animationDelay: "450ms" }}
+                      >
+                        {slide.excerpt}
+                      </p>
+                    ) : null}
+
+                    <div
+                      className="hero-rise mt-7 flex flex-wrap items-center gap-x-5 gap-y-3"
+                      style={{ animationDelay: "550ms" }}
+                    >
+                      <span
+                        aria-hidden
+                        className="kicker inline-flex items-center gap-2 bg-accent-deep px-6 py-3.5 text-white shadow-[0_10px_30px_-8px_var(--color-accent-soft)] transition-colors duration-300 group-hover:bg-accent"
+                      >
+                        Ler matéria
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
+                      <p className="text-sm text-ink-soft">
+                        Por <span className="font-semibold text-ink">{slide.author}</span>
+                        {" · "}
+                        <time dateTime={slide.publishedAt}>{slide.relativeTime}</time>
+                        {" · "}
+                        {slide.readingMinutes} min de leitura
+                      </p>
+                    </div>
+                  </div>
+
+                  {framed && slide.imageSrc ? (
                     <Image
                       src={slide.imageSrc}
                       alt=""
+                      aria-hidden
                       width={fit.width}
                       height={fit.height}
                       sizes="100vw"
-                      className="hero-frame h-auto w-auto object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+                      className="hero-frame hidden h-auto w-auto shrink-0 object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 md:block"
                       style={{
                         // Pode crescer no máximo 10% além do tamanho real.
                         maxWidth: `min(42%, ${Math.round(fit.width * 1.1)}px)`,
-                        maxHeight: `min(100%, ${Math.round(fit.height * 1.1)}px)`,
+                        maxHeight: `min(26rem, ${Math.round(fit.height * 1.1)}px)`,
                       }}
                     />
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="relative z-[2] mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
-                <div className={cn("relative max-w-4xl pl-5 md:pl-8", framed && "md:max-w-[56%]")}>
-                  <span aria-hidden className="hero-rule absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
-
-                  {/* Chapéu da editoria, como nos portais: selo sólido, texto
-                      normal. Fica acima do link que cobre o slide. */}
-                  <Link
-                    href={slide.categoryHref}
-                    className="hero-rise relative z-10 inline-block bg-accent-deep px-3 py-1.5 font-display text-sm font-bold text-white transition-colors hover:bg-accent"
-                  >
-                    {slide.categoryLabel}
-                  </Link>
-
-                  <Heading className={cn("display-title mt-4 text-ink", titleSize(slide.title))}>
-                    {/* O ::before estende o link pelo slide: foto e texto são
-                        um alvo de toque só. */}
-                    <Link href={slide.href} className="before:absolute before:inset-0 before:z-[5] before:content-['']">
-                      <AnimatedTitle text={slide.title} />
-                    </Link>
-                  </Heading>
-
-                  {slide.excerpt ? (
-                    <p
-                      className="hero-rise mt-5 hidden max-w-2xl text-base leading-relaxed text-ink-soft sm:block md:text-lg"
-                      style={{ animationDelay: "450ms" }}
-                    >
-                      {slide.excerpt}
-                    </p>
                   ) : null}
-
-                  <div
-                    className="hero-rise mt-7 flex flex-wrap items-center gap-x-5 gap-y-3"
-                    style={{ animationDelay: "550ms" }}
-                  >
-                    <span
-                      aria-hidden
-                      className="kicker inline-flex items-center gap-2 bg-accent-deep px-6 py-3.5 text-white shadow-[0_10px_30px_-8px_var(--color-accent-soft)] transition-colors duration-300 group-hover:bg-accent"
-                    >
-                      Ler matéria
-                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
-                    <p className="text-sm text-ink-soft">
-                      Por <span className="font-semibold text-ink">{slide.author}</span>
-                      {" · "}
-                      <time dateTime={slide.publishedAt}>{slide.relativeTime}</time>
-                      {" · "}
-                      {slide.readingMinutes} min de leitura
-                    </p>
-                  </div>
                 </div>
               </div>
             </article>
@@ -367,7 +396,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
           {/* Setas e contador só do tablet para cima; no celular é o arrastar. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden md:block">
-            <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-6 pb-14">
+            <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-6 pb-10">
               <span className="font-display text-sm font-bold tabular-nums text-ink-soft">
                 <span className="text-ink">{String(active + 1).padStart(2, "0")}</span>
                 <span className="text-muted"> / {String(total).padStart(2, "0")}</span>
