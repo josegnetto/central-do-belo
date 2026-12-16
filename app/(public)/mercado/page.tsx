@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { TransferCard } from "@/components/mercado/TransferCard";
+import { TeamCrest } from "@/components/football/TeamCrest";
+import { StatusTag, TransferRow } from "@/components/mercado/TransferRow";
 import { getMercado, summarize } from "@/lib/mercado/data";
-import { SECTOR_LABEL, type Sector, type Transfer } from "@/lib/mercado/shared";
+import { clubTeam } from "@/lib/mercado/clubs";
+import { POSITION_LABEL, SECTOR_LABEL, kindLabel, type Sector, type Transfer } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 export const revalidate = 60;
@@ -17,54 +19,95 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mercado" },
 };
 
+type View = "todos" | "chegadas" | "saidas" | "negociando";
+
+const VIEWS: { id: View; label: string; match: (t: Transfer) => boolean }[] = [
+  { id: "todos", label: "Tudo", match: () => true },
+  { id: "chegadas", label: "Chegadas", match: (t) => t.direction === "chegada" },
+  { id: "saidas", label: "Saídas", match: (t) => t.direction === "saida" },
+  { id: "negociando", label: "Negociando", match: (t) => t.status === "negociando" },
+];
+
 interface PageProps {
-  searchParams: Promise<{ temporada?: string }>;
+  searchParams: Promise<{ temporada?: string; ver?: string }>;
 }
 
-function Column({
-  title,
-  icon: Icon,
-  tone,
-  transfers,
-  empty,
-}: {
-  title: string;
-  icon: typeof ArrowDownLeft;
-  tone: string;
-  transfers: Transfer[];
-  empty: string;
-}) {
-  // Em negociação primeiro: é a novidade que o torcedor procura.
-  const ordered = [...transfers].sort((a, b) => Number(b.status === "negociando") - Number(a.status === "negociando"));
+function dayLabel(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+function href(season: number, latestSeason: number, view: View) {
+  const params = new URLSearchParams();
+  if (season !== latestSeason) params.set("temporada", String(season));
+  if (view !== "todos") params.set("ver", view);
+  const query = params.toString();
+  return query ? `/mercado?${query}` : "/mercado";
+}
+
+/** Último anúncio oficial, em destaque no topo, como a manchete do mercado. */
+function Featured({ transfer: t }: { transfer: Transfer }) {
+  const arriving = t.direction === "chegada";
   return (
-    <section aria-label={title}>
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
-        <Icon aria-hidden className={cn("h-5 w-5", tone)} />
-        {title}
-        <span className="text-base font-semibold text-muted">({transfers.length})</span>
-      </h2>
-      {ordered.length > 0 ? (
-        <ul className="mt-4 grid gap-3">
-          {ordered.map((t) => (
-            <li key={t.id}>
-              <TransferCard transfer={t} />
-            </li>
+    <article className="relative overflow-hidden border border-line bg-[linear-gradient(120deg,rgba(192,35,27,0.18),transparent_55%)]">
+      <div className="grid gap-8 p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:p-10">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="kicker text-accent">{arriving ? "Chegou" : "Saiu"}</span>
+            <span aria-hidden className="h-3 w-px bg-line" />
+            <StatusTag status={t.status} />
+          </p>
+          <h2 className="display-title mt-4 text-4xl text-ink md:text-6xl">{t.player_name}</h2>
+          <p className="mt-3 text-base text-ink-soft md:text-lg">
+            {POSITION_LABEL[t.position]}
+            {t.age ? `, ${t.age} anos` : null} · {kindLabel(t.direction, t.kind)}
+          </p>
+          {t.notes ? <p className="mt-2 max-w-xl text-sm text-muted">{t.notes}</p> : null}
+          {t.article_url ? (
+            <Link
+              href={t.article_url}
+              className="kicker mt-6 inline-flex items-center gap-2 bg-accent-deep px-5 py-3 text-white transition-colors hover:bg-accent"
+            >
+              Leia a matéria
+              <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-5 md:gap-7">
+          {[t.from_club, t.to_club].map((club, index) => (
+            <div key={club} className="contents">
+              {index === 1 ? <ArrowRight aria-hidden className="h-6 w-6 shrink-0 text-muted" /> : null}
+              <div className="flex w-24 flex-col items-center gap-3 text-center">
+                <TeamCrest team={clubTeam(club)} size="lg" />
+                <span className="text-sm font-semibold leading-tight text-ink">{club}</span>
+              </div>
+            </div>
           ))}
-        </ul>
-      ) : (
-        <p className="mt-4 border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{empty}</p>
-      )}
-    </section>
+        </div>
+      </div>
+    </article>
   );
 }
 
 export default async function MercadoPage({ searchParams }: PageProps) {
-  const { temporada } = await searchParams;
+  const { temporada, ver } = await searchParams;
   const { transfers, season, seasons, isSample } = await getMercado(Number(temporada) || undefined);
   const summary = summarize(transfers);
-  const open = transfers.filter((t) => t.status !== "encerrado");
-  const closed = transfers.filter((t) => t.status === "encerrado");
   const balance = summary.arrivals - summary.departures;
+  const latestSeason = seasons[0] ?? season;
+
+  const view = VIEWS.find((v) => v.id === ver) ?? VIEWS[0];
+  const active = transfers.filter((t) => t.status !== "encerrado");
+  const closed = transfers.filter((t) => t.status === "encerrado");
+  const featured = active.find((t) => t.status === "confirmado");
+  const listed = active.filter(view.match);
+
+  // Agrupa por dia, como os rastreadores de mercado: a data vira o subtítulo.
+  const days = new Map<string, Transfer[]>();
+  for (const t of listed) days.set(t.happened_on, [...(days.get(t.happened_on) ?? []), t]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
@@ -72,14 +115,14 @@ export default async function MercadoPage({ searchParams }: PageProps) {
       <SectionTitle
         as="h1"
         label="Mercado da Bola"
-        description={`Quem chega e quem sai do Belo na temporada ${season}, com as negociações em andamento.`}
+        description={`Quem chega, quem sai e o que está sendo negociado no Belo para a temporada ${season}.`}
         className="mt-6"
       />
 
       {isSample ? (
         <p
           role="note"
-          className="mt-8 flex items-start gap-2.5 border border-dashed border-line bg-paper-muted/60 px-4 py-3 text-sm text-ink-soft"
+          className="mt-8 flex items-start gap-2.5 border border-dashed border-line px-4 py-3 text-sm text-ink-soft"
         >
           <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <span>
@@ -90,17 +133,16 @@ export default async function MercadoPage({ searchParams }: PageProps) {
       ) : null}
 
       {seasons.length > 1 ? (
-        <nav aria-label="Temporadas" className="mt-8 flex flex-wrap gap-2">
+        <nav aria-label="Temporadas" className="mt-8 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted">Temporada</span>
           {seasons.map((s) => (
             <Link
               key={s}
-              href={s === seasons[0] ? "/mercado" : `/mercado?temporada=${s}`}
+              href={href(s, latestSeason, "todos")}
               aria-current={s === season ? "page" : undefined}
               className={cn(
-                "kicker border px-4 py-2.5 transition-colors",
-                s === season
-                  ? "border-accent-deep bg-accent-deep text-white"
-                  : "border-line text-ink-soft hover:border-accent hover:text-accent",
+                "rounded-full px-3 py-1 font-semibold transition-colors",
+                s === season ? "bg-ink text-paper" : "text-ink-soft hover:text-accent",
               )}
             >
               {s}
@@ -109,76 +151,109 @@ export default async function MercadoPage({ searchParams }: PageProps) {
         </nav>
       ) : null}
 
-      {/* Placar da janela, como num resumo de jogo. */}
-      <dl className="mt-8 grid grid-cols-3 border border-line">
-        {[
-          { label: "Chegadas", value: summary.arrivals, tone: "text-emerald-400" },
-          { label: "Saídas", value: summary.departures, tone: "text-accent" },
-          { label: "Em negociação", value: summary.negotiating, tone: "text-amber-400" },
-        ].map((item, index) => (
-          <div key={item.label} className={cn("px-4 py-5 md:px-6", index > 0 && "border-l border-line")}>
-            <dt className="text-xs font-semibold text-muted md:text-sm">{item.label}</dt>
-            <dd className={cn("mt-1 font-display text-4xl font-black md:text-5xl", item.tone)}>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-3 text-sm text-muted">
-        Saldo do elenco:{" "}
-        <strong className="text-ink">
-          {balance > 0 ? `+${balance}` : balance} {Math.abs(balance) === 1 ? "jogador" : "jogadores"}
-        </strong>{" "}
-        (só movimentações confirmadas).
-      </p>
-
-      {/* Onde o elenco mudou: chegadas e saídas confirmadas por setor. */}
-      <section aria-label="Mudanças por setor" className="mt-8">
-        <h2 className="kicker text-muted">Por setor</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-          {(Object.keys(SECTOR_LABEL) as Sector[]).map((sector) => {
-            const { in: inCount, out } = summary.bySector[sector];
-            return (
-              <li key={sector} className="flex items-center justify-between border border-line px-4 py-3">
-                <span className="font-semibold text-ink">{SECTOR_LABEL[sector]}</span>
-                <span className="flex gap-3 font-display text-sm font-bold">
-                  <span className="text-emerald-400" title="Chegadas">
-                    +{inCount}
-                  </span>
-                  <span className="text-accent" title="Saídas">
-                    −{out}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+      {/* Placar da janela: números grandes, como o placar de um jogo. */}
+      <section aria-label="Resumo da janela" className="mt-10 grid border-y border-line md:grid-cols-[1fr_1fr_1.3fr]">
+        <div className="grid grid-cols-2 md:contents">
+          {[
+            { label: "Chegaram", value: summary.arrivals },
+            { label: "Saíram", value: summary.departures },
+          ].map((item, index) => (
+            <div key={item.label} className={cn("py-7 md:px-8 md:first:pl-0", index > 0 && "border-l border-line pl-6")}>
+              <p className="kicker text-muted">{item.label}</p>
+              <p className="mt-2 font-display text-6xl font-black leading-none text-ink md:text-7xl">{item.value}</p>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-line py-7 md:border-l md:border-t-0 md:pl-8">
+          <p className="flex items-baseline justify-between gap-4">
+            <span className="kicker text-muted">Saldo do elenco</span>
+            <span className="font-display text-2xl font-black text-ink">
+              {balance > 0 ? `+${balance}` : balance}
+            </span>
+          </p>
+          <dl className="mt-4 grid grid-cols-4 gap-2 border-t border-line pt-4 text-center">
+            {(Object.keys(SECTOR_LABEL) as Sector[]).map((sector) => {
+              const { in: inCount, out } = summary.bySector[sector];
+              return (
+                <div key={sector}>
+                  <dt className="text-xs text-muted">{SECTOR_LABEL[sector]}</dt>
+                  <dd className="mt-1 font-display text-sm font-bold">
+                    <span className="text-ink">+{inCount}</span> <span className="text-muted">−{out}</span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          {summary.negotiating > 0 ? (
+            <p className="mt-4 flex items-center gap-2 text-sm text-ink-soft">
+              <span aria-hidden className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+              </span>
+              {summary.negotiating === 1
+                ? "1 negociação em andamento"
+                : `${summary.negotiating} negociações em andamento`}
+            </p>
+          ) : null}
+        </div>
       </section>
 
-      <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
-        <Column
-          title="Chegadas"
-          icon={ArrowDownLeft}
-          tone="text-emerald-400"
-          transfers={open.filter((t) => t.direction === "chegada")}
-          empty="Nenhuma chegada nesta temporada ainda."
-        />
-        <Column
-          title="Saídas"
-          icon={ArrowUpRight}
-          tone="text-accent"
-          transfers={open.filter((t) => t.direction === "saida")}
-          empty="Nenhuma saída nesta temporada ainda."
-        />
-      </div>
+      {featured ? (
+        <div className="mt-10">
+          <Featured transfer={featured} />
+        </div>
+      ) : null}
+
+      <section aria-label="Movimentações" className="mt-12">
+        <nav aria-label="Filtrar movimentações" className="flex gap-6 overflow-x-auto border-b border-line no-scrollbar">
+          {VIEWS.map((v) => {
+            const count = active.filter(v.match).length;
+            const current = v.id === view.id;
+            return (
+              <Link
+                key={v.id}
+                href={href(season, latestSeason, v.id)}
+                scroll={false}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "-mb-px shrink-0 border-b-2 pb-3 font-display text-sm font-bold transition-colors",
+                  current ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
+                )}
+              >
+                {v.label} <span className="font-semibold text-muted">{count}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {listed.length === 0 ? (
+          <p className="py-12 text-center text-muted">Nada por aqui nesta temporada ainda.</p>
+        ) : (
+          [...days.entries()].map(([day, items]) => (
+            <div key={day} className="mt-8">
+              <h2 className="kicker text-muted first-letter:uppercase">{dayLabel(day)}</h2>
+              <ul className="mt-1 divide-y divide-line border-b border-line">
+                {items.map((t) => (
+                  <li key={t.id}>
+                    <TransferRow transfer={t} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+      </section>
 
       {closed.length > 0 ? (
-        <details className="mt-12 border-t border-line pt-6">
-          <summary className="cursor-pointer font-display text-lg font-bold text-ink-soft hover:text-accent">
+        <details className="group mt-12">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
+            <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-open:rotate-90" />
             Negociações que não fecharam ({closed.length})
           </summary>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          <ul className="mt-2 divide-y divide-line border-y border-line">
             {closed.map((t) => (
               <li key={t.id}>
-                <TransferCard transfer={t} />
+                <TransferRow transfer={t} />
               </li>
             ))}
           </ul>

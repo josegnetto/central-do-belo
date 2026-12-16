@@ -7,8 +7,8 @@ import { STATUS_LABEL, type TransferStatus } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 const TONE: Record<TransferStatus, string> = {
-  negociando: "border-amber-400/70 text-amber-300",
-  confirmado: "border-emerald-500/70 text-emerald-300",
+  negociando: "border-white/30 text-ink-soft",
+  confirmado: "border-accent/70 text-ink",
   encerrado: "border-line text-muted",
 };
 

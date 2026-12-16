@@ -39,8 +39,8 @@ function today(): string {
 }
 
 const STATUS_TONE: Record<TransferStatus, string> = {
-  negociando: "border-amber-400/70 bg-amber-400/10",
-  confirmado: "border-emerald-500/70 bg-emerald-500/10",
+  negociando: "border-white/40 bg-white/5",
+  confirmado: "border-accent bg-accent/10",
   encerrado: "border-line bg-paper-muted/60",
 };
 
@@ -205,8 +205,8 @@ export function TransferForm({
                 "rounded-sm border px-4 py-2.5 text-sm font-semibold transition-colors",
                 direction === value
                   ? value === "chegada"
-                    ? "border-emerald-500 bg-emerald-500/15 text-ink"
-                    : "border-accent bg-accent/15 text-ink"
+                    ? "border-accent bg-accent/15 text-ink"
+                    : "border-white/50 bg-white/10 text-ink"
                   : "border-line text-ink-soft hover:border-ink",
               )}
             >

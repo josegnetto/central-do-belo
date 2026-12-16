@@ -79,7 +79,7 @@ export default async function AdminMercadoPage() {
               <span
                 className={cn(
                   "w-20 shrink-0 text-xs font-bold uppercase tracking-wide",
-                  t.direction === "chegada" ? "text-emerald-400" : "text-accent",
+                  t.direction === "chegada" ? "text-accent" : "text-ink-soft",
                 )}
               >
                 {t.direction === "chegada" ? "↓ Chegada" : "↑ Saída"}

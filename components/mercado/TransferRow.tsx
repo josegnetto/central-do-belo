@@ -1,0 +1,157 @@
+import Link from "next/link";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ExternalLink, X } from "lucide-react";
+import { TeamCrest } from "@/components/football/TeamCrest";
+import { clubTeam } from "@/lib/mercado/clubs";
+import { POSITION_LABEL, kindLabel, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
+import { cn } from "@/lib/cn";
+
+/**
+ * Peças visuais do Mercado da Bola. A paleta é a do site (preto, branco e o
+ * vermelho do Belo): o status se lê pelo texto e por um detalhe, não por
+ * blocos de cor, como nos rastreadores de transferências dos grandes portais.
+ */
+
+/** Selo de status. Confirmado: check vermelho. Negociando: contorno com um ponto pulsando. */
+export function StatusTag({ status, className }: { status: TransferStatus; className?: string }) {
+  if (status === "confirmado") {
+    return (
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink",
+          className,
+        )}
+      >
+        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-deep">
+          <Check aria-hidden className="h-2.5 w-2.5 text-white" strokeWidth={3.5} />
+        </span>
+        Oficial
+      </span>
+    );
+  }
+  if (status === "negociando") {
+    return (
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
+          className,
+        )}
+      >
+        <span aria-hidden className="relative flex h-1.5 w-1.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+        </span>
+        Negociando
+      </span>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted",
+        className,
+      )}
+    >
+      <X aria-hidden className="h-3 w-3" strokeWidth={3} />
+      Não fechou
+    </span>
+  );
+}
+
+/** Seta de entrada (vermelha, cheia) ou de saída (contorno) no começo da linha. */
+export function DirectionMark({ direction, size = "md" }: { direction: Transfer["direction"]; size?: "sm" | "md" }) {
+  const arriving = direction === "chegada";
+  const Icon = arriving ? ArrowDownLeft : ArrowUpRight;
+  return (
+    <span
+      title={arriving ? "Chegada" : "Saída"}
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full",
+        size === "md" ? "h-9 w-9" : "h-7 w-7",
+        arriving ? "bg-accent-deep text-white" : "border border-white/25 text-ink-soft",
+      )}
+    >
+      <Icon aria-hidden className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} strokeWidth={2.5} />
+      <span className="sr-only">{arriving ? "Chegada" : "Saída"}</span>
+    </span>
+  );
+}
+
+function ClubName({ name, strong }: { name: string; strong?: boolean }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-2", strong ? "text-ink" : "text-ink-soft")}>
+      <TeamCrest team={clubTeam(name)} size="sm" />
+      <span className={cn("truncate text-sm", strong && "font-semibold")}>{name}</span>
+    </span>
+  );
+}
+
+/** Origem → destino, com o clube do outro lado (não o Belo) em destaque. */
+export function ClubRoute({ transfer: t }: { transfer: Transfer }) {
+  const arriving = t.direction === "chegada";
+  return (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <ClubName name={t.from_club} strong={arriving} />
+      <ArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted" />
+      <ClubName name={t.to_club} strong={!arriving} />
+    </div>
+  );
+}
+
+/**
+ * Uma movimentação numa linha do rastreador. No computador, colunas: seta,
+ * jogador, clubes, status. No celular, empilha: jogador e status em cima,
+ * clubes embaixo.
+ */
+export function TransferRow({ transfer: t }: { transfer: Transfer }) {
+  const settled = t.status === "encerrado";
+  return (
+    <article
+      className={cn(
+        "grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_8.5rem] md:gap-x-6",
+        settled && "opacity-60",
+      )}
+    >
+      <DirectionMark direction={t.direction} />
+
+      <div className="min-w-0">
+        <h3 className={cn("font-display text-lg font-bold leading-tight text-ink md:text-xl", settled && "line-through decoration-white/30")}>
+          {t.player_name}
+        </h3>
+        <p className="mt-1 text-sm text-muted">
+          {POSITION_LABEL[t.position]}
+          {t.age ? ` · ${t.age} anos` : null} · {kindLabel(t.direction, t.kind)}
+        </p>
+        {t.notes ? <p className="mt-1.5 text-sm text-ink-soft">{t.notes}</p> : null}
+        {t.article_url || t.source_url ? (
+          <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm">
+            {t.article_url ? (
+              <Link href={t.article_url} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+                Leia no CDB
+                <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+              </Link>
+            ) : null}
+            {t.source_url ? (
+              <a
+                href={t.source_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-center gap-1 text-muted hover:text-accent"
+              >
+                Fonte
+                <ExternalLink aria-hidden className="h-3 w-3" />
+              </a>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="col-span-3 col-start-1 row-start-2 min-w-0 pl-[3.25rem] md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0">
+        <ClubRoute transfer={t} />
+      </div>
+
+      <div className="col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto">
+        <StatusTag status={t.status} />
+      </div>
+    </article>
+  );
+}
