@@ -7,7 +7,6 @@ import { PostCard } from "@/components/public/PostCard";
 import { HeroCarousel, type HeroSlide } from "@/components/public/HeroCarousel";
 import { Headline } from "@/components/public/Headline";
 import { AdSlot } from "@/components/public/AdSlot";
-import { IntroBand } from "@/components/public/IntroBand";
 import { MatchCenter } from "@/components/football/MatchCenter";
 import { HomeSkeleton } from "@/components/public/Skeletons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -190,7 +189,6 @@ export default function HomePage() {
   return (
     <div>
       <WebSiteJsonLd />
-      <IntroBand />
 
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />
