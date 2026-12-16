@@ -32,7 +32,7 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-2 border border-white/25 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
+          "inline-flex shrink-0 items-center gap-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
           className,
         )}
       >
