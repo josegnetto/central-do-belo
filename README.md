@@ -12,7 +12,6 @@ sem construtor de sites, sem dependência de terceiros para publicar. O site é 
 | Notícias | `/noticias` | Relato factual e verificável |
 | Raio-X Pré-Jogo | `/raio-x-pre-jogo` | Leitura tática antes da partida |
 | Análise Pós-Jogo | `/analise-pos-jogo` | O que ficou de cada jogo |
-| Scout | `/contratacoes` | Opinião editorial sobre possíveis reforços |
 
 ## Stack
 

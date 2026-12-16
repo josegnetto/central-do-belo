@@ -35,7 +35,7 @@ export function IntroBand() {
         {/* Só do tablet para cima: no celular a faixa fica só com o título e o
             escudo, a pedido do cliente, para as notícias subirem. */}
         <p className="hidden max-w-xl text-base leading-relaxed text-ink-soft md:-mt-2 md:block">
-          Notícias, raio-x antes de cada jogo, análise depois do apito e o scout do mercado. Cobertura
+          Notícias, raio-x antes de cada jogo, análise depois do apito, tabela e calendário. Cobertura
           independente, feita por quem vive o Botafogo-PB.
         </p>
 

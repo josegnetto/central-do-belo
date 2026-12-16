@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Todas as publicações",
-  description: "Todas as notícias, raio-x, análises e indicações de contratação do Botafogo-PB.",
+  description: "Todas as notícias, raio-x pré-jogo e análises pós-jogo do Botafogo-PB.",
   alternates: { canonical: "/publicacoes" },
 };
 
@@ -67,7 +67,7 @@ export default function AllPostsPage({ searchParams }: PageProps) {
       <SectionTitle
         as="h1"
         label="Todas as publicações"
-        description="Notícias, raio-x, análises e indicações de contratação, tudo em um só lugar."
+        description="Notícias, raio-x e análises, tudo em um só lugar."
         className="mt-6"
       />
 

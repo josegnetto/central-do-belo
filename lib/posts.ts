@@ -2,11 +2,12 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, shouldUseMockData } from "@/lib/supabase/env";
 import { MOCK_POSTS } from "@/lib/mock-data";
 import type { PostListItem, PostRow } from "@/lib/supabase/types";
-import type { PostCategory, PostStatus } from "@/lib/constants";
+import { RETIRED_CATEGORIES, isRetiredCategory, type PostCategory, type PostStatus } from "@/lib/constants";
 
 export const POSTS_PER_PAGE = 12;
 
 function isLive(post: PostRow, nowIso: string): boolean {
+  if (isRetiredCategory(post.category)) return false;
   if (post.status === "published") return true;
   if (post.status === "scheduled" && post.published_at && post.published_at <= nowIso) return true;
   return false;
@@ -22,6 +23,9 @@ function liveFilterOr(nowIso: string) {
   return `status.eq.published,and(status.eq.scheduled,published_at.lte.${nowIso})`;
 }
 
+/** Filtro do site público: tira as editorias desativadas (ex.: Scout). */
+const ACTIVE_CATEGORY_FILTER = `(${RETIRED_CATEGORIES.join(",")})`;
+
 export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
   const nowIso = new Date().toISOString();
 
@@ -35,6 +39,7 @@ export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
     .from("posts")
     .select("*")
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .limit(limit);
 
@@ -61,6 +66,7 @@ export async function getHomePosts(limit = 40): Promise<PostListItem[]> {
     .from("posts")
     .select(LIST_COLUMNS)
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .limit(limit);
 
@@ -90,6 +96,7 @@ export async function getPostsByCategory(
     .select("*", { count: "exact" })
     .eq("category", category)
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .range(from, to);
 
@@ -113,6 +120,7 @@ export async function getAllPosts(page = 1): Promise<{ posts: PostRow[]; total: 
     .from("posts")
     .select("*", { count: "exact" })
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .range(from, to);
 
@@ -134,7 +142,8 @@ export async function getAllLivePostsForSitemap(): Promise<
   const { data, error } = await supabase
     .from("posts")
     .select("category, slug, updated_at")
-    .or(liveFilterOr(nowIso));
+    .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER);
 
   if (error) throw error;
   return data ?? [];
@@ -160,6 +169,7 @@ export async function getPostBySlug(
     .eq("category", category)
     .eq("slug", slug)
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .maybeSingle();
 
   if (error) throw error;
@@ -183,6 +193,7 @@ export async function getRelatedPosts(post: PostRow, limit = 3): Promise<PostRow
     .eq("category", post.category)
     .neq("id", post.id)
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .limit(limit);
 
@@ -213,6 +224,7 @@ export async function searchPosts(query: string): Promise<PostRow[]> {
     .from("posts")
     .select("*")
     .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .textSearch("search_vector", tsQuery, { type: "plain", config: "portuguese" })
     .order("published_at", { ascending: false })
     .limit(30);

@@ -70,10 +70,6 @@ export default function PoliticaEditorialPage() {
             <strong>Raio-X Pré-Jogo</strong> e <strong>Análise Pós-Jogo</strong> — leitura tática,
             baseada em dados e observação, com interpretação da redação.
           </li>
-          <li>
-            <strong>Scout</strong> — opinião editorial. São sugestões e estudos nossos sobre
-            possíveis reforços, <strong>não</strong> informação oficial de negociação do clube.
-          </li>
         </ul>
 
         <h2>4. Imagens</h2>

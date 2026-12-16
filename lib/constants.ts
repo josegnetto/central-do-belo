@@ -14,7 +14,7 @@ export interface CategoryDefinition {
   description: string;
 }
 
-export const CATEGORIES: CategoryDefinition[] = [
+const ALL_CATEGORIES: CategoryDefinition[] = [
   {
     value: "noticia",
     slug: "noticias",
@@ -39,18 +39,35 @@ export const CATEGORIES: CategoryDefinition[] = [
   {
     value: "contratacao",
     slug: "contratacoes",
-    label: "Scout",
-    labelSingular: "Indicação de Contratação",
-    description: "Indicações e sugestões de reforços para o Belo.",
+    label: "Scout (desativada)",
+    labelSingular: "Scout",
+    description: "Editoria desativada.",
   },
 ];
+
+/**
+ * Editorias que saíram do site. O valor continua no banco (posts antigos), mas
+ * não aparece em menus nem no site público, e não pode ser escolhido para
+ * publicações novas. No painel, os posts antigos seguem visíveis para a
+ * redação mudar de editoria ou apagar.
+ */
+export const RETIRED_CATEGORIES: PostCategory[] = ["contratacao"];
+
+/** Editorias ativas: as que aparecem no site e no painel. */
+export const CATEGORIES: CategoryDefinition[] = ALL_CATEGORIES.filter(
+  (c) => !RETIRED_CATEGORIES.includes(c.value),
+);
+
+export function isRetiredCategory(value: PostCategory): boolean {
+  return RETIRED_CATEGORIES.includes(value);
+}
 
 export function getCategoryBySlug(slug: string): CategoryDefinition | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
 }
 
 export function getCategoryByValue(value: PostCategory): CategoryDefinition {
-  const category = CATEGORIES.find((c) => c.value === value);
+  const category = ALL_CATEGORIES.find((c) => c.value === value);
   if (!category) {
     throw new Error(`Categoria desconhecida: ${value}`);
   }
@@ -59,9 +76,8 @@ export function getCategoryByValue(value: PostCategory): CategoryDefinition {
 
 export const SITE_NAME = "Central do Belo";
 export const SITE_SHORT_NAME = "CDB";
-export const SITE_TAGLINE = "Notícia ★ Análise ★ Scouts";
 export const SITE_DESCRIPTION =
-  "Cobertura completa e independente do Botafogo-PB: notícias, raio-x pré-jogo, análises pós-jogo e indicações de contratações.";
+  "Cobertura completa e independente do Botafogo-PB: notícias, raio-x pré-jogo, análises pós-jogo, tabela e calendário de jogos.";
 
 export const SOCIAL_LINKS = {
   instagram: "https://instagram.com/centraldobeloo",

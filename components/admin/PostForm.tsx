@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { JSONContent } from "@tiptap/core";
 import { Eye } from "lucide-react";
-import { CATEGORIES, EDITORIAL_BYLINE } from "@/lib/constants";
+import { CATEGORIES, EDITORIAL_BYLINE, getCategoryByValue, isRetiredCategory } from "@/lib/constants";
 import type { PostRow } from "@/lib/supabase/types";
 import { slugFromTitle } from "@/lib/slug";
 import { formatDateTimeLocal, saoPauloLocalToUtcIso } from "@/lib/format";
@@ -213,12 +213,23 @@ export function PostForm({ post }: { post?: PostRow }) {
               Categoria
             </label>
             <Select id="category" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
+              {isRetiredCategory(category) ? (
+                <option value={category} disabled>
+                  {getCategoryByValue(category).label}
+                </option>
+              ) : null}
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
               ))}
             </Select>
+            {isRetiredCategory(category) ? (
+              <p className="mt-1 text-xs text-accent">
+                Essa editoria saiu do site e o post não aparece para os leitores. Escolha outra para publicá-lo de
+                novo.
+              </p>
+            ) : null}
           </div>
 
           <div>

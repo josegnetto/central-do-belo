@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
     deviceSizes: DEVICE_SIZES,
     imageSizes: IMAGE_SIZES,
   },
+  // A editoria Scout (/contratacoes) saiu do site. Links antigos, inclusive os
+  // já indexados pelo Google, levam para a lista de publicações em vez de 404.
+  async redirects() {
+    return [
+      { source: "/contratacoes", destination: "/publicacoes", permanent: true },
+      { source: "/contratacoes/:slug*", destination: "/publicacoes", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

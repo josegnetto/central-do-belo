@@ -30,7 +30,7 @@ export default function TermosDeUsoPage() {
         <p>
           O {SITE_NAME} é um portal jornalístico independente dedicado à cobertura do Botafogo-PB.
           Todo o conteúdo é produzido de boa-fé, com base em informações públicas e apuração
-          própria. Análises e indicações (como as da editoria Scout) representam{" "}
+          própria. Análises (como as do Raio-X e da Análise Pós-Jogo) representam{" "}
           <strong>opinião editorial</strong>, não informação oficial do clube.
         </p>
 

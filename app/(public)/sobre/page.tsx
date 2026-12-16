@@ -40,9 +40,6 @@ export default function SobrePage() {
             <strong>Análise Pós-Jogo</strong> — leitura tática e avaliação de desempenho depois que
             a bola para de rolar.
           </li>
-          <li>
-            <strong>Scout</strong> — indicações e estudos de possíveis reforços para o elenco.
-          </li>
         </ul>
         <p>
           Também acompanhamos o Belo dentro de campo: o{" "}
