@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
  * blocos de cor, como nos rastreadores de transferências dos grandes portais.
  */
 
-/** Selo de status. Confirmado: check vermelho. Negociando: contorno com um ponto pulsando. */
+/** Selo de status. Confirmado: check vermelho. Negociando: contorno reto com um ponto pulsando. */
 export function StatusTag({ status, className }: { status: TransferStatus; className?: string }) {
   if (status === "confirmado") {
     return (
@@ -32,7 +32,7 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
+          "inline-flex shrink-0 items-center gap-2 border border-white/25 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
           className,
         )}
       >

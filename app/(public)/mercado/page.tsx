@@ -47,13 +47,19 @@ function href(season: number, latestSeason: number, view: View) {
   return query ? `/mercado?${query}` : "/mercado";
 }
 
-/** Último anúncio oficial, em destaque no topo, como a manchete do mercado. */
+/**
+ * Último anúncio oficial, em destaque no topo, como a manchete do mercado.
+ * Duas colunas com o mesmo respiro: o texto à esquerda, centrado na altura, e
+ * os escudos à direita, numa coluna própria separada por um filete. A seta
+ * fica na linha dos escudos (não no meio do bloco escudo + nome), para os três
+ * ficarem alinhados.
+ */
 function Featured({ transfer: t }: { transfer: Transfer }) {
   const arriving = t.direction === "chegada";
   return (
-    <article className="relative overflow-hidden border border-line bg-[linear-gradient(120deg,rgba(192,35,27,0.18),transparent_55%)]">
-      <div className="grid gap-8 p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:p-10">
-        <div className="min-w-0">
+    <article className="overflow-hidden border border-line bg-[linear-gradient(120deg,rgba(192,35,27,0.16),transparent_60%)]">
+      <div className="grid md:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-col justify-center px-6 py-8 md:px-10 md:py-12">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="kicker text-accent">{arriving ? "Chegou" : "Saiu"}</span>
             <span aria-hidden className="h-3 w-px bg-line" />
@@ -68,7 +74,7 @@ function Featured({ transfer: t }: { transfer: Transfer }) {
           {t.article_url ? (
             <Link
               href={t.article_url}
-              className="kicker mt-6 inline-flex items-center gap-2 bg-accent-deep px-5 py-3 text-white transition-colors hover:bg-accent"
+              className="kicker mt-6 inline-flex w-fit items-center gap-2 bg-accent-deep px-5 py-3 text-white transition-colors hover:bg-accent"
             >
               Leia a matéria
               <ArrowRight aria-hidden className="h-4 w-4" />
@@ -76,16 +82,19 @@ function Featured({ transfer: t }: { transfer: Transfer }) {
           ) : null}
         </div>
 
-        <div className="flex items-center gap-5 md:gap-7">
-          {[t.from_club, t.to_club].map((club, index) => (
-            <div key={club} className="contents">
-              {index === 1 ? <ArrowRight aria-hidden className="h-6 w-6 shrink-0 text-muted" /> : null}
-              <div className="flex w-24 flex-col items-center gap-3 text-center">
-                <TeamCrest team={clubTeam(club)} size="lg" />
-                <span className="text-sm font-semibold leading-tight text-ink">{club}</span>
-              </div>
-            </div>
-          ))}
+        <div className="flex items-center justify-center border-t border-line px-6 py-8 md:border-l md:border-t-0 md:px-8">
+          <div className="grid grid-cols-[7rem_auto_7rem] items-center gap-x-3 gap-y-3 text-center">
+            <span className="flex h-20 items-center justify-center">
+              <TeamCrest team={clubTeam(t.from_club)} size="lg" />
+            </span>
+            <ArrowRight aria-hidden className="h-6 w-6 text-muted" />
+            <span className="flex h-20 items-center justify-center">
+              <TeamCrest team={clubTeam(t.to_club)} size="lg" />
+            </span>
+            <span className="text-sm font-semibold leading-tight text-ink">{t.from_club}</span>
+            <span aria-hidden />
+            <span className="text-sm font-semibold leading-tight text-ink">{t.to_club}</span>
+          </div>
         </div>
       </div>
     </article>
