@@ -4,9 +4,7 @@ import { IS_SAMPLE_DATA } from "@/lib/football";
 import {
   BELO,
   NO_CLUB,
-  sectorOf,
   seasonFor,
-  type Sector,
   type Transfer,
   type TransferDirection,
   type TransferKind,
@@ -124,39 +122,6 @@ export async function getMercado(season?: number): Promise<MercadoData> {
     seasons,
     isSample,
   };
-}
-
-export interface MercadoSummary {
-  arrivals: number;
-  departures: number;
-  negotiating: number;
-  /** Chegadas e saídas confirmadas por setor do campo. */
-  bySector: Record<Sector, { in: number; out: number }>;
-}
-
-export function summarize(transfers: Transfer[]): MercadoSummary {
-  const bySector: MercadoSummary["bySector"] = {
-    gol: { in: 0, out: 0 },
-    defesa: { in: 0, out: 0 },
-    meio: { in: 0, out: 0 },
-    ataque: { in: 0, out: 0 },
-  };
-  let arrivals = 0;
-  let departures = 0;
-  let negotiating = 0;
-  for (const t of transfers) {
-    if (t.status === "negociando") negotiating += 1;
-    if (t.status !== "confirmado") continue;
-    const sector = bySector[sectorOf(t.position)];
-    if (t.direction === "chegada") {
-      arrivals += 1;
-      sector.in += 1;
-    } else {
-      departures += 1;
-      sector.out += 1;
-    }
-  }
-  return { arrivals, departures, negotiating, bySector };
 }
 
 /* ------------------------------- Painel ------------------------------- */

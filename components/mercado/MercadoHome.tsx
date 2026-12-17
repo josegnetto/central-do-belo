@@ -4,16 +4,15 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { NewPill } from "@/components/ui/NewPill";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { DirectionMark, StatusTag } from "@/components/mercado/TransferRow";
-import { getMercado, summarize } from "@/lib/mercado/data";
+import { getMercado } from "@/lib/mercado/data";
 import { clubTeam } from "@/lib/mercado/clubs";
 import { POSITION_LABEL, otherClub } from "@/lib/mercado/shared";
 
-/** Bloco "Mercado da Bola" da home: o placar da janela e as últimas movimentações. */
+/** Bloco "Mercado da Bola" da home: as últimas movimentações. */
 export async function MercadoHome() {
   const { transfers, season, isSample } = await getMercado();
   const latest = transfers.filter((t) => t.status !== "encerrado").slice(0, 6);
   if (latest.length === 0) return null;
-  const summary = summarize(transfers);
 
   return (
     <section aria-label="Mercado da Bola" className="border-t border-line py-12 md:py-16">
@@ -28,18 +27,6 @@ export async function MercadoHome() {
             </span>
           </p>
         </div>
-        <dl className="flex divide-x divide-line font-display">
-          {[
-            { label: "Chegaram", value: summary.arrivals },
-            { label: "Saíram", value: summary.departures },
-            { label: "Negociando", value: summary.negotiating },
-          ].map((item) => (
-            <div key={item.label} className="px-5 first:pl-0 last:pr-0">
-              <dt className="kicker text-muted">{item.label}</dt>
-              <dd className="mt-1 text-4xl font-black leading-none text-ink">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       <ul className="mt-8 grid border-t border-line md:grid-cols-2 md:gap-x-10">

@@ -78,22 +78,6 @@ export function otherClub(transfer: Pick<Transfer, "direction" | "from_club" | "
   return transfer.direction === "chegada" ? transfer.from_club : transfer.to_club;
 }
 
-export type Sector = "gol" | "defesa" | "meio" | "ataque";
-
-export const SECTOR_LABEL: Record<Sector, string> = {
-  gol: "Gol",
-  defesa: "Defesa",
-  meio: "Meio",
-  ataque: "Ataque",
-};
-
-export function sectorOf(position: PlayerPosition): Sector {
-  if (position === "GOL") return "gol";
-  if (position === "ZAG" || position === "LAT") return "defesa";
-  if (position === "VOL" || position === "MEI") return "meio";
-  return "ataque";
-}
-
 /** Temporada em que uma movimentação feita nesta data conta (a janela de dez/jan já é do ano seguinte). */
 export function seasonFor(date: Date): number {
   return date.getMonth() >= 10 ? date.getFullYear() + 1 : date.getFullYear();
