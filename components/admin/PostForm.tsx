@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { TitleLengthHint } from "@/components/admin/TitleLengthHint";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 
@@ -140,6 +141,11 @@ export function PostForm({ post }: { post?: PostRow }) {
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="Título da publicação"
             />
+            <TitleLengthHint
+              text={title}
+              note={seoTitle.trim() ? "o Google vai usar o Título para SEO" : undefined}
+              suggestion={'Se preferir, escreva uma versão curta em "SEO (opcional)", mais abaixo.'}
+            />
           </div>
 
           <div>
@@ -190,6 +196,7 @@ export function PostForm({ post }: { post?: PostRow }) {
                   onChange={(e) => setSeoTitle(e.target.value)}
                   placeholder="Se vazio, usa o título da publicação"
                 />
+                <TitleLengthHint text={seoTitle} />
               </div>
               <div>
                 <label htmlFor="seoDescription" className="mb-1 block text-sm font-medium text-ink-soft">

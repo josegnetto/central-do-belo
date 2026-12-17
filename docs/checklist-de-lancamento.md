@@ -127,5 +127,5 @@ No **computador** e no **celular**:
 ## Pendências conhecidas (não bloqueiam)
 
 - O teste de **colar o adesivo no Instagram** e o **salvamento no banco** de votos e mercado não foram feitos por falta de acesso a aparelho e ao Supabase real; entram no teste de fumaça.
-- Títulos de matérias com mais de ~60 caracteres aparecem cortados no Google; é decisão editorial.
+- Títulos de matérias com mais de ~60 caracteres aparecem cortados no Google. O painel agora avisa enquanto o administrador digita (contador `n/60`), sem bloquear a publicação.
 - **Reações nas notícias** e **card de compartilhar do mercado** seguem como próximos recursos.
