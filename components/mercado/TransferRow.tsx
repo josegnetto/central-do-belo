@@ -57,21 +57,24 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
   );
 }
 
-/** Seta de entrada (vermelha, cheia) ou de saída (contorno) no começo da linha. */
+/**
+ * Etiqueta do sentido da movimentação, com a palavra e a seta: CHEGA
+ * (preenchida, no vermelho do Belo) ou SAI (em contorno). A seta sozinha não
+ * se explicava: dependia de o torcedor saber a convenção.
+ */
 export function DirectionMark({ direction, size = "md" }: { direction: Transfer["direction"]; size?: "sm" | "md" }) {
   const arriving = direction === "chegada";
   const Icon = arriving ? ArrowDownLeft : ArrowUpRight;
   return (
     <span
-      title={arriving ? "Chegada" : "Saída"}
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full",
-        size === "md" ? "h-9 w-9" : "h-7 w-7",
+        "inline-flex shrink-0 items-center justify-center gap-1 font-display font-bold uppercase tracking-[0.08em]",
+        size === "md" ? "h-7 w-[4.75rem] text-[0.7rem]" : "h-6 w-[3.9rem] text-[0.65rem]",
         arriving ? "bg-accent-deep text-white" : "border border-white/25 text-ink-soft",
       )}
     >
-      <Icon aria-hidden className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} strokeWidth={2.5} />
-      <span className="sr-only">{arriving ? "Chegada" : "Saída"}</span>
+      <Icon aria-hidden className={size === "md" ? "h-3.5 w-3.5" : "h-3 w-3"} strokeWidth={3} />
+      {arriving ? "Chega" : "Sai"}
     </span>
   );
 }
@@ -98,22 +101,24 @@ export function ClubRoute({ transfer: t }: { transfer: Transfer }) {
 }
 
 /**
- * Uma movimentação numa linha do rastreador. No computador, colunas: seta,
- * jogador, clubes, status. No celular, empilha: jogador e status em cima,
- * clubes embaixo.
+ * Uma movimentação numa linha do rastreador. No computador, colunas: etiqueta
+ * (chega/sai), jogador, clubes, status. No celular, empilha: etiqueta e status
+ * na primeira linha, depois o jogador e os clubes, cada um com a largura toda.
  */
 export function TransferRow({ transfer: t }: { transfer: Transfer }) {
   const settled = t.status === "encerrado";
   return (
     <article
       className={cn(
-        "grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_8.5rem] md:gap-x-6",
+        "grid grid-cols-2 items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_8.5rem] md:gap-x-6",
         settled && "opacity-60",
       )}
     >
-      <DirectionMark direction={t.direction} />
+      <div className="col-start-1 row-start-1 justify-self-start md:col-start-auto md:row-start-auto">
+        <DirectionMark direction={t.direction} />
+      </div>
 
-      <div className="min-w-0">
+      <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
         <h3 className={cn("font-display text-lg font-bold leading-tight text-ink md:text-xl", settled && "line-through decoration-white/30")}>
           {t.player_name}
         </h3>
@@ -145,11 +150,11 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
         ) : null}
       </div>
 
-      <div className="col-span-3 col-start-1 row-start-2 min-w-0 pl-[3.25rem] md:col-span-1 md:col-start-auto md:row-start-auto md:pl-0">
+      <div className="col-span-2 row-start-3 min-w-0 md:col-span-1 md:row-start-auto">
         <ClubRoute transfer={t} />
       </div>
 
-      <div className="col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto">
+      <div className="col-start-2 row-start-1 justify-self-end md:col-start-auto md:row-start-auto">
         <StatusTag status={t.status} />
       </div>
     </article>
