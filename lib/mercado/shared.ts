@@ -73,6 +73,22 @@ export function kindLabel(direction: TransferDirection, kind: TransferKind): str
   return KINDS[direction].find((k) => k.value === kind)?.label ?? kind;
 }
 
+/**
+ * A modalidade para mostrar ao leitor. Uma chegada por contratação comum não
+ * precisa dizer "Contratação": a etiqueta CHEGA já diz. Empréstimo, venda, fim
+ * de contrato e rescisão acrescentam informação e continuam aparecendo.
+ */
+export function kindDetail(direction: TransferDirection, kind: TransferKind): string | null {
+  return direction === "chegada" && kind === "contratacao" ? null : kindLabel(direction, kind);
+}
+
+/** Linha de apoio sob o nome do jogador: "Volante · 26 anos · Chega emprestado". */
+export function playerMeta(t: Pick<Transfer, "position" | "age" | "direction" | "kind">): string {
+  return [POSITION_LABEL[t.position], t.age ? `${t.age} anos` : null, kindDetail(t.direction, t.kind)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** O outro clube da movimentação (o que não é o Belo). */
 export function otherClub(transfer: Pick<Transfer, "direction" | "from_club" | "to_club">): string {
   return transfer.direction === "chegada" ? transfer.from_club : transfer.to_club;

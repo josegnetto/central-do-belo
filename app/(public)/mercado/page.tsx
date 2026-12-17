@@ -7,7 +7,7 @@ import { TeamCrest } from "@/components/football/TeamCrest";
 import { StatusTag, TransferRow } from "@/components/mercado/TransferRow";
 import { getMercado } from "@/lib/mercado/data";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { POSITION_LABEL, kindLabel, type Transfer } from "@/lib/mercado/shared";
+import { playerMeta, type Transfer } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 export const revalidate = 60;
@@ -66,10 +66,7 @@ function Featured({ transfer: t }: { transfer: Transfer }) {
             <StatusTag status={t.status} />
           </p>
           <h2 className="display-title mt-4 text-4xl text-ink md:text-6xl">{t.player_name}</h2>
-          <p className="mt-3 text-base text-ink-soft md:text-lg">
-            {POSITION_LABEL[t.position]}
-            {t.age ? `, ${t.age} anos` : null} · {kindLabel(t.direction, t.kind)}
-          </p>
+          <p className="mt-3 text-base text-ink-soft md:text-lg">{playerMeta(t)}</p>
           {t.notes ? <p className="mt-2 max-w-xl text-sm text-muted">{t.notes}</p> : null}
           {t.article_url ? (
             <Link

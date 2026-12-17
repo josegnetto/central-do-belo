@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ExternalLink, X } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { POSITION_LABEL, kindLabel, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
+import { playerMeta, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 /**
@@ -123,8 +123,7 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
           {t.player_name}
         </h3>
         <p className="mt-1 text-sm text-muted">
-          {POSITION_LABEL[t.position]}
-          {t.age ? ` · ${t.age} anos` : null} · {kindLabel(t.direction, t.kind)}
+          {playerMeta(t)}
         </p>
         {t.notes ? <p className="mt-1.5 text-sm text-ink-soft">{t.notes}</p> : null}
         {t.article_url || t.source_url ? (
