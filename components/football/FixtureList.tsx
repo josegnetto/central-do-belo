@@ -62,9 +62,10 @@ function FixtureRow({
           view.isToday ? "border-accent-deep bg-accent-deep text-white" : "border-line text-ink",
         )}
       >
-        <span className="text-[0.65rem] font-semibold capitalize opacity-80">{view.weekday}</span>
+        {/* Sobre o vermelho, o texto fica sem transparência: com 80% não passava no contraste. */}
+        <span className={cn("text-[0.65rem] font-semibold capitalize", !view.isToday && "opacity-80")}>{view.weekday}</span>
         <span className="display-title text-2xl">{view.day}</span>
-        <span className="text-[0.65rem] font-semibold capitalize opacity-80">{view.month}</span>
+        <span className={cn("text-[0.65rem] font-semibold capitalize", !view.isToday && "opacity-80")}>{view.month}</span>
       </div>
 
       <div className="min-w-0">

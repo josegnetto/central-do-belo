@@ -31,7 +31,7 @@ export async function MatchCenter() {
   const competition = COMPETITIONS[competitionId];
 
   return (
-    <section aria-label="Belo em campo" className="border-t border-line py-12 md:py-16">
+    <section aria-label="Jogos e classificação" className="border-t border-line py-12 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <SectionTitle label="Belo em campo" />

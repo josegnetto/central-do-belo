@@ -6,7 +6,8 @@ import { SITE_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Termos de Uso",
-  description: "Condições de uso do portal Central do Belo.",
+  description:
+    "Termos de uso do Central do Belo: conteúdo, independência, propriedade intelectual, publicidade e limitação de responsabilidade.",
   alternates: { canonical: "/termos-de-uso" },
 };
 

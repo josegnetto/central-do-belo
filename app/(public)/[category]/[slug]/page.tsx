@@ -100,6 +100,7 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
 
       <div className="rise-in">
         <Breadcrumbs
+          jsonLd={false}
           items={[
             { label: "Início", href: "/" },
             { label: category.label, href: `/${category.slug}` },

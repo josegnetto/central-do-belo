@@ -143,6 +143,7 @@ async function HomeFeed() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         {rail.length > 0 ? (
           <section aria-label="Destaques" className="py-10 md:py-12">
+            <h2 className="sr-only">Destaques</h2>
             <CardRail columns={4}>
               {rail.map((post, index) => (
                 <Headline key={post.id} post={post} position={index + 1} />

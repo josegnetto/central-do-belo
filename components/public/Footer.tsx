@@ -56,9 +56,9 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-6 sm:flex sm:flex-row sm:gap-16">
             <div>
-              <h4 className="text-base font-bold text-ink">
+              <h2 className="text-base font-bold text-ink">
                 Editorias
-              </h4>
+              </h2>
               <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {CATEGORIES.map((category) => (
                   <li key={category.value}>
@@ -74,7 +74,7 @@ export function Footer() {
             </div>
 
             <div>
-              <h4 className="text-base font-bold text-ink">Belo em campo</h4>
+              <h2 className="text-base font-bold text-ink">Belo em campo</h2>
               <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {MATCH_LINKS.map((item) => (
                   <li key={item.href}>
@@ -90,9 +90,9 @@ export function Footer() {
             </div>
 
             <div>
-              <h4 className="text-base font-bold text-ink">
+              <h2 className="text-base font-bold text-ink">
                 Institucional
-              </h4>
+              </h2>
               <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {INSTITUTIONAL_LINKS.map((item) => (
                   <li key={item.href}>
@@ -110,9 +110,9 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center border-t border-line pt-8 text-center md:items-start md:text-left">
-          <h4 className="text-base font-bold text-ink">
+          <h2 className="text-base font-bold text-ink">
             Parceiros
-          </h4>
+          </h2>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-4 md:justify-start">
             {PARTNERS.map((partner) => {
               const content = (

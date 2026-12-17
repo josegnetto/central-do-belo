@@ -35,7 +35,7 @@ async function AllPostsFeed({ searchParams }: { searchParams: PageProps["searchP
         <>
           <div className="rise-in-stagger mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} headingLevel="h2" />
             ))}
           </div>
 

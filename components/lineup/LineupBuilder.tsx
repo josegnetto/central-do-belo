@@ -95,10 +95,10 @@ function PlayerList({
         const suggested = slot && slot.fits.includes(position);
         return (
           <section key={position}>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-muted">
               {POSITION_PLURAL[position]}
               {suggested && index === 0 ? <span className="text-accent">· indicados para a vaga</span> : null}
-            </h3>
+            </h2>
             <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {players.map((player) => {
                 const used = onPitch.has(player.id);

@@ -15,6 +15,22 @@ const nextConfig: NextConfig = {
     deviceSizes: DEVICE_SIZES,
     imageSizes: IMAGE_SIZES,
   },
+  // Cabeçalhos de segurança básicos em todas as respostas. Sem CSP de
+  // propósito: AdSense e Analytics carregam scripts de vários domínios, e uma
+  // política mal calibrada derruba os anúncios; fica para uma etapa própria.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+        ],
+      },
+    ];
+  },
   // A editoria Scout (/contratacoes) saiu do site. Links antigos, inclusive os
   // já indexados pelo Google, levam para a lista de publicações em vez de 404.
   async redirects() {

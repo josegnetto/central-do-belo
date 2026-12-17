@@ -7,7 +7,12 @@ import { formatRelativeTime } from "@/lib/format";
 import { coverObjectPosition } from "@/lib/cover-framing";
 import { proxiedCoverPath } from "@/lib/image-proxy";
 
-export function PostCard({ post }: { post: PostListItem }) {
+/**
+ * `headingLevel`: o nível do título do card. Em listas que vêm logo depois do
+ * h1 da página (editoria, busca, todas as publicações) use "h2"; dentro de uma
+ * seção que já tem h2, o padrão "h3".
+ */
+export function PostCard({ post, headingLevel: Heading = "h3" }: { post: PostListItem; headingLevel?: "h2" | "h3" }) {
   const category = getCategoryByValue(post.category);
   const href = getPostUrlPath(post);
   const publishedAt = post.published_at ?? post.created_at;
@@ -33,12 +38,12 @@ export function PostCard({ post }: { post: PostListItem }) {
           <span aria-hidden className="h-3 w-0.5 bg-accent" />
           {category.label}
         </p>
-        <h3 className="mt-3 text-lg font-bold leading-snug text-ink transition-colors duration-300 group-hover:text-accent">
+        <Heading className="mt-3 text-lg font-bold leading-snug text-ink transition-colors duration-300 group-hover:text-accent">
           {/* O ::before estende o link pelo card inteiro. */}
           <Link href={href} className="before:absolute before:inset-0 before:z-10 before:content-['']">
             {post.title}
           </Link>
-        </h3>
+        </Heading>
         {post.excerpt ? <p className="mt-2 line-clamp-2 text-sm text-muted">{post.excerpt}</p> : null}
         <p className="mt-auto pt-4 text-xs text-muted">
           <time dateTime={publishedAt}>{formatRelativeTime(publishedAt)}</time>

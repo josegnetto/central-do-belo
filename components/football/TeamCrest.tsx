@@ -9,13 +9,22 @@ const SIZES = {
   lg: { box: "h-16 w-16", text: "text-base", px: 64 },
 } as const;
 
-/** Texto escuro sobre cores claras (amarelo do Sousa), branco nas demais. */
-function textColorFor(hex: string): string {
+/** Luminância relativa (WCAG) de uma cor "#rrggbb". */
+function luminance(hex: string): number {
   const n = parseInt(hex.replace("#", ""), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#0a0a0a" : "#ffffff";
+  const channel = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+/** Entre branco e quase preto, o texto com mais contraste sobre a cor do clube. */
+function textColorFor(hex: string): string {
+  const l = luminance(hex);
+  const onWhite = 1.05 / (l + 0.05);
+  const onDark = (l + 0.05) / (luminance("#0a0a0a") + 0.05);
+  return onDark > onWhite ? "#0a0a0a" : "#ffffff";
 }
 
 /**

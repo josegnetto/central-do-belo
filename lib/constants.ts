@@ -12,6 +12,8 @@ export interface CategoryDefinition {
   label: string;
   labelSingular: string;
   description: string;
+  /** Descrição para o Google (70 a 160 caracteres); sem ela vale `description`. */
+  seoDescription?: string;
 }
 
 const ALL_CATEGORIES: CategoryDefinition[] = [
@@ -21,6 +23,8 @@ const ALL_CATEGORIES: CategoryDefinition[] = [
     label: "Notícias",
     labelSingular: "Notícia",
     description: "As últimas notícias sobre o Botafogo-PB.",
+    seoDescription:
+      "As últimas notícias do Botafogo-PB: bastidores, elenco, diretoria e competições, com cobertura independente do Central do Belo.",
   },
   {
     value: "raio_x",
@@ -28,6 +32,8 @@ const ALL_CATEGORIES: CategoryDefinition[] = [
     label: "Raio-X Pré-Jogo",
     labelSingular: "Raio-X Pré-Jogo",
     description: "Análises e escalações antes de cada partida.",
+    seoDescription:
+      "Raio-X Pré-Jogo do Botafogo-PB: prováveis escalações, desfalques, retrospecto e o que esperar de cada partida do Belo.",
   },
   {
     value: "analise_pos_jogo",
@@ -35,6 +41,8 @@ const ALL_CATEGORIES: CategoryDefinition[] = [
     label: "Análise Pós-Jogo",
     labelSingular: "Análise Pós-Jogo",
     description: "O que ficou de cada jogo do Belo.",
+    seoDescription:
+      "Análise Pós-Jogo do Botafogo-PB: leitura tática, desempenho e o que ficou de cada partida do Belo, com a opinião da redação.",
   },
   {
     value: "contratacao",

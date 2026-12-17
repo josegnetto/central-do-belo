@@ -27,7 +27,8 @@ export async function MatchdayBar() {
   const competition = COMPETITIONS[next.competition];
 
   return (
-    <div
+    <section
+      aria-label="Próximo jogo do Botafogo-PB"
       className={cn(
         "relative border-b",
         matchday ? "border-accent-deep bg-accent-deep text-white" : "border-line bg-paper-muted text-ink-soft",
@@ -46,7 +47,6 @@ export async function MatchdayBar() {
         <Link
           href="/calendario"
           className="group flex min-w-0 shrink-0 items-center gap-2 font-display sm:shrink font-bold before:absolute before:inset-0 before:content-[''] md:before:content-none"
-          aria-label={`${next.home.name} x ${next.away.name}, ${formatRelativeMatchDay(next.kickoff)} às ${formatKickoffTime(next.kickoff)}. Ver calendário`}
         >
           <TeamCrest team={next.home} size="xs" />
           <span className="truncate">
@@ -57,6 +57,11 @@ export async function MatchdayBar() {
             <span className="hidden sm:inline md:hidden lg:inline">{next.away.name}</span>
           </span>
           <TeamCrest team={next.away} size="xs" />
+          {/* O nome acessível parte do texto visível (as siglas, no celular) e
+              acrescenta o dia e a hora. */}
+          <span className="sr-only">
+            , {formatRelativeMatchDay(next.kickoff)} às {formatKickoffTime(next.kickoff)}. Ver calendário
+          </span>
         </Link>
 
         <span className={cn("hidden shrink-0 2xl:inline", matchday ? "text-white/80" : "text-muted")}>
@@ -120,6 +125,6 @@ export async function MatchdayBar() {
 
         <ChevronRight aria-hidden className="ml-auto h-4 w-4 shrink-0 md:hidden" />
       </div>
-    </div>
+    </section>
   );
 }

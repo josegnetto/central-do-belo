@@ -132,7 +132,11 @@ export function Pitch({
             type="button"
             onClick={() => onSlotClick(slot.id)}
             aria-pressed={selected}
-            aria-label={player ? `${slot.label}: ${player.name}. Trocar` : `${slot.label}: escolher jogador`}
+            aria-label={
+              player
+                ? `${player.number} ${player.name}, ${slot.label}. Trocar`
+                : `${ROLE_SHORT[slot.role]}: escolher ${slot.label.toLowerCase()}`
+            }
             className={cn(base, "rounded-full focus-visible:outline-offset-4")}
             style={style}
           >
