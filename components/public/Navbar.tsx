@@ -39,7 +39,11 @@ export function Navbar() {
       <span aria-hidden className="scroll-progress absolute inset-x-0 top-0 h-[3px] bg-accent" />
 
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 md:px-6">
-        <Logo />
+        {/* A estrela fica em cima das letras, então o centro da imagem fica acima do
+            centro das letras (~6px no tamanho do cabeçalho). Do notebook para cima,
+            onde há texto do lado, sobe o logo para as letras "CDB" ficarem na
+            mesma altura das letras do menu. */}
+        <Logo className="lg:-translate-y-[6px]" />
 
         <nav className="hidden items-center gap-6 lg:flex xl:gap-7">
           {CATEGORIES.map((category) => (
