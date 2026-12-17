@@ -5,9 +5,9 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { StatusTag, TransferRow } from "@/components/mercado/TransferRow";
-import { getMercado, summarize } from "@/lib/mercado/data";
+import { getMercado } from "@/lib/mercado/data";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { POSITION_LABEL, SECTOR_LABEL, kindLabel, type Sector, type Transfer } from "@/lib/mercado/shared";
+import { POSITION_LABEL, kindLabel, type Transfer } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 export const revalidate = 60;
@@ -104,8 +104,6 @@ function Featured({ transfer: t }: { transfer: Transfer }) {
 export default async function MercadoPage({ searchParams }: PageProps) {
   const { temporada, ver } = await searchParams;
   const { transfers, season, seasons, isSample } = await getMercado(Number(temporada) || undefined);
-  const summary = summarize(transfers);
-  const balance = summary.arrivals - summary.departures;
   const latestSeason = seasons[0] ?? season;
 
   const view = VIEWS.find((v) => v.id === ver) ?? VIEWS[0];
@@ -158,58 +156,6 @@ export default async function MercadoPage({ searchParams }: PageProps) {
             </Link>
           ))}
         </nav>
-      ) : null}
-
-      {/* Placar da janela: três células iguais, números grandes e centrados, como
-          o placar de um jogo; embaixo, uma faixa com os quatro setores. */}
-      <section aria-label="Resumo da janela" className="mt-10 border-y border-line">
-        <dl className="grid grid-cols-3 divide-x divide-line">
-          {[
-            { label: "Chegaram", value: String(summary.arrivals), note: summary.arrivals === 1 ? "oficial" : "oficiais" },
-            { label: "Saíram", value: String(summary.departures), note: summary.departures === 1 ? "oficial" : "oficiais" },
-            { label: "Saldo", value: balance > 0 ? `+${balance}` : balance < 0 ? `−${Math.abs(balance)}` : "0", note: "no elenco" },
-          ].map((item) => (
-            <div key={item.label} className="px-2 py-7 text-center md:py-10">
-              <dt className="kicker text-muted">{item.label}</dt>
-              <dd className="mt-3 font-display text-5xl font-black leading-none text-ink sm:text-6xl md:text-8xl">
-                {item.value}
-              </dd>
-              <dd className="mt-3 text-xs text-muted md:text-sm">{item.note}</dd>
-            </div>
-          ))}
-        </dl>
-        <dl className="grid grid-cols-4 divide-x divide-line border-t border-line">
-          {(Object.keys(SECTOR_LABEL) as Sector[]).map((sector) => {
-            const { in: inCount, out } = summary.bySector[sector];
-            return (
-              <div key={sector} className="px-2 py-4 text-center">
-                <dt className="text-xs text-muted md:text-sm">{SECTOR_LABEL[sector]}</dt>
-                <dd className="mt-1 font-display text-base font-bold md:text-lg">
-                  <span className="text-ink">+{inCount}</span> <span className="text-muted">−{out}</span>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </section>
-      {summary.negotiating > 0 ? (
-        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
-          <span className="flex items-center gap-2">
-            <span aria-hidden className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            {summary.negotiating === 1
-              ? "1 negociação em andamento"
-              : `${summary.negotiating} negociações em andamento`}
-          </span>
-          <Link
-            href={href(season, latestSeason, "negociando")}
-            className="font-semibold text-accent hover:underline"
-          >
-            Ver quais
-          </Link>
-        </p>
       ) : null}
 
       {featured ? (
