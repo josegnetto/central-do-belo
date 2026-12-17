@@ -33,6 +33,7 @@ export default async function EscalacaoPage() {
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Monte sua escalação" }]} />
       <SectionTitle
         as="h1"
+        period
         label="Monte sua escalação"
         description="Escolha a formação e os 11 que você colocaria em campo. Compartilhe nas redes e envie para o CDB: a mais votada vira a escalação da torcida."
         className="mt-6"

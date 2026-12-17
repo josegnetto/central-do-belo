@@ -121,6 +121,7 @@ export default async function MercadoPage({ searchParams }: PageProps) {
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Mercado da Bola" }]} />
       <SectionTitle
         as="h1"
+        period
         label="Mercado da Bola"
         description={`Quem chega, quem sai e o que está sendo negociado no Belo para a temporada ${season}.`}
         className="mt-6"
