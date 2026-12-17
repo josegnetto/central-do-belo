@@ -229,9 +229,10 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(ellipse 1200px 600px at 50% -10%, var(--color-paper-muted), transparent),
-    var(--color-paper);
+  /* Preto liso. Antes havia um degradê claro no topo, mas o fundo do body vale
+     para a página toda e é desenhado na altura do <html> (uma tela): o degradê
+     se repetia a cada tela rolada e o fundo ficava listrado em faixas. */
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   transition: background-color 0.15s ease, color 0.15s ease;
