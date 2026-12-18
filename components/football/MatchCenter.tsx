@@ -9,8 +9,11 @@ import {
   getStandings,
   getOpponent,
   getVotingFixture,
+  isBotafogo,
 } from "@/lib/football";
 import { MatchCard } from "@/components/football/MatchCard";
+import { LiveSwap } from "@/components/football/live/parts";
+import { LiveMatchCard } from "@/components/football/live/LiveMatchCard";
 import { MiniStandings } from "@/components/football/StandingsTable";
 import { NewPill } from "@/components/football/Notices";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -63,7 +66,24 @@ export async function MatchCenter() {
       </div>
 
       <CardRail label="Belo em campo" className="mt-8">
-        {next ? <MatchCard fixture={next} kind="next" /> : null}
+        {next ? (
+          <LiveSwap
+            fixtureId={next.id}
+            live={
+              <LiveMatchCard
+                fixture={{
+                  id: next.id,
+                  home: next.home,
+                  away: next.away,
+                  beloSide: isBotafogo(next.home) ? "home" : "away",
+                  competition: `${competition.shortName} · ${next.round}`,
+                }}
+              />
+            }
+          >
+            <MatchCard fixture={next} kind="next" />
+          </LiveSwap>
+        ) : null}
         {last ? <MatchCard fixture={last} kind="last" /> : null}
         <article className="flex h-full flex-col border border-line border-t-2 border-t-accent bg-paper-muted/50 p-5">
           <div className="flex items-start justify-between gap-3">

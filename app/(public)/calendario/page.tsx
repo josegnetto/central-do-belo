@@ -10,6 +10,7 @@ import {
   dateParts,
   formatKickoffTime,
   getFixtures,
+  isBotafogo,
   isTodayInBrasilia,
   resultForBelo,
   type Fixture,
@@ -34,6 +35,7 @@ function toView(fixture: Fixture): FixtureView {
     time: formatKickoffTime(fixture.kickoff),
     isToday: isTodayInBrasilia(fixture.kickoff),
     result: resultForBelo(fixture),
+    beloSide: isBotafogo(fixture.home) ? "home" : "away",
   };
 }
 

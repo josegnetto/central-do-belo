@@ -36,6 +36,7 @@ verdade, o conteúdo principal aparece em 0,1 a 0,2 s.
   Hoje, em produção, **toda página** mostra a etiqueta "exemplo" na barra do jogo, e calendário, tabela, escalação e mercado mostram o aviso "Dados de exemplo".
   Confira depois do deploy: `curl -s https://SEU-DOMINIO/calendario | grep -c "Dados de exemplo"` deve dar `0`.
 - [ ] **Elenco real** no "Monte sua escalação" (vem da API; o do código é fictício). *código*
+- [ ] **Jogo ao vivo de verdade.** Hoje existe só a **simulação** (botão "Simular jogo ao vivo", que some sozinho quando `IS_SAMPLE_DATA` vira `false`). Com a API, o estado do jogo (placar, minuto, lances, estatísticas, escalação oficial) passa a vir dela, consultada uma vez por minuto no servidor e dividida entre todos os visitantes. A troca é em um lugar só: `useLiveState`, em `components/football/live/demo.ts`. Antes de prometer a linha do tempo e a escalação oficial para o **Paraibano**, conferir o que a API devolve para essa competição. *código*
 - [ ] **Decisão, se a API atrasar:** esperar, ou lançar só com as notícias e esconder Calendário, Tabela, Escalação e Mercado. *você + cliente*
 
 ## 2. Banco de dados (Supabase)
@@ -87,7 +88,7 @@ As `NEXT_PUBLIC_*` entram **no build**: depois de mudar qualquer uma, faça um n
 
 No **computador** e no **celular**:
 
-- [ ] Home: manchetes passam, fotos nítidas, nenhum texto de teste ("Espaço reservado", "exemplo").
+- [ ] Home: manchetes passam, fotos nítidas, nenhum texto de teste ("Espaço reservado", "exemplo"), e **sem** o botão "Simular jogo ao vivo".
 - [ ] Abrir uma matéria, rolar até o fim, compartilhar.
 - [ ] `/noticias`, `/raio-x-pre-jogo`, `/analise-pos-jogo`, `/publicacoes` e a busca.
 - [ ] `/calendario`, `/tabela` e `/tabela/serie-c` com dados reais, sem aviso de exemplo.

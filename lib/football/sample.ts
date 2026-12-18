@@ -232,6 +232,29 @@ export const SAMPLE_SQUAD: SquadPlayer[] = [
 ];
 
 /**
+ * Escalação do técnico para o jogo de exemplo (a mesma do roteiro do jogo ao
+ * vivo simulado, em lib/football/live.ts). Difere da escolha da torcida em dois
+ * lugares, para a comparação ter o que mostrar: Tiago Nery na zaga e Érick
+ * Santos no ataque.
+ */
+export const SAMPLE_OFFICIAL_XI: { formation: string; picks: Record<string, number> } = {
+  formation: "4-3-3",
+  picks: {
+    gol: 101, // Rafael Lima
+    "defesa-1": 105, // Lucas Prado (LE)
+    "defesa-2": 107, // Bruno Sales
+    "defesa-3": 110, // Tiago Nery
+    "defesa-4": 103, // Caio Mendes (LD)
+    "meio-1": 114, // Gabriel Sousa
+    "meio-2": 111, // Felipe Duarte (VOL)
+    "meio-3": 115, // Vitinho
+    "ataque-1": 118, // Pedrinho (PE)
+    "ataque-2": 120, // Érick Santos (ATA)
+    "ataque-3": 117, // Matheus Nunes (PD)
+  },
+};
+
+/**
  * Votos inventados para o painel mostrar a "Escalação da torcida" antes de
  * existir voto de verdade. Sorteio com semente fixa: o resultado é sempre o
  * mesmo e tem uma disputa no ataque (Thiago Brito x Érick Santos).

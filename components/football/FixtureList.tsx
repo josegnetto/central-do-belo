@@ -6,6 +6,9 @@ import { ArrowRight } from "lucide-react";
 import type { Competition, CompetitionId, Fixture } from "@/lib/football/types";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { KickoffStatus } from "@/components/football/KickoffStatus";
+import { LivePill, ScoreInline } from "@/components/football/live/parts";
+import { useLiveState } from "@/components/football/live/demo";
+import type { Side } from "@/lib/football/live";
 import { RESULT_LABEL, RESULT_TONE } from "@/components/football/result-style";
 import { cn } from "@/lib/cn";
 
@@ -21,6 +24,8 @@ export interface FixtureView {
   time: string;
   isToday: boolean;
   result: "V" | "E" | "D" | null;
+  /** De que lado do placar o Botafogo-PB joga. */
+  beloSide: Side;
 }
 
 type Filter = "todos" | CompetitionId;
@@ -44,10 +49,14 @@ function FixtureRow({
   highlight: boolean;
 }) {
   const { fixture, result } = view;
+  // Com a simulação do jogo ao vivo ligada, a linha mostra o placar andando.
+  const live = useLiveState(fixture.id, view.beloSide);
   const finished = fixture.status === "finished";
-  const action = finished
-    ? { href: "/analise-pos-jogo", label: "Análise" }
-    : { href: "/raio-x-pre-jogo", label: "Raio-X" };
+  const action = live
+    ? { href: `/jogo/${fixture.id}`, label: "Acompanhar" }
+    : finished
+      ? { href: "/analise-pos-jogo", label: "Análise" }
+      : { href: "/raio-x-pre-jogo", label: "Raio-X" };
 
   return (
     <li
@@ -94,7 +103,11 @@ function FixtureRow({
                 <TeamCrest team={team} size="sm" />
                 <span className="truncate font-display text-[0.95rem] font-bold text-ink">{team.name}</span>
               </span>
-              {finished ? (
+              {live ? (
+                <span className="display-title text-xl text-ink tabular-nums">
+                  {team.id === fixture.home.id ? live.score[0] : live.score[1]}
+                </span>
+              ) : finished ? (
                 <span className="display-title text-xl text-ink tabular-nums">{goals}</span>
               ) : null}
             </div>
@@ -103,7 +116,11 @@ function FixtureRow({
 
         <div className="mt-3 hidden grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">
           <TeamName team={fixture.home} align="right" />
-          {finished ? (
+          {live ? (
+            <span className="display-title whitespace-nowrap text-2xl text-ink">
+              <ScoreInline score={live.score} />
+            </span>
+          ) : finished ? (
             <span className="display-title whitespace-nowrap text-2xl text-ink tabular-nums">
               {fixture.homeGoals}
               <span className="mx-1 text-muted">×</span>
@@ -117,7 +134,9 @@ function FixtureRow({
       </div>
 
       <div className="col-start-2 flex items-center justify-between gap-3 md:col-start-3 md:flex-col md:items-end">
-        {result ? (
+        {live ? (
+          <LivePill state={live} />
+        ) : result ? (
           <span className={cn("rounded-sm px-1.5 py-0.5 font-display text-[0.7rem] font-bold", RESULT_TONE[result])}>
             {RESULT_LABEL[result]}
           </span>
