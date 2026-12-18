@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Shirt } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Shirt } from "lucide-react";
 import { Pitch, type PitchSpot } from "@/components/lineup/Pitch";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { KickoffStatus } from "@/components/football/KickoffStatus";
-import { EventMark, LivePill, ScoreInline, eventText } from "@/components/football/live/parts";
+import { SoccerBall } from "@/components/icons/SoccerBall";
 import { useLiveState } from "@/components/football/live/demo";
+import { condensed } from "@/components/football/live/fonts";
 import type { LiveFixtureProps } from "@/components/football/live/types";
-import type { LiveState, MatchEvent, Side } from "@/lib/football/live";
+import { PHASE_LABEL, type LiveState, type MatchEvent, type Side } from "@/lib/football/live";
 import type { Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
@@ -17,7 +19,7 @@ export interface MatchHubProps {
   details: {
     venue: string;
     kickoff: string;
-    /** "qua, 16 de dezembro · 19h30" */
+    /** "sex, 18/12 · 19h30" */
     when: string;
     time: string;
     status: "scheduled" | "finished";
@@ -32,18 +34,105 @@ export interface MatchHubProps {
   votingOpen: boolean;
 }
 
-/* -------------------------------- Placar ---------------------------------- */
+/* --------------------------------- Apoio ---------------------------------- */
 
-function TeamBlock({ team, scorers, align }: { team: Team; scorers: MatchEvent[]; align: "left" | "right" }) {
+const isRunning = (live: LiveState) => live.phase === "1T" || live.phase === "2T";
+
+/** Cor do time em rgba, para o brilho de cada lado do placar. O Belo usa o vermelho do site. */
+function tintOf(team: Team, isBelo: boolean, alpha: number): string {
+  if (isBelo) return `rgba(192, 35, 27, ${alpha})`;
+  const n = parseInt(team.color.replace("#", ""), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** Placar acumulado logo depois de cada gol (para "2 – 1" no lance a lance). */
+function runningScores(events: MatchEvent[]): Map<string, [number, number]> {
+  const out = new Map<string, [number, number]>();
+  let home = 0;
+  let away = 0;
+  for (const event of events) {
+    if (event.type !== "gol") continue;
+    if (event.side === "home") home += 1;
+    else away += 1;
+    out.set(event.id, [home, away]);
+  }
+  return out;
+}
+
+function CardIcon({ type, className }: { type: "amarelo" | "vermelho"; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col items-center gap-2 text-center md:gap-3")}>
-      <TeamCrest team={team} size="lg" />
-      <span className="font-display text-sm font-bold leading-tight text-ink md:text-lg">{team.name}</span>
+    <span
+      aria-hidden
+      className={cn(
+        "inline-block h-4 w-3 shrink-0 rounded-[2px]",
+        type === "amarelo" ? "bg-amber-400" : "bg-red-600 ring-1 ring-white/30",
+        className,
+      )}
+    />
+  );
+}
+
+/* ---------------------------- Placar (cabeçalho) --------------------------- */
+
+function StatusChip({ props, live }: { props: MatchHubProps; live: LiveState | null }) {
+  if (live && isRunning(live)) {
+    return (
+      <span className="inline-flex items-center gap-3">
+        <span className="inline-flex items-center gap-1.5 bg-accent-deep px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-white">
+          <span aria-hidden className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+          </span>
+          Ao vivo
+        </span>
+        <span className="font-condensed text-3xl leading-none text-ink tabular-nums">{live.clock}</span>
+      </span>
+    );
+  }
+  if (live) {
+    return (
+      <span className="border border-white/25 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-ink">
+        {PHASE_LABEL[live.phase]}
+      </span>
+    );
+  }
+  if (props.details.status === "finished") {
+    return (
+      <span className="border border-white/25 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-ink">
+        Encerrado
+      </span>
+    );
+  }
+  return (
+    <KickoffStatus
+      kickoff={props.details.kickoff}
+      className="font-display text-xs font-bold uppercase tracking-[0.1em] text-accent"
+    />
+  );
+}
+
+function TeamHero({ team, scorers, side }: { team: Team; scorers: MatchEvent[]; side: Side }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center text-center">
+      <TeamCrest team={team} size="xl" />
+      <span className="mt-3 font-condensed text-2xl uppercase leading-none text-ink sm:text-4xl md:mt-4 md:text-5xl lg:text-6xl">
+        {/* Cada palavra inteira numa linha: "Botafogo-PB" não pode quebrar no hífen. */}
+        {team.name.split(" ").map((word, i) => (
+          <span key={i} className="whitespace-nowrap">
+            {i > 0 ? " " : null}
+            {word}
+          </span>
+        ))}
+      </span>
       {scorers.length > 0 ? (
-        <ul className={cn("mt-1 space-y-0.5 text-xs text-ink-soft md:text-sm", align === "right" ? "md:text-left" : "md:text-right")}>
+        <ul className={cn("mt-3 w-full space-y-1 text-xs text-ink-soft md:text-sm", side === "home" ? "md:text-right" : "md:text-left")}>
           {scorers.map((event) => (
-            <li key={event.id}>
-              {event.player} <span className="tabular-nums text-muted">{event.minute}&apos;</span>
+            <li key={event.id} className="flex min-w-0 items-center justify-center gap-1.5">
+              <SoccerBall className="h-3 w-3 shrink-0" />
+              {/* No celular só o sobrenome, para caber ao lado do escudo. */}
+              <span className="truncate sm:hidden">{event.player.split(" ").at(-1)}</span>
+              <span className="hidden truncate sm:inline">{event.player}</span>
+              <span className="tabular-nums text-muted">{event.minute}&apos;</span>
             </li>
           ))}
         </ul>
@@ -52,158 +141,408 @@ function TeamBlock({ team, scorers, align }: { team: Team; scorers: MatchEvent[]
   );
 }
 
-function Scoreboard({ props, live }: { props: MatchHubProps; live: LiveState | null }) {
+function BigScore({ score }: { score: [number, number] }) {
+  return (
+    <p
+      key={`${score[0]}-${score[1]}`}
+      className="live-score-pop flex items-center whitespace-nowrap font-condensed text-[5.5rem] leading-[0.82] text-ink tabular-nums sm:text-[7rem] md:text-[10rem]"
+    >
+      <span>{score[0]}</span>
+      {/* Fio fino no lugar do traço: na fonte condensada o "–" vira um bloco pesado. */}
+      <span aria-hidden className="mx-3 h-[0.045em] w-[0.22em] -translate-y-[0.04em] rounded-full bg-white/30 md:mx-5" />
+      <span className="sr-only"> a </span>
+      <span>{score[1]}</span>
+    </p>
+  );
+}
+
+/**
+ * Faixa da partida, do 0' ao 90': a parte já jogada em vermelho e os lances no
+ * minuto em que aconteceram (o mandante em cima, o visitante embaixo).
+ */
+function MatchStrip({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
+  const SPAN = 95;
+  const x = (minute: number) => Math.min(100, (minute / SPAN) * 100);
+  const progress = live.phase === "fim" ? 100 : live.phase === "intervalo" ? x(45) : x(live.order);
+  const marks = live.events.filter((e) => e.type !== "substituicao");
+
+  return (
+    <div className="mt-10 md:mt-12" aria-hidden>
+      <div className="relative h-20">
+        <span className="absolute left-0 top-1 font-display text-[0.65rem] font-bold uppercase tracking-[0.1em] text-muted">
+          {fixture.home.short}
+        </span>
+        <span className="absolute bottom-1 left-0 font-display text-[0.65rem] font-bold uppercase tracking-[0.1em] text-muted">
+          {fixture.away.short}
+        </span>
+
+        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/10" />
+        <div
+          className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-accent transition-[width] duration-700 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+        {/* Intervalo */}
+        <span className="absolute top-1/2 h-4 w-px -translate-y-1/2 bg-white/30" style={{ left: `${x(45)}%` }} />
+        {/* Onde o jogo está agora */}
+        {isRunning(live) ? (
+          <span
+            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_4px_rgba(232,53,43,0.35)] transition-[left] duration-700 ease-out"
+            style={{ left: `${progress}%` }}
+          />
+        ) : null}
+
+        {marks.map((event) => (
+          <span
+            key={event.id}
+            className={cn(
+              "absolute flex -translate-x-1/2 flex-col items-center",
+              event.side === "home" ? "bottom-1/2 mb-2.5" : "top-1/2 mt-2.5",
+            )}
+            style={{ left: `${x(event.minute)}%` }}
+          >
+            {event.type === "gol" ? (
+              <SoccerBall className="h-5 w-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" />
+            ) : (
+              <CardIcon type={event.type as "amarelo" | "vermelho"} className="h-3.5 w-2.5" />
+            )}
+          </span>
+        ))}
+      </div>
+      <div className="relative mt-1 h-4 font-condensed text-sm tracking-[0.12em] text-muted">
+        <span className="absolute left-0">0&apos;</span>
+        <span className="absolute -translate-x-1/2" style={{ left: `${x(45)}%` }}>
+          45&apos;
+        </span>
+        <span className="absolute -translate-x-1/2" style={{ left: `${x(90)}%` }}>
+          90&apos;
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Hero({
+  props,
+  live,
+  breadcrumbs,
+  heroRef,
+}: {
+  props: MatchHubProps;
+  live: LiveState | null;
+  breadcrumbs: React.ReactNode;
+  heroRef: React.RefObject<HTMLElement | null>;
+}) {
   const { fixture, details } = props;
   const finished = details.status === "finished";
   const goalsOf = (side: Side) => (live ? live.events.filter((e) => e.type === "gol" && e.side === side) : []);
+  const homeIsBelo = fixture.beloSide === "home";
 
   return (
-    <section aria-label="Placar" className="border border-line bg-[linear-gradient(120deg,rgba(192,35,27,0.14),transparent_60%)]">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 md:px-6">
-        {live ? (
-          <LivePill state={live} />
-        ) : finished ? (
-          <span className="kicker text-muted">Encerrado</span>
-        ) : (
-          <KickoffStatus kickoff={details.kickoff} className="kicker text-accent" />
-        )}
-        <p className="text-xs text-muted md:text-sm">
-          {fixture.competition} · {details.venue}
-        </p>
-      </div>
+    <section
+      ref={heroRef}
+      aria-label="Placar"
+      className="grain relative overflow-hidden border-b border-line bg-[#0b0b0b]"
+      style={{
+        backgroundImage: [
+          `radial-gradient(60% 90% at 0% 0%, ${tintOf(fixture.home, homeIsBelo, 0.32)}, transparent 70%)`,
+          `radial-gradient(60% 90% at 100% 0%, ${tintOf(fixture.away, !homeIsBelo, 0.32)}, transparent 70%)`,
+          "radial-gradient(50% 60% at 50% 0%, rgba(255,255,255,0.07), transparent 70%)",
+        ].join(", "),
+      }}
+    >
+      {/* Marca d'água em letra gigante, como nas artes do CDB */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-[0.2em] left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-condensed text-[11rem] leading-none text-white/[0.035] md:text-[22rem]"
+      >
+        {live && isRunning(live) ? "Ao vivo" : finished || live?.phase === "fim" ? "Final" : live ? "Intervalo" : "Hoje"}
+      </span>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 px-3 py-8 md:gap-8 md:px-8 md:py-10">
-        <TeamBlock team={fixture.home} scorers={goalsOf("home")} align="left" />
-        <div className="pt-3 text-center md:pt-5">
-          {live ? (
-            <p className="display-title whitespace-nowrap text-5xl text-ink md:text-7xl">
-              <ScoreInline score={live.score} />
-            </p>
-          ) : finished ? (
-            <p className="display-title whitespace-nowrap text-5xl text-ink tabular-nums md:text-7xl">
-              {details.homeGoals}
-              <span className="mx-2 text-muted">×</span>
-              {details.awayGoals}
-            </p>
-          ) : (
-            <>
-              <p className="display-title text-4xl text-ink md:text-6xl">{details.time}</p>
-              <p className="mt-1 text-xs text-muted md:text-sm">{details.when}</p>
-            </>
-          )}
+      <div className="relative z-[2] mx-auto max-w-6xl px-4 pb-8 pt-6 md:px-6 md:pb-12">
+        {breadcrumbs}
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:mt-8">
+          <p className="font-condensed text-lg uppercase tracking-[0.14em] text-ink-soft md:text-xl">
+            {fixture.competition}
+            <span className="hidden text-muted sm:inline"> · {details.venue}</span>
+          </p>
+          <StatusChip props={props} live={live} />
         </div>
-        <TeamBlock team={fixture.away} scorers={goalsOf("away")} align="right" />
+
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 sm:gap-2 md:mt-10 md:gap-10">
+          <TeamHero team={fixture.home} scorers={goalsOf("home")} side="home" />
+          <div className="flex flex-col items-center pt-3 md:pt-4">
+            {live ? (
+              <>
+                <BigScore score={live.score} />
+                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
+                  {PHASE_LABEL[live.phase]}
+                </p>
+              </>
+            ) : finished ? (
+              <>
+                <BigScore score={[details.homeGoals ?? 0, details.awayGoals ?? 0]} />
+                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
+                  Fim de jogo
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-condensed text-[4.5rem] leading-[0.85] text-ink sm:text-[6rem] md:text-[8.5rem]">
+                  {details.time}
+                </p>
+                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
+                  {details.when}
+                </p>
+              </>
+            )}
+          </div>
+          <TeamHero team={fixture.away} scorers={goalsOf("away")} side="away" />
+        </div>
+
+        {live ? <MatchStrip live={live} fixture={fixture} /> : null}
       </div>
     </section>
   );
 }
 
-/* ----------------------------- Linha do tempo ----------------------------- */
+/** Placar compacto que fica preso logo abaixo do cabeçalho quando o placar grande sai da tela. */
+function StickyScore({ live, fixture, visible }: { live: LiveState; fixture: LiveFixtureProps; visible: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "fixed inset-x-0 z-40 border-b border-line bg-paper/95 backdrop-blur transition-[translate,opacity,visibility] duration-300",
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-full opacity-0",
+      )}
+      style={{ top: "var(--cdb-header-h, 64px)" }}
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 py-2 md:gap-5">
+        <span className="font-condensed text-xl text-accent tabular-nums">{isRunning(live) ? live.clock : PHASE_LABEL[live.phase]}</span>
+        <span className="h-5 w-px bg-line" />
+        <TeamCrest team={fixture.home} size="sm" />
+        <span className="font-condensed text-xl uppercase text-ink">{fixture.home.short}</span>
+        <span className="flex items-center font-condensed text-3xl leading-none text-ink tabular-nums">
+          {live.score[0]}
+          <span className="mx-2 h-[2px] w-2.5 rounded-full bg-white/30" />
+          {live.score[1]}
+        </span>
+        <span className="font-condensed text-xl uppercase text-ink">{fixture.away.short}</span>
+        <TeamCrest team={fixture.away} size="sm" />
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- Lance a lance ------------------------------ */
 
 type TimelineItem =
   | { kind: "event"; order: number; event: MatchEvent }
-  | { kind: "marker"; order: number; label: string };
+  | { kind: "marker"; order: number; label: string; score?: [number, number] };
 
 function buildTimeline(live: LiveState): TimelineItem[] {
   const items: TimelineItem[] = live.events.map((event) => ({ kind: "event", order: event.minute, event }));
+  const scoreAt = (minute: number): [number, number] => {
+    const goals = live.events.filter((e) => e.type === "gol" && e.minute <= minute);
+    return [goals.filter((e) => e.side === "home").length, goals.filter((e) => e.side === "away").length];
+  };
   items.push({ kind: "marker", order: 0, label: "Bola rolando" });
-  if (live.order >= 45.5) items.push({ kind: "marker", order: 45.5, label: "Fim do 1º tempo" });
+  if (live.order >= 45.5) items.push({ kind: "marker", order: 45.5, label: "Intervalo", score: scoreAt(45.5) });
   if (live.order >= 46 && live.phase !== "intervalo") items.push({ kind: "marker", order: 45.6, label: "Começa o 2º tempo" });
-  if (live.phase === "fim") items.push({ kind: "marker", order: 999, label: "Fim de jogo" });
+  if (live.phase === "fim") items.push({ kind: "marker", order: 999, label: "Fim de jogo", score: live.score });
   return items.sort((a, b) => b.order - a.order);
+}
+
+function EventCard({
+  event,
+  team,
+  isBelo,
+  score,
+  alignEnd,
+}: {
+  event: MatchEvent;
+  team: Team;
+  isBelo: boolean;
+  score?: [number, number];
+  alignEnd: boolean;
+}) {
+  const head = cn(
+    "flex items-center gap-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.1em] text-muted",
+    alignEnd && "md:flex-row-reverse",
+  );
+
+  if (event.type === "gol") {
+    return (
+      <div
+        className={cn(
+          "w-full max-w-sm border p-4",
+          isBelo ? "border-accent/60 bg-accent-deep/15" : "border-line bg-paper-muted/60",
+          alignEnd && "md:text-right",
+        )}
+      >
+        <div className={cn("flex items-center justify-between gap-3", alignEnd && "md:flex-row-reverse")}>
+          <p className={head}>
+            <SoccerBall className="h-4 w-4" />
+            Gol · {team.name}
+          </p>
+          {score ? (
+            <span className="font-condensed text-2xl leading-none text-ink tabular-nums">
+              {score[0]} – {score[1]}
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-2 font-condensed text-3xl uppercase leading-none text-ink md:text-4xl">{event.player}</p>
+        {event.assist ? <p className="mt-1.5 text-sm text-muted">Assistência de {event.assist}</p> : null}
+      </div>
+    );
+  }
+
+  if (event.type === "substituicao") {
+    return (
+      <div className={cn("w-full max-w-sm border border-line bg-paper-muted/40 p-4", alignEnd && "md:text-right")}>
+        <p className={head}>
+          <ArrowLeftRight aria-hidden className="h-3.5 w-3.5" />
+          Substituição · {team.name}
+        </p>
+        <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink", alignEnd && "md:flex-row-reverse")}>
+          <ArrowUp aria-label="Entra" className="h-4 w-4 text-accent" />
+          {event.player}
+        </p>
+        <p className={cn("mt-1 flex items-center gap-1.5 text-sm text-muted", alignEnd && "md:flex-row-reverse")}>
+          <ArrowDown aria-label="Sai" className="h-4 w-4" />
+          {event.playerOut}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("w-full max-w-sm border border-line bg-paper-muted/40 p-4", alignEnd && "md:text-right")}>
+      <p className={head}>
+        <CardIcon type={event.type} />
+        {event.type === "amarelo" ? "Cartão amarelo" : "Cartão vermelho"} · {team.name}
+      </p>
+      <p className="mt-2 text-base font-semibold text-ink">{event.player}</p>
+    </div>
+  );
 }
 
 function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
   const items = buildTimeline(live);
-  const team = (side: Side) => (side === "home" ? fixture.home : fixture.away);
+  const scores = runningScores(live.events);
+  const teamOf = (side: Side) => (side === "home" ? fixture.home : fixture.away);
 
   return (
-    <section aria-label="Linha do tempo">
-      <h2 className="kicker text-muted">Lance a lance</h2>
-      <ol className="mt-3 border-t border-line">
-        {items.map((item) =>
-          item.kind === "marker" ? (
-            <li key={`m-${item.label}`} className="border-b border-line py-3 text-center text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-              {item.label}
-            </li>
-          ) : (
-            <li
-              key={item.event.id}
-              className={cn(
-                "grid grid-cols-[3rem_2.75rem_1fr] items-center gap-2 border-b border-line py-3",
-                item.event.side === fixture.beloSide ? "border-l-2 border-l-accent pl-3" : "pl-3",
-              )}
-            >
-              <span className="font-display text-sm font-bold tabular-nums text-ink">{item.event.minute}&apos;</span>
-              <EventMark type={item.event.type} className="justify-self-start" />
-              <span className="min-w-0 text-sm text-ink-soft">
-                <span className={cn("font-semibold", item.event.type === "gol" ? "text-ink" : "text-ink-soft")}>
-                  {eventText(item.event)}
-                </span>
-                <span className="block text-xs text-muted">{team(item.event.side).name}</span>
+    <ol className="relative">
+      {/* Linha central (à esquerda no celular) */}
+      <span aria-hidden className="absolute bottom-0 left-[1.375rem] top-0 w-px bg-line md:left-1/2" />
+      {items.map((item) => {
+        if (item.kind === "marker") {
+          return (
+            <li key={`m-${item.label}`} className="relative flex py-5 pl-12 md:justify-center md:pl-0">
+              <span className="relative z-[1] inline-flex items-center gap-2 border border-line bg-paper px-3 py-1 font-condensed text-lg uppercase tracking-[0.12em] text-ink-soft">
+                {item.label}
+                {item.score ? (
+                  <span className="text-ink tabular-nums">
+                    {item.score[0]} – {item.score[1]}
+                  </span>
+                ) : null}
               </span>
             </li>
-          ),
-        )}
-      </ol>
-    </section>
+          );
+        }
+
+        const { event } = item;
+        const isBelo = event.side === fixture.beloSide;
+        const isHome = event.side === "home";
+        const isGoal = event.type === "gol";
+        return (
+          <li
+            key={event.id}
+            className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-3 py-3 md:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] md:gap-6"
+          >
+            <span
+              className={cn(
+                "relative z-[1] flex h-11 w-11 items-center justify-center rounded-full border font-condensed text-xl leading-none tabular-nums md:col-start-2 md:row-start-1 md:h-14 md:w-14 md:justify-self-center md:text-2xl",
+                isGoal && isBelo
+                  ? "border-accent-deep bg-accent-deep text-white"
+                  : isGoal
+                    ? "border-white bg-white text-black"
+                    : "border-line bg-paper text-ink-soft",
+              )}
+            >
+              {event.minute}&apos;
+            </span>
+            <div
+              className={cn(
+                "flex min-w-0",
+                isHome ? "md:col-start-1 md:row-start-1 md:justify-end" : "md:col-start-3 md:row-start-1",
+              )}
+            >
+              <EventCard event={event} team={teamOf(event.side)} isBelo={isBelo} score={scores.get(event.id)} alignEnd={isHome} />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
 /* ------------------------------ Estatísticas ------------------------------ */
 
-function StatRow({
-  label,
-  values,
-  beloSide,
-  suffix = "",
-}: {
-  label: string;
-  values: [number, number];
-  beloSide: Side;
-  suffix?: string;
-}) {
-  const [home, away] = values;
-  const empty = home + away === 0;
-  const tone = (side: Side) => (side === beloSide ? "bg-accent" : "bg-white/30");
-  return (
-    <li className="py-3">
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="font-display font-bold tabular-nums text-ink">
-          {home}
-          {suffix}
-        </span>
-        <span className="text-xs text-muted">{label}</span>
-        <span className="font-display font-bold tabular-nums text-ink">
-          {away}
-          {suffix}
-        </span>
-      </div>
-      <div className="mt-2 flex h-1.5 gap-1" aria-hidden>
-        <span className={cn("block transition-[flex] duration-500", empty ? "bg-white/20" : tone("home"))} style={{ flex: empty ? 1 : home }} />
-        <span className={cn("block transition-[flex] duration-500", empty ? "bg-white/20" : tone("away"))} style={{ flex: empty ? 1 : away }} />
-      </div>
-    </li>
-  );
-}
-
 function Stats({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
   const { stats } = live;
+  const tone = (side: Side) => (side === fixture.beloSide ? "bg-accent" : "bg-white/45");
+  const [homePos, awayPos] = stats.possession;
+  const rows: { label: string; values: [number, number] }[] = [
+    { label: "Finalizações", values: stats.shots },
+    { label: "No gol", values: stats.onTarget },
+    { label: "Escanteios", values: stats.corners },
+    { label: "Faltas", values: stats.fouls },
+  ];
+
   return (
-    <section aria-label="Estatísticas">
-      <h2 className="kicker text-muted">Estatísticas</h2>
-      <div className="mt-3 flex justify-between border-t border-line pt-3 font-display text-xs font-bold text-ink-soft">
-        <span>{fixture.home.short}</span>
-        <span>{fixture.away.short}</span>
+    <div className="mx-auto max-w-3xl">
+      <div className="border border-line bg-paper-muted/40 p-5 md:p-6">
+        <div className="flex items-end justify-between gap-4">
+          <span className="font-condensed text-5xl leading-none text-ink tabular-nums md:text-6xl">{homePos}%</span>
+          <span className="pb-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted">Posse de bola</span>
+          <span className="font-condensed text-5xl leading-none text-ink tabular-nums md:text-6xl">{awayPos}%</span>
+        </div>
+        <div className="mt-4 flex h-2.5 gap-1" aria-hidden>
+          <span className={cn("rounded-full transition-[flex] duration-700", tone("home"))} style={{ flex: homePos }} />
+          <span className={cn("rounded-full transition-[flex] duration-700", tone("away"))} style={{ flex: awayPos }} />
+        </div>
+        <div className="mt-2 flex justify-between font-display text-xs font-bold text-ink-soft">
+          <span>{fixture.home.name}</span>
+          <span>{fixture.away.name}</span>
+        </div>
       </div>
-      <ul className="divide-y divide-line">
-        <StatRow label="Posse de bola" values={stats.possession} beloSide={fixture.beloSide} suffix="%" />
-        <StatRow label="Finalizações" values={stats.shots} beloSide={fixture.beloSide} />
-        <StatRow label="No gol" values={stats.onTarget} beloSide={fixture.beloSide} />
-        <StatRow label="Escanteios" values={stats.corners} beloSide={fixture.beloSide} />
-        <StatRow label="Faltas" values={stats.fouls} beloSide={fixture.beloSide} />
+
+      <ul className="mt-2 divide-y divide-line">
+        {rows.map(({ label, values }) => {
+          const [home, away] = values;
+          const max = Math.max(home, away, 1);
+          return (
+            <li key={label} className="py-4">
+              <div className="grid grid-cols-[3.5rem_1fr_3.5rem] items-center">
+                <span className="font-condensed text-4xl leading-none text-ink tabular-nums">{home}</span>
+                <span className="text-center font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted">{label}</span>
+                <span className="text-right font-condensed text-4xl leading-none text-ink tabular-nums">{away}</span>
+              </div>
+              <div className="mt-2.5 grid grid-cols-2 gap-1.5" aria-hidden>
+                <div className="flex justify-end">
+                  <span className={cn("h-1.5 rounded-full transition-[width] duration-700", tone("home"))} style={{ width: `${(home / max) * 100}%` }} />
+                </div>
+                <div>
+                  <span className={cn("block h-1.5 rounded-full transition-[width] duration-700", tone("away"))} style={{ width: `${(away / max) * 100}%` }} />
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -212,8 +551,8 @@ function Stats({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }
 function LineupPanel({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
-      <p className="mb-3 mt-0.5 text-xs text-muted">{caption}</p>
+      <h3 className="font-condensed text-3xl uppercase leading-none text-ink">{title}</h3>
+      <p className="mb-4 mt-1.5 text-xs text-muted">{caption}</p>
       {children}
     </div>
   );
@@ -223,12 +562,10 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
   const { official, crowd, compare, votingOpen } = props;
 
   return (
-    <section id="escalacoes" aria-label="Escalações" className="scroll-mt-28">
-      <h2 className="display-title text-2xl text-ink md:text-3xl">Escalações</h2>
-
-      <div className="mt-6 grid gap-8 md:grid-cols-2">
+    <div>
+      <div className="grid gap-10 md:grid-cols-2">
         <LineupPanel
-          title="Escalação do técnico"
+          title="Do técnico"
           caption={official && showOfficial ? `Time titular · ${official.formation}` : "Divulgada pelo clube"}
         >
           {official && showOfficial ? (
@@ -243,7 +580,7 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
         </LineupPanel>
 
         <LineupPanel
-          title="Escalação da torcida"
+          title="Da torcida"
           caption={crowd ? `${crowd.total} torcedores · esquema mais votado: ${crowd.formation}` : "Ainda sem votos"}
         >
           {crowd ? (
@@ -257,18 +594,19 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
       </div>
 
       {showOfficial && compare ? (
-        <div className="mt-8 border border-line bg-paper-muted/40 p-5 md:p-6">
-          <p className="font-display text-xl font-bold text-ink md:text-2xl">
-            A torcida acertou <span className="text-accent">{compare.same} dos 11</span> escolhidos pelo técnico.
+        <div className="mt-10 border border-line bg-paper-muted/40 p-5 md:p-7">
+          <p className="font-condensed text-4xl uppercase leading-none text-ink md:text-5xl">
+            A torcida acertou <span className="text-accent">{compare.same} dos 11</span>
           </p>
+          <p className="mt-1 text-sm text-muted">escolhidos pelo técnico.</p>
           {compare.officialOnly.length > 0 ? (
-            <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
+            <dl className="mt-5 grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
               <div>
-                <dt className="kicker text-muted">O técnico escalou, a torcida não</dt>
+                <dt className="font-display text-[0.7rem] font-bold uppercase tracking-[0.12em] text-muted">O técnico escalou, a torcida não</dt>
                 <dd className="mt-1 text-ink-soft">{compare.officialOnly.join(", ")}</dd>
               </div>
               <div>
-                <dt className="kicker text-muted">A torcida queria, o técnico não escalou</dt>
+                <dt className="font-display text-[0.7rem] font-bold uppercase tracking-[0.12em] text-muted">A torcida queria, o técnico não escalou</dt>
                 <dd className="mt-1 text-ink-soft">{compare.crowdOnly.join(", ")}</dd>
               </div>
             </dl>
@@ -279,7 +617,7 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
       {votingOpen && !showOfficial ? (
         <Link
           href="/escalacao"
-          className="group mt-8 flex items-center gap-4 border border-accent-deep bg-accent-deep/15 px-5 py-4 transition-colors hover:bg-accent-deep/25"
+          className="group mt-10 flex items-center gap-4 border border-accent-deep bg-accent-deep/15 px-5 py-4 transition-colors hover:bg-accent-deep/25"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-deep text-white">
             <Shirt aria-hidden className="h-5 w-5" />
@@ -291,33 +629,107 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
           <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
         </Link>
       ) : null}
-    </section>
+    </div>
   );
 }
 
 /* --------------------------------- Página --------------------------------- */
 
+const TABS = [
+  { id: "lances", label: "Lance a lance" },
+  { id: "estatisticas", label: "Estatísticas" },
+  { id: "escalacoes", label: "Escalações" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
 /**
- * O miolo da página do jogo. Antes do apito: horário, contagem e a escalação da
- * torcida. Com o jogo rolando (hoje, na simulação): placar, lance a lance,
- * estatísticas e a escalação do técnico ao lado da torcida.
+ * A página do jogo. Antes do apito: horário, contagem e as escalações. Com a bola
+ * rolando (hoje, na simulação): placar grande, faixa da partida, lance a lance,
+ * estatísticas e escalações, em abas, e um placar compacto que acompanha a rolagem.
  */
-export function MatchHub(props: MatchHubProps) {
+export function MatchHub({
+  title,
+  breadcrumbs,
+  notice,
+  ...props
+}: MatchHubProps & { title: string; breadcrumbs: React.ReactNode; notice: React.ReactNode }) {
   const live = useLiveState(props.fixture.id, props.fixture.beloSide);
   const finished = props.details.status === "finished";
+  const heroRef = useRef<HTMLElement>(null);
+  // O link "Escalações" do cartão da home abre direto nessa aba. As abas só
+  // existem no navegador (com o jogo rolando), então ler o endereço aqui é seguro.
+  const [tab, setTab] = useState<TabId>(() =>
+    typeof window !== "undefined" && window.location.hash === "#escalacoes" ? "escalacoes" : "lances",
+  );
+  const [stuck, setStuck] = useState(false);
+
+  // Placar compacto: aparece quando o placar grande sai da tela, logo abaixo do
+  // cabeçalho (a altura dele vira a variável --cdb-header-h).
+  useEffect(() => {
+    const header = document.querySelector("header");
+    const height = header ? Math.round(header.getBoundingClientRect().height) : 64;
+    document.documentElement.style.setProperty("--cdb-header-h", `${height}px`);
+    const hero = heroRef.current;
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), {
+      rootMargin: `-${height}px 0px 0px 0px`,
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="space-y-12">
-      <Scoreboard props={props} live={live} />
+    <div className={condensed.variable}>
+      <h1 className="sr-only">{title}</h1>
+      <Hero props={props} live={live} breadcrumbs={breadcrumbs} heroRef={heroRef} />
+      {live ? <StickyScore live={live} fixture={props.fixture} visible={stuck} /> : null}
 
-      {live ? (
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <Timeline live={live} fixture={props.fixture} />
-          <Stats live={live} fixture={props.fixture} />
-        </div>
-      ) : null}
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-6 md:pt-10">
+        {notice}
 
-      <Lineups props={props} showOfficial={Boolean(live) && Boolean(props.official)} finished={finished} />
+        {live ? (
+          <>
+            <div role="tablist" aria-label="Seções do jogo" className="no-scrollbar mt-8 flex gap-4 overflow-x-auto border-b border-line min-[380px]:gap-5 sm:gap-6 md:gap-10">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`aba-${t.id}`}
+                  aria-selected={tab === t.id}
+                  aria-controls={`painel-${t.id}`}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "-mb-px shrink-0 border-b-2 pb-3 font-condensed text-xl uppercase tracking-[0.06em] transition-colors sm:text-2xl md:text-3xl",
+                    tab === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div id={`painel-${tab}`} role="tabpanel" aria-labelledby={`aba-${tab}`} className="mt-8">
+              {tab === "lances" ? (
+                <Timeline live={live} fixture={props.fixture} />
+              ) : tab === "estatisticas" ? (
+                <Stats live={live} fixture={props.fixture} />
+              ) : (
+                <Lineups props={props} showOfficial={Boolean(props.official)} finished={finished} />
+              )}
+            </div>
+          </>
+        ) : (
+          <section id="escalacoes" aria-labelledby="titulo-escalacoes" className="mt-10 scroll-mt-28">
+            <h2 id="titulo-escalacoes" className="font-condensed text-5xl uppercase leading-none text-ink md:text-6xl">
+              Escalações<span className="text-accent">.</span>
+            </h2>
+            <div className="mt-8">
+              <Lineups props={props} showOfficial={false} finished={finished} />
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

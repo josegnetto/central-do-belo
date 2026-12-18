@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftRight } from "lucide-react";
+import { SoccerBall } from "@/components/icons/SoccerBall";
 import { PHASE_LABEL, type LiveState, type MatchEvent } from "@/lib/football/live";
 import { useDemoClock } from "@/components/football/live/demo";
 import { cn } from "@/lib/cn";
@@ -78,14 +79,12 @@ const EVENT_LABEL: Record<MatchEvent["type"], string> = {
   substituicao: "Substituição",
 };
 
-/** Marca do lance: etiqueta GOL, cartão amarelo ou vermelho, ou setas de troca. */
+/** Marca do lance: bola (gol), cartão amarelo ou vermelho, ou setas de troca. */
 export function EventMark({ type, className }: { type: MatchEvent["type"]; className?: string }) {
   return (
     <span title={EVENT_LABEL[type]} className={cn("inline-flex shrink-0 items-center justify-center", className)}>
       {type === "gol" ? (
-        <span className="bg-accent-deep px-1.5 py-0.5 font-display text-[0.65rem] font-black leading-none tracking-wide text-white">
-          GOL
-        </span>
+        <SoccerBall className="h-4 w-4" />
       ) : type === "amarelo" ? (
         <span aria-hidden className="h-4 w-3 rounded-[2px] bg-amber-400" />
       ) : type === "vermelho" ? (

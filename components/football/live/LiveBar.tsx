@@ -35,11 +35,16 @@ export function LiveBar({ fixture }: { fixture: LiveFixtureProps }) {
           href={href}
           className="flex min-w-0 shrink-0 items-center gap-2 font-display font-bold before:absolute before:inset-0 before:content-[''] md:before:content-none sm:shrink"
         >
-          <TeamCrest team={fixture.home} size="xs" />
+          {/* Em telas de 320px os escudos não cabem ao lado do placar. */}
+          <span className="contents max-[359px]:hidden">
+            <TeamCrest team={fixture.home} size="xs" />
+          </span>
           <span className="truncate">{name(fixture.home)}</span>
           <ScoreInline score={live.score} className="px-1 text-base font-black" />
           <span className="truncate">{name(fixture.away)}</span>
-          <TeamCrest team={fixture.away} size="xs" />
+          <span className="contents max-[359px]:hidden">
+            <TeamCrest team={fixture.away} size="xs" />
+          </span>
           <span className="sr-only">
             , {PHASE_LABEL[live.phase]}, {live.clock}. Acompanhar o jogo
           </span>

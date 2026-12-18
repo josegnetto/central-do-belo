@@ -8,10 +8,15 @@ import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
 import { NewPill } from "@/components/ui/NewPill";
+import { LiveNavLink, useMatchIsLive, type LiveNavInfo } from "@/components/football/live/LiveNavLink";
 import { cn } from "@/lib/cn";
 
-export function Navbar() {
+export function Navbar({ live }: { live?: LiveNavInfo | null }) {
   const [open, setOpen] = useState(false);
+  // Com jogo rolando, "● AO VIVO" entra no menu no lugar de "Calendário" (que
+  // segue na barra vermelha logo abaixo): os dois juntos não cabiam na linha.
+  const matchIsLive = useMatchIsLive(live);
+  const matchLinks = matchIsLive ? MATCH_LINKS.filter((item) => item.href !== "/calendario") : MATCH_LINKS;
 
   // Com a gaveta aberta, a página atrás não deve rolar junto: no celular isso
   // faz o conteúdo escapar por baixo do menu enquanto se tenta rolar a lista.
@@ -50,7 +55,7 @@ export function Navbar() {
             <Link
               key={category.value}
               href={`/${category.slug}`}
-              className="nav-underline py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+              className="nav-underline shrink-0 whitespace-nowrap py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
             >
               {category.label}
             </Link>
@@ -58,11 +63,13 @@ export function Navbar() {
           {/* Só a partir de 1280px: entre 1024 e 1280 não cabem, e a barra de
               jogo logo abaixo já tem os mesmos atalhos. */}
           <span aria-hidden className="hidden h-4 w-px bg-line xl:block" />
-          {MATCH_LINKS.map((item) => (
+          {/* "● AO VIVO" só aparece com jogo rolando (do notebook para cima). */}
+          {live ? <LiveNavLink info={live} variant="desktop" /> : null}
+          {matchLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="nav-underline hidden py-1 xl:inline font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+              className="nav-underline hidden shrink-0 whitespace-nowrap py-1 xl:inline font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
             >
               {item.label}
             </Link>
@@ -162,6 +169,7 @@ export function Navbar() {
                 <NewPill />
               </h2>
               <nav className="mt-2 flex flex-col gap-1">
+                {live ? <LiveNavLink info={live} variant="mobile" onNavigate={() => setOpen(false)} /> : null}
                 {MATCH_LINKS.map((item) => (
                   <Link
                     key={item.href}

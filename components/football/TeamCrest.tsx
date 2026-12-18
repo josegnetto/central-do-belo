@@ -7,6 +7,7 @@ const SIZES = {
   sm: { box: "h-7 w-7", text: "text-[0.6rem]", px: 28 },
   md: { box: "h-10 w-10", text: "text-xs", px: 40 },
   lg: { box: "h-16 w-16", text: "text-base", px: 64 },
+  xl: { box: "h-20 w-20 md:h-28 md:w-28", text: "text-lg md:text-2xl", px: 112 },
 } as const;
 
 /** Luminância relativa (WCAG) de uma cor "#rrggbb". */

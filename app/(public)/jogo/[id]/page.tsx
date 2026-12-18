@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import { SampleDataNotice } from "@/components/football/Notices";
 import { MatchHub, type MatchHubProps } from "@/components/football/live/MatchHub";
 import type { PitchSpot } from "@/components/lineup/Pitch";
@@ -138,27 +137,19 @@ export default async function JogoPage({ params }: PageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
-      <Breadcrumbs
-        items={[
-          { label: "Início", href: "/" },
-          { label: "Calendário", href: "/calendario" },
-          { label: `${fixture.home.name} × ${fixture.away.name}` },
-        ]}
-      />
-      <SectionTitle
-        as="h1"
-        period
-        label={`${fixture.home.name} × ${fixture.away.name}`}
-        description={`${competition.name}, ${fixture.round}`}
-        className="mt-6"
-      />
-
-      <SampleDataNotice className="mt-8" />
-
-      <div className="mt-8">
-        <MatchHub {...props} />
-      </div>
-    </div>
+    <MatchHub
+      {...props}
+      title={`${fixture.home.name} × ${fixture.away.name}, ${competition.name}, ${fixture.round}`}
+      breadcrumbs={
+        <Breadcrumbs
+          items={[
+            { label: "Início", href: "/" },
+            { label: "Calendário", href: "/calendario" },
+            { label: `${fixture.home.name} × ${fixture.away.name}` },
+          ]}
+        />
+      }
+      notice={<SampleDataNotice />}
+    />
   );
 }

@@ -6,16 +6,19 @@ import { LiveDemoControl } from "@/components/football/live/LiveDemoControl";
 import { IS_SAMPLE_DATA, getSpotlight } from "@/lib/football";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  // A simulação do jogo ao vivo só é oferecida enquanto o site usa dados de exemplo.
-  const spotlight = IS_SAMPLE_DATA ? await getSpotlight() : null;
+  const spotlight = await getSpotlight();
+  const live = spotlight
+    ? { fixtureId: spotlight.fixture.id, kickoff: spotlight.fixture.kickoff, sample: IS_SAMPLE_DATA }
+    : null;
 
   return (
     <>
-      <Navbar />
+      <Navbar live={live} />
       <MatchdayBar />
       <main className="flex-1">{children}</main>
       <Footer />
-      {spotlight ? (
+      {/* A simulação do jogo ao vivo só é oferecida enquanto o site usa dados de exemplo. */}
+      {spotlight && IS_SAMPLE_DATA ? (
         <LiveDemoControl
           fixtureId={spotlight.fixture.id}
           label={`${spotlight.fixture.home.name} × ${spotlight.fixture.away.name}`}

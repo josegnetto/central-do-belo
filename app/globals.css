@@ -38,6 +38,9 @@
   --font-sans: var(--font-inter);
   --font-serif: var(--font-lora);
   --font-display: var(--font-archivo);
+  /* Condensada da página do jogo: a variável --font-bebas só existe lá (ver
+     components/football/live/fonts.ts); fora dela cai na fonte de títulos. */
+  --font-condensed: var(--font-bebas), var(--font-archivo);
 }
 
 h1,
