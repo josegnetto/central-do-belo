@@ -5,6 +5,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/seo";
+import { SPLASH_ENABLED, SPLASH_SCRIPT, Splash } from "@/components/public/Splash";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -100,8 +101,11 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${inter.variable} ${lora.variable} ${archivo.variable} h-full`}
+      // O script da abertura põe a classe "cdb-splash" aqui antes do React hidratar.
+      suppressHydrationWarning
     >
       <head>
+        {SPLASH_ENABLED ? <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} /> : null}
         {supabaseOrigin ? <link rel="preconnect" href={supabaseOrigin} crossOrigin="" /> : null}
         {/* Preconnect adianta o handshake DNS/TLS dos scripts de anúncio/analytics,
             que costumam ser o maior peso de rede fora do próprio site. */}
@@ -142,6 +146,7 @@ export default function RootLayout({
         ) : null}
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
+        {SPLASH_ENABLED ? <Splash /> : null}
         {children}
       </body>
       {gaId ? <GoogleAnalytics gaId={gaId} /> : null}

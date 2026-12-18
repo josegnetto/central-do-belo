@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { useCookieConsent } from "@/components/public/CookieBanner";
 import { condensed } from "@/components/football/live/fonts";
+import { SPLASH_MS } from "@/components/public/Splash";
 import type { LineupAnnouncement as Announcement } from "@/lib/football/official";
 import { cn } from "@/lib/cn";
 
@@ -57,7 +58,9 @@ export function LineupAnnouncement({ fixtureId, matchup, when, formation, lines,
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setReady(true), SHOW_AFTER_MS);
+    // Com a abertura animada na tela, espera ela terminar antes de contar.
+    const splash = document.documentElement.classList.contains("cdb-splash");
+    const timer = setTimeout(() => setReady(true), SHOW_AFTER_MS + (splash ? SPLASH_MS : 0));
     return () => clearTimeout(timer);
   }, []);
 

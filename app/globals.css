@@ -626,3 +626,157 @@ body {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------------
+   Abertura animada (components/public/Splash.tsx). Só existe com a classe
+   "cdb-splash" no <html>, posta por um script no <head> antes da pintura.
+   Linha do tempo (2s): estrela cai girando, "CDB" sobe por trás de uma
+   máscara, o filete se desenha do centro, o nome aparece; a cortina sobe e
+   revela o site, que já estava carregado por baixo.
+   ------------------------------------------------------------------------ */
+#cdb-abertura {
+  display: none;
+}
+
+.cdb-splash body {
+  overflow: hidden;
+}
+
+.cdb-splash #cdb-abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle 55vmin at 50% 46%, rgb(192 35 27 / 0.24), transparent),
+    var(--color-paper);
+  border-bottom: 3px solid var(--color-accent);
+  pointer-events: none;
+  animation: abertura-cortina 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.55s both;
+}
+
+.cdb-abertura-marca {
+  position: relative;
+  width: min(68vw, 300px);
+  aspect-ratio: 600 / 437;
+  animation: abertura-marca-sai 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.55s both;
+}
+
+.cdb-abertura-marca > * {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.cdb-abertura-estrela {
+  left: 39.83%;
+  top: 0.46%;
+  width: 20.33%;
+  animation:
+    abertura-estrela 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    abertura-brilho 0.6s ease-out 0.65s both;
+}
+
+.cdb-abertura-cdb {
+  left: 0.33%;
+  top: 27.69%;
+  width: 99.33%;
+  animation: abertura-cdb 0.6s var(--ease-smooth) 0.25s both;
+}
+
+.cdb-abertura-filete {
+  left: 29.17%;
+  top: 86.04%;
+  width: 41.67%;
+  height: max(2px, 0.92%);
+  background: #ff312f;
+  transform-origin: center;
+  animation: abertura-filete 0.4s var(--ease-smooth) 0.75s both;
+}
+
+.cdb-abertura-nome {
+  left: 14.5%;
+  top: 91.99%;
+  width: 71.33%;
+  animation: abertura-nome 0.45s var(--ease-smooth) 0.9s both;
+}
+
+@keyframes abertura-estrela {
+  0% {
+    opacity: 0;
+    transform: translateY(-120%) rotate(-216deg) scale(0.2);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes abertura-brilho {
+  0% {
+    filter: drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+  40% {
+    filter: drop-shadow(0 0 18px rgb(232 53 43 / 0.9));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+}
+
+@keyframes abertura-cdb {
+  0% {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(18%);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@keyframes abertura-filete {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes abertura-nome {
+  0% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes abertura-marca-sai {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30vh) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes abertura-cortina {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
