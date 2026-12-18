@@ -28,6 +28,11 @@ function getServerSnapshot(): boolean {
   return true;
 }
 
+/** O aviso de cookies já foi aceito? (no servidor, "não": quem usa espera o navegador) */
+export function useCookieConsent(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
+}
+
 export function CookieBanner() {
   const accepted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 

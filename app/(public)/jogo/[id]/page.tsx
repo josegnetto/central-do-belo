@@ -11,13 +11,12 @@ import {
   formatMatchDay,
   getFixtureById,
   getFixtures,
-  getNextFixture,
   getVotingFixture,
   isBotafogo,
   isVotingOpen,
 } from "@/lib/football";
 import { FORMATIONS, aggregateVotes, type SquadPlayer } from "@/lib/football/lineup";
-import { SAMPLE_OFFICIAL_XI } from "@/lib/football/sample";
+import { getOfficialLineup } from "@/lib/football/official";
 import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { getFanVotes } from "@/lib/football/votes";
 
@@ -91,9 +90,8 @@ export default async function JogoPage({ params }: PageProps) {
         }
       : null;
 
-  // Escalação do técnico: só existe (por enquanto, de exemplo) para o próximo jogo.
-  const isNext = !finished && getNextFixture(fixtures)?.id === fixture.id;
-  const officialXI = isNext ? SAMPLE_OFFICIAL_XI : null;
+  // Escalação do técnico, quando já divulgada.
+  const officialXI = getOfficialLineup(fixture, fixtures);
   const official = officialXI
     ? {
         formation: officialXI.formation,

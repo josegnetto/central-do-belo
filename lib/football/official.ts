@@ -1,0 +1,76 @@
+import { IS_SAMPLE_DATA, formatKickoffTime, formatRelativeMatchDay, getFixtures, getNextFixture } from "./index";
+import { FORMATIONS, aggregateVotes, type Line } from "./lineup";
+import { SAMPLE_OFFICIAL_XI } from "./sample";
+import { getKnownPlayers, getSquad } from "./squad";
+import { getFanVotes } from "./votes";
+import type { Fixture } from "./types";
+
+export interface OfficialLineup {
+  formation: string;
+  /** slot da formação → id do jogador */
+  picks: Record<string, number>;
+}
+
+/**
+ * Escalação do técnico, quando já foi divulgada (o clube costuma soltar cerca de
+ * uma hora antes do jogo). Por enquanto só existe a de exemplo, para o próximo
+ * jogo; com dados reais ela virá da API-Football (/fixtures/lineups) e, até lá,
+ * não aparece nada, para o site nunca mostrar um time inventado como oficial.
+ */
+export function getOfficialLineup(fixture: Fixture, fixtures: Fixture[]): OfficialLineup | null {
+  if (!IS_SAMPLE_DATA) return null;
+  if (fixture.status === "finished") return null;
+  return getNextFixture(fixtures)?.id === fixture.id ? SAMPLE_OFFICIAL_XI : null;
+}
+
+export interface LineupAnnouncement {
+  fixtureId: number;
+  matchup: string;
+  when: string;
+  formation: string;
+  /** Os nomes por setor, do gol ao ataque, na ordem do campo. */
+  lines: { line: Line; label: string; names: string[] }[];
+  /** Quantos dos 11 do técnico a torcida também escolheu (null sem votos). */
+  crowdHits: number | null;
+}
+
+const LINE_LABEL: Record<Line, string> = { gol: "Gol", defesa: "Def", meio: "Mei", ataque: "Ata" };
+const LINE_ORDER: Line[] = ["gol", "defesa", "meio", "ataque"];
+
+/** Dados do aviso "Saiu a escalação" da home. Null quando não há escalação divulgada. */
+export async function getLineupAnnouncement(): Promise<LineupAnnouncement | null> {
+  const fixtures = await getFixtures();
+  const fixture = getNextFixture(fixtures);
+  if (!fixture) return null;
+  const official = getOfficialLineup(fixture, fixtures);
+  if (!official) return null;
+
+  const [known, squad, { votes }] = await Promise.all([getKnownPlayers(), getSquad(), getFanVotes(fixture.id)]);
+  const byId = new Map(known.map((player) => [player.id, player]));
+  const slots = FORMATIONS[official.formation].slots;
+
+  const lines = LINE_ORDER.map((line) => ({
+    line,
+    label: LINE_LABEL[line],
+    names: slots
+      .filter((slot) => slot.line === line)
+      .map((slot) => byId.get(official.picks[slot.id])?.name)
+      .filter((name): name is string => Boolean(name)),
+  })).filter((group) => group.names.length > 0);
+
+  let crowdHits: number | null = null;
+  if (votes.length > 0) {
+    const crowd = aggregateVotes(votes, new Set(squad.map((p) => p.id)));
+    const crowdIds = new Set(crowd.lineup.map((spot) => spot.playerId));
+    crowdHits = Object.values(official.picks).filter((id) => crowdIds.has(id)).length;
+  }
+
+  return {
+    fixtureId: fixture.id,
+    matchup: `${fixture.home.name} × ${fixture.away.name}`,
+    when: `${formatRelativeMatchDay(fixture.kickoff)}, ${formatKickoffTime(fixture.kickoff)}`,
+    formation: official.formation,
+    lines,
+    crowdHits,
+  };
+}

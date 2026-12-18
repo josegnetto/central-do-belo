@@ -37,6 +37,7 @@ verdade, o conteúdo principal aparece em 0,1 a 0,2 s.
   Confira depois do deploy: `curl -s https://SEU-DOMINIO/calendario | grep -c "Dados de exemplo"` deve dar `0`.
 - [ ] **Elenco real** no "Monte sua escalação" (vem da API; o do código é fictício). *código*
 - [ ] **Jogo ao vivo de verdade.** Hoje existe só a **simulação** (botão "Simular jogo ao vivo", que some sozinho quando `IS_SAMPLE_DATA` vira `false`). Com a API, o estado do jogo (placar, minuto, lances, estatísticas, escalação oficial) passa a vir dela, consultada uma vez por minuto no servidor e dividida entre todos os visitantes. A troca é em um lugar só: `useLiveState`, em `components/football/live/demo.ts`. Antes de prometer a linha do tempo e a escalação oficial para o **Paraibano**, conferir o que a API devolve para essa competição. *código*
+- [ ] **Escalação do técnico vinda da API** (`/fixtures/lineups`, sai cerca de uma hora antes do jogo). É ela que liga o aviso "Saiu a escalação" da home e o campo "Do técnico" na página do jogo. A troca é em `getOfficialLineup`, em `lib/football/official.ts`; com `IS_SAMPLE_DATA = false` e sem essa ligação, os dois simplesmente não aparecem (nunca mostram o time de exemplo). *código*
 - [ ] **Decisão, se a API atrasar:** esperar, ou lançar só com as notícias e esconder Calendário, Tabela, Escalação e Mercado. *você + cliente*
 
 ## 2. Banco de dados (Supabase)

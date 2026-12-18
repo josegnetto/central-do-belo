@@ -558,7 +558,7 @@ function LineupPanel({ title, caption, children }: { title: string; caption: str
   );
 }
 
-function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; showOfficial: boolean; finished: boolean }) {
+function Lineups({ props, finished }: { props: MatchHubProps; finished: boolean }) {
   const { official, crowd, compare, votingOpen } = props;
 
   return (
@@ -566,9 +566,9 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
       <div className="grid gap-10 md:grid-cols-2">
         <LineupPanel
           title="Do técnico"
-          caption={official && showOfficial ? `Time titular · ${official.formation}` : "Divulgada pelo clube"}
+          caption={official ? `Time titular · ${official.formation}` : "Divulgada pelo clube"}
         >
-          {official && showOfficial ? (
+          {official ? (
             <Pitch spots={official.spots} className="mx-auto max-w-[24rem]" />
           ) : (
             <p className="border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
@@ -593,7 +593,7 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
         </LineupPanel>
       </div>
 
-      {showOfficial && compare ? (
+      {official && compare ? (
         <div className="mt-10 border border-line bg-paper-muted/40 p-5 md:p-7">
           <p className="font-condensed text-4xl uppercase leading-none text-ink md:text-5xl">
             A torcida acertou <span className="text-accent">{compare.same} dos 11</span>
@@ -614,7 +614,7 @@ function Lineups({ props, showOfficial, finished }: { props: MatchHubProps; show
         </div>
       ) : null}
 
-      {votingOpen && !showOfficial ? (
+      {votingOpen ? (
         <Link
           href="/escalacao"
           className="group mt-10 flex items-center gap-4 border border-accent-deep bg-accent-deep/15 px-5 py-4 transition-colors hover:bg-accent-deep/25"
@@ -678,6 +678,14 @@ export function MatchHub({
     return () => observer.disconnect();
   }, []);
 
+  // Com o jogo rolando as abas só aparecem depois da hidratação, então o
+  // navegador não acha o "#escalacoes" sozinho: rolamos até elas aqui.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const hasTabs = live !== null;
+  useEffect(() => {
+    if (hasTabs && window.location.hash === "#escalacoes") tabsRef.current?.scrollIntoView({ block: "start" });
+  }, [hasTabs]);
+
   return (
     <div className={condensed.variable}>
       <h1 className="sr-only">{title}</h1>
@@ -689,7 +697,7 @@ export function MatchHub({
 
         {live ? (
           <>
-            <div role="tablist" aria-label="Seções do jogo" className="no-scrollbar mt-8 flex gap-4 overflow-x-auto border-b border-line min-[380px]:gap-5 sm:gap-6 md:gap-10">
+            <div ref={tabsRef} role="tablist" aria-label="Seções do jogo" className="no-scrollbar mt-8 flex scroll-mt-32 gap-4 overflow-x-auto border-b border-line min-[380px]:gap-5 sm:gap-6 md:gap-10">
               {TABS.map((t) => (
                 <button
                   key={t.id}
@@ -715,7 +723,7 @@ export function MatchHub({
               ) : tab === "estatisticas" ? (
                 <Stats live={live} fixture={props.fixture} />
               ) : (
-                <Lineups props={props} showOfficial={Boolean(props.official)} finished={finished} />
+                <Lineups props={props} finished={finished} />
               )}
             </div>
           </>
@@ -725,7 +733,7 @@ export function MatchHub({
               Escalações<span className="text-accent">.</span>
             </h2>
             <div className="mt-8">
-              <Lineups props={props} showOfficial={false} finished={finished} />
+              <Lineups props={props} finished={finished} />
             </div>
           </section>
         )}

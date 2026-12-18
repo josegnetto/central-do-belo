@@ -10,6 +10,8 @@ import { AdSlot } from "@/components/public/AdSlot";
 import { MatchCenter } from "@/components/football/MatchCenter";
 import { HomeSkeleton } from "@/components/public/Skeletons";
 import { MercadoHome } from "@/components/mercado/MercadoHome";
+import { LineupAnnouncement } from "@/components/football/LineupAnnouncement";
+import { getLineupAnnouncement } from "@/lib/football/official";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CardRail } from "@/components/ui/CardRail";
 import {
@@ -189,6 +191,12 @@ async function HomeFeed() {
   );
 }
 
+/** "Saiu a escalação": só existe quando o técnico já divulgou o time do próximo jogo. */
+async function LineupAnnouncementSlot() {
+  const announcement = await getLineupAnnouncement();
+  return announcement ? <LineupAnnouncement {...announcement} /> : null;
+}
+
 export default function HomePage() {
   return (
     <div>
@@ -196,6 +204,9 @@ export default function HomePage() {
 
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />
+      </Suspense>
+      <Suspense fallback={null}>
+        <LineupAnnouncementSlot />
       </Suspense>
     </div>
   );

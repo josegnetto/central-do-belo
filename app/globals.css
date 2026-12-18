@@ -43,11 +43,15 @@
   --font-condensed: var(--font-bebas), var(--font-archivo);
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
+/* Na camada base, para uma classe de fonte no título (font-condensed) poder
+   trocar a família: fora de camada esta regra vencia qualquer utilitário. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
 }
 
 /* Rótulo curto (editoria do card, texto de botão, "Ver tudo"). Texto normal
@@ -597,6 +601,28 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .live-score-pop {
+    animation: none;
+  }
+}
+
+/* Aviso "Saiu a escalação": sobe de leve ao aparecer. */
+.lineup-pop {
+  animation: lineup-pop 0.55s var(--ease-smooth) both;
+}
+
+@keyframes lineup-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineup-pop {
     animation: none;
   }
 }
