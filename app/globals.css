@@ -630,10 +630,20 @@ body {
 /* ------------------------------------------------------------------------
    Abertura animada (components/public/Splash.tsx). Só existe com a classe
    "cdb-splash" no <html>, posta por um script no <head> antes da pintura.
-   Linha do tempo (2s): estrela cai girando, "CDB" sobe por trás de uma
-   máscara, o filete se desenha do centro, o nome aparece; a cortina sobe e
-   revela o site, que já estava carregado por baixo.
+   Linha do tempo (2s):
+   0,00  as cinco facetas da estrela voam e se encaixam no centro da tela
+   0,50  a estrela brilha e sobe para o lugar dela no logo
+   0,60  "CDB" sai do desfoque; o filete se desenha; o nome aparece
+   1,30  as letras somem
+   1,45  a estrela vira uma janela: cresce até cobrir a tela e mostra o site,
+         que já estava carregado por baixo
    ------------------------------------------------------------------------ */
+@property --ab-s {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 #cdb-abertura {
   display: none;
 }
@@ -643,104 +653,145 @@ body {
 }
 
 .cdb-splash #cdb-abertura {
+  /* largura e altura do logo; a estrela fica no alto dele, centralizada */
+  --w: min(64vw, 280px);
+  --h: calc(var(--w) * 437 / 600);
+  --star-y: calc(50% - var(--h) * 0.3627);
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle 55vmin at 50% 46%, rgb(192 35 27 / 0.24), transparent),
-    var(--color-paper);
-  border-bottom: 3px solid var(--color-accent);
-  pointer-events: none;
-  animation: abertura-cortina 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.55s both;
+  display: block;
+  animation: ab-janela 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.45s forwards;
 }
 
-.cdb-abertura-marca {
-  position: relative;
-  width: min(68vw, 300px);
-  aspect-ratio: 600 / 437;
-  animation: abertura-marca-sai 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.55s both;
+/* O fundo é preto com um furo em forma de estrela (tamanho --ab-s, zero até a
+   saída). O furo fica exatamente embaixo da estrela desenhada. */
+.cdb-ab-fundo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-paper);
+  --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 61,39 98,39 68,60 79,95 50,74 21,95 32,60 2,39 39,39'/%3E%3C/svg%3E");
+  -webkit-mask:
+    var(--estrela) 50% var(--star-y) / var(--ab-s) var(--ab-s) no-repeat,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--estrela) 50% var(--star-y) / var(--ab-s) var(--ab-s) no-repeat exclude,
+    linear-gradient(#000 0 0);
 }
 
-.cdb-abertura-marca > * {
+.cdb-ab-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: var(--h);
+  transform: translate(-50%, -50%);
+  animation: ab-logo-sai 0.2s ease-in 1.3s forwards;
+}
+
+.cdb-ab-logo > * {
   position: absolute;
   display: block;
   height: auto;
 }
 
-.cdb-abertura-estrela {
-  left: 39.83%;
-  top: 0.46%;
-  width: 20.33%;
-  animation:
-    abertura-estrela 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    abertura-brilho 0.6s ease-out 0.65s both;
-}
-
-.cdb-abertura-cdb {
+.cdb-ab-cdb {
   left: 0.33%;
   top: 27.69%;
   width: 99.33%;
-  animation: abertura-cdb 0.6s var(--ease-smooth) 0.25s both;
+  animation: ab-desfoque 0.6s var(--ease-smooth) 0.6s both;
 }
 
-.cdb-abertura-filete {
+.cdb-ab-filete {
   left: 29.17%;
   top: 86.04%;
   width: 41.67%;
   height: max(2px, 0.92%);
   background: #ff312f;
   transform-origin: center;
-  animation: abertura-filete 0.4s var(--ease-smooth) 0.75s both;
+  animation: ab-filete 0.35s var(--ease-smooth) 0.9s both;
 }
 
-.cdb-abertura-nome {
+.cdb-ab-nome {
   left: 14.5%;
   top: 91.99%;
   width: 71.33%;
-  animation: abertura-nome 0.45s var(--ease-smooth) 0.9s both;
+  animation: ab-desfoque 0.45s var(--ease-smooth) 1s both;
 }
 
-@keyframes abertura-estrela {
+/* A estrela: no fim usa o mesmo --ab-s do furo, então os dois crescem juntos. */
+.cdb-ab-estrela {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--h) / 2 + var(--h) * 0.1373);
+  width: max(calc(var(--w) * 0.2), var(--ab-s));
+  aspect-ratio: 1;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  animation:
+    ab-estrela-sobe 0.45s var(--ease-smooth) 0.5s both,
+    ab-brilho 0.5s ease-out 0.42s both,
+    ab-estrela-sai 0.3s ease-in 1.5s forwards;
+}
+
+.cdb-ab-estrela path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-faceta 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes ab-faceta {
   0% {
     opacity: 0;
-    transform: translateY(-120%) rotate(-216deg) scale(0.2);
-  }
-  60% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes abertura-brilho {
-  0% {
-    filter: drop-shadow(0 0 0 rgb(232 53 43 / 0));
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5);
   }
   40% {
-    filter: drop-shadow(0 0 18px rgb(232 53 43 / 0.9));
+    opacity: 1;
   }
   100% {
-    filter: drop-shadow(0 0 0 rgb(232 53 43 / 0));
-  }
-}
-
-@keyframes abertura-cdb {
-  0% {
-    clip-path: inset(100% 0 0 0);
-    transform: translateY(18%);
-  }
-  100% {
-    clip-path: inset(0 0 0 0);
+    opacity: 1;
     transform: none;
   }
 }
 
-@keyframes abertura-filete {
+@keyframes ab-estrela-sobe {
+  0% {
+    /* começa no centro da tela, com o dobro do tamanho */
+    transform: translate(-50%, calc(-50% + var(--h) * 0.3627)) scale(1.9);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes ab-brilho {
+  0% {
+    filter: brightness(1) drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+  35% {
+    filter: brightness(1.45) drop-shadow(0 0 22px rgb(232 53 43 / 0.85));
+  }
+  100% {
+    filter: brightness(1) drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+}
+
+@keyframes ab-desfoque {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10%) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes ab-filete {
   0% {
     transform: scaleX(0);
   }
@@ -749,34 +800,28 @@ body {
   }
 }
 
-@keyframes abertura-nome {
-  0% {
-    opacity: 0;
-    transform: translateY(60%);
-  }
+@keyframes ab-logo-sai {
   100% {
-    opacity: 1;
-    transform: none;
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate(-50%, -50%) scale(0.96);
   }
 }
 
-@keyframes abertura-marca-sai {
-  0% {
-    transform: none;
-    opacity: 1;
-  }
+@keyframes ab-estrela-sai {
   100% {
-    transform: translateY(-30vh) scale(0.85);
     opacity: 0;
   }
 }
 
-@keyframes abertura-cortina {
+/* O furo começa do tamanho da estrela (escondido embaixo dela) e cresce até
+   passar das bordas da tela. */
+@keyframes ab-janela {
   0% {
-    transform: none;
+    --ab-s: calc(var(--w) * 0.2);
   }
   100% {
-    transform: translateY(-100%);
+    --ab-s: 900vmax;
     visibility: hidden;
   }
 }
