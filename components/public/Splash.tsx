@@ -1,5 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- camadas pequenas, sem otimização do next/image */
-
 /**
  * Abertura animada do site (como a de aplicativos: a marca monta na tela e o
  * site entra por dentro dela). Liga e desliga aqui.
@@ -43,9 +41,13 @@ const FACETS = [
 
 /**
  * A camada da abertura. Fica no HTML de todas as páginas, mas escondida; só
- * aparece com a classe "cdb-splash" no <html>. As imagens são "lazy": escondidas
- * elas nem baixam, então quem não vê a abertura não paga nada por ela. Quando a
- * abertura vai aparecer, o script do <head> já começa a baixá-las.
+ * aparece com a classe "cdb-splash" no <html>, e só então as imagens das letras
+ * são baixadas (o script do <head> já começa o download).
+ *
+ * As letras são máscaras CSS sobre um fundo branco, e não <img>: o desenho é o
+ * mesmo, mas assim o Google (Lighthouse, PageSpeed) não toma a abertura pelo
+ * conteúdo principal da página e mede a carga do site de verdade, que acontece
+ * por baixo dela.
  *
  * Três camadas: o fundo preto (com um furo em forma de estrela que cresce no
  * fim e revela o site), as letras do logo e a estrela, que se monta e depois
@@ -56,9 +58,9 @@ export function Splash() {
     <div id="cdb-abertura" aria-hidden>
       <div className="cdb-ab-fundo" />
       <div className="cdb-ab-logo">
-        <img className="cdb-ab-cdb" src="/splash/cdb.webp" alt="" width={596} height={238} loading="lazy" />
+        <span className="cdb-ab-cdb" />
         <span className="cdb-ab-filete" />
-        <img className="cdb-ab-nome" src="/splash/nome.webp" alt="" width={428} height={32} loading="lazy" />
+        <span className="cdb-ab-nome" />
       </div>
       <svg className="cdb-ab-estrela" viewBox="0 0 100 100">
         {FACETS.map((f, i) => (

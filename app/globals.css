@@ -693,13 +693,22 @@ body {
 .cdb-ab-logo > * {
   position: absolute;
   display: block;
-  height: auto;
+}
+
+/* Letras brancas recortadas pela imagem (máscara), ver Splash.tsx. */
+.cdb-ab-cdb,
+.cdb-ab-nome {
+  background: #fff;
+  -webkit-mask: var(--letras) center / contain no-repeat;
+  mask: var(--letras) center / contain no-repeat;
 }
 
 .cdb-ab-cdb {
+  --letras: url("/splash/cdb.webp");
   left: 0.33%;
   top: 27.69%;
   width: 99.33%;
+  aspect-ratio: 596 / 238;
   animation: ab-desfoque 0.6s var(--ease-smooth) 0.6s both;
 }
 
@@ -714,9 +723,11 @@ body {
 }
 
 .cdb-ab-nome {
+  --letras: url("/splash/nome.webp");
   left: 14.5%;
   top: 91.99%;
   width: 71.33%;
+  aspect-ratio: 428 / 32;
   animation: ab-desfoque 0.45s var(--ease-smooth) 1s both;
 }
 

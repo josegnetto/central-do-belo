@@ -57,7 +57,7 @@ export async function MatchdayBar() {
           <span
             className={cn(
               "shrink-0 font-display text-xs font-bold",
-              matchday ? "rounded-sm bg-white px-2 py-1 text-accent-deep" : "text-accent",
+              matchday ? "rounded-sm bg-white px-2 py-1 text-accent-deep" : "text-accent-dark",
             )}
           >
             {matchday ? (

@@ -4,7 +4,7 @@ Troca da `repaginacao` para o `main` (produção). Marque cada item quando estiv
 feito. **Quem**: *você* = quem administra o projeto; *cliente* = quem decide e
 paga; *código* = precisa de uma mudança no repositório.
 
-Última verificação técnica: 17/12/2026, no commit `4a2a7ff` (acessibilidade, SEO e cabeçalhos de segurança).
+Última verificação técnica: 23/12/2026, depois da integração com a API, do jogo ao vivo, do aviso de escalação e da abertura animada.
 
 ---
 
@@ -12,18 +12,20 @@ paga; *código* = precisa de uma mudança no repositório.
 
 | Verificação | Resultado |
 |---|---|
-| Lighthouse (celular), 6 páginas | Acessibilidade **100**, Boas práticas **100**, SEO **100**; desempenho 89 a 96 |
-| axe-core (WCAG 2.1 AA), 18 páginas, computador e celular | **0 violações** |
-| Links internos (25) e externos | **0 quebrados**; todo link externo com `noopener` |
-| Estouro de largura, imagens quebradas, erros de console | Nenhum, em 1440, 820 e 390 px |
+| Lighthouse (celular), 7 páginas, **com a abertura animada** | Acessibilidade **100**, Boas práticas **100**, SEO **100** (a página de jogo fica fora do Google enquanto os dados forem de exemplo, de propósito); desempenho **83 a 95** |
+| axe-core (WCAG 2.1 AA), 20 páginas, computador e celular, mais o jogo ao vivo | **0 violações** |
+| Links internos | **0 quebrados** |
+| Erros de console | Nenhum, com e sem jogo ao vivo |
+| Estouro de largura | Nenhum, de **320 px** a 1440 px (320, 340, 360, 375, 390, 414, 768, 820, 1024, 1440) |
 | SEO: título, descrição, canonical, Open Graph, `lang`, um único `h1` | Ok em todas as páginas indexáveis |
 | Dados estruturados | `WebSite`, `NewsMediaOrganization`, `NewsArticle` e `BreadcrumbList` válidos |
 | `robots.txt`, `sitemap.xml`, `ads.txt` | Ok (o sitemap inclui `/mercado`, `/calendario`, `/tabela`, `/escalacao`) |
 | Cabeçalhos de segurança | `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` em todas as respostas |
-| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa; Worker com **~2,2 MB comprimidos** (limite do plano gratuito: 3 MB) |
+| Integração com a API-Football | Testada contra uma API falsa no mesmo formato: todas as telas com os dados dela, placar ao vivo, e **nenhuma consulta extra** ao navegar por mais 7 páginas; com a API fora do ar, nenhuma página quebra |
+| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **~3,2 MB comprimidos** (ver o item "Tamanho do Worker" na seção 7) |
 
-O desempenho de 89 a 96 vem da simulação de rede lenta do Lighthouse. Medido de
-verdade, o conteúdo principal aparece em 0,1 a 0,2 s.
+O desempenho de 83 a 95 vem da simulação de rede lenta do Lighthouse. Sem a
+abertura animada, a mesma medição dá 88 a 95.
 
 ---
 
@@ -127,7 +129,7 @@ No **computador** e no **celular**:
 
 - [ ] **HSTS** ligado na Cloudflare (SSL/TLS → Edge Certificates) e *Always Use HTTPS*. *você*
 - [ ] **Cota de imagens:** o redimensionamento das capas usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
-- [ ] **Tamanho do Worker:** hoje ~2,2 MB de 3 MB (plano gratuito). Se passar de 3 MB, o deploy falha e é preciso o plano pago. Conferir a cada recurso novo. *você*
+- [ ] **Tamanho do Worker:** ~3,2 MB comprimidos (a medição anterior, de ~2,2 MB, deixava de fora o gerador das imagens de compartilhar, ~0,6 MB). O limite do plano **gratuito** da Cloudflare é **3 MB**; o pago vai a 10 MB. Os deploys da prévia passaram com esse tamanho, então a conta provavelmente já está no plano pago: **conferir em Cloudflare → Workers → Plans**. Se for o gratuito e um deploy falhar por tamanho, a saída é o plano pago (US$ 5/mês) ou tirar a imagem gerada dos links compartilhados. *você*
 - [ ] **Consumo da API-Football** contra o limite de 7.500 por dia. *você*
 - [ ] **CSP (política de segurança de conteúdo):** de propósito ficou de fora, porque AdSense e Analytics carregam scripts de vários domínios. Fazer numa etapa própria, primeiro em modo de relatório. *código*
 
