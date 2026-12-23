@@ -29,7 +29,7 @@ export async function MercadoHome() {
         </div>
       </div>
 
-      <ul className="mt-8 grid border-t border-line md:grid-cols-2 md:gap-x-10">
+      <ul className="mt-8 grid grid-cols-1 border-t border-line md:grid-cols-2 md:gap-x-10">
         {latest.map((t) => {
           const club = otherClub(t);
           const arriving = t.direction === "chegada";
@@ -44,8 +44,10 @@ export async function MercadoHome() {
                   <TeamCrest team={clubTeam(club)} size="xs" />
                   <span className="truncate text-ink-soft">{club}</span>
                 </p>
+                {/* Em celular estreito a etiqueta desce para baixo do nome, que ganha a linha inteira. */}
+                <StatusTag status={t.status} className="mt-2 min-[400px]:hidden" />
               </div>
-              <StatusTag status={t.status} />
+              <StatusTag status={t.status} className="max-[399px]:hidden" />
             </li>
           );
         })}

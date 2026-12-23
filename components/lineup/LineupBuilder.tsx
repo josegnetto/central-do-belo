@@ -306,7 +306,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="mx-auto w-full max-w-[34rem] lg:max-w-none xl:max-w-[34rem]">
         <div role="group" aria-label="Formação" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           {FORMATION_IDS.map((id) => (

@@ -60,14 +60,21 @@ export async function MatchdayBar() {
               matchday ? "rounded-sm bg-white px-2 py-1 text-accent-deep" : "text-accent",
             )}
           >
-            {matchday ? "Dia de jogo" : "Próximo jogo"}
+            {matchday ? (
+              "Dia de jogo"
+            ) : (
+              <>
+                {/* Em telas de 320px, "Próximo jogo" e a data não cabem juntos. */}
+                Próximo<span className="max-[359px]:hidden"> jogo</span>
+              </>
+            )}
           </span>
 
           <Link
             href="/calendario"
             className="group flex min-w-0 shrink-0 items-center gap-2 font-display sm:shrink font-bold before:absolute before:inset-0 before:content-[''] md:before:content-none"
           >
-            <TeamCrest team={next.home} size="xs" />
+            <TeamCrest team={next.home} size="xs" className="max-[389px]:hidden" />
             <span className="truncate">
               <span className="sm:hidden md:inline lg:hidden">{next.home.short}</span>
               <span className="hidden sm:inline md:hidden lg:inline">{next.home.name}</span>
@@ -75,7 +82,7 @@ export async function MatchdayBar() {
               <span className="sm:hidden md:inline lg:hidden">{next.away.short}</span>
               <span className="hidden sm:inline md:hidden lg:inline">{next.away.name}</span>
             </span>
-            <TeamCrest team={next.away} size="xs" />
+            <TeamCrest team={next.away} size="xs" className="max-[389px]:hidden" />
             {/* O nome acessível parte do texto visível (as siglas, no celular) e
               acrescenta o dia e a hora. */}
             <span className="sr-only">
