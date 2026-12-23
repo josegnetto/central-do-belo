@@ -50,8 +50,10 @@ abertura animada, a mesma medição dá 88 a 95.
 
 ## 2. Banco de dados (Supabase)
 
-- [ ] Migrações rodadas **em ordem** no SQL Editor: `0001_init`, `0002_author_name`, `0003_fan_lineups`, `0004_transfers`. *você*
-  `0003` e `0004` foram reescritas depois da primeira versão; rode os arquivos inteiros. São seguras de repetir.
+- [ ] **Banco da repaginação:** no SQL Editor do Supabase, colar e rodar **`supabase/repaginacao.sql`** (0003 e 0004 juntos, numa transação só). *você*
+  O `0001` e o `0002` já rodaram (o site no ar usa os dois); só rode-os de novo num projeto Supabase novo.
+  Todos os arquivos podem rodar mais de uma vez, inclusive por cima da primeira versão do 0003 (antes, o 0003 atual falhava nesse caso com `column "captain" does not exist`). Testado em Postgres 16 nos três cenários.
+- [ ] **Conferir:** rodar `supabase/conferir-repaginacao.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. *você*
 - [ ] RLS ligada nas três tabelas. *você*
   ```sql
   select tablename, rowsecurity from pg_tables
