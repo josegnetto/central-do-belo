@@ -30,7 +30,7 @@ function textColorFor(hex: string): string {
 
 /**
  * Escudo do time. Sem a imagem (os dados de exemplo só têm a do Belo), mostra
- * um círculo com a sigla na cor do clube; com a API, todo time terá o escudo.
+ * um círculo com a sigla na cor do clube. Com a API, os escudos vêm dela.
  */
 export function TeamCrest({
   team,

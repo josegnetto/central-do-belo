@@ -19,7 +19,7 @@ function TeamColumn({ team }: { team: Team }) {
 
 /** O cartão "Próximo jogo" da home vira "Ao vivo": placar grande, último lance e atalho para a página do jogo. */
 export function LiveMatchCard({ fixture }: { fixture: LiveFixtureProps }) {
-  const live = useLiveState(fixture.id, fixture.beloSide);
+  const live = useLiveState(fixture.id, fixture.beloSide, fixture.kickoff);
   if (!live) return null;
 
   const last = live.events.at(-1);

@@ -14,7 +14,7 @@ import { PHASE_LABEL } from "@/lib/football/live";
  * do tablet para cima aparece o botão "Acompanhar".
  */
 export function LiveBar({ fixture }: { fixture: LiveFixtureProps }) {
-  const live = useLiveState(fixture.id, fixture.beloSide);
+  const live = useLiveState(fixture.id, fixture.beloSide, fixture.kickoff);
   if (!live) return null;
 
   const last = live.events.at(-1);

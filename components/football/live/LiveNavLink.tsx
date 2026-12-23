@@ -1,20 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 import { useDemoClock } from "@/components/football/live/demo";
+import { useRealLiveState } from "@/components/football/live/real";
 import { cn } from "@/lib/cn";
 import { TOTAL } from "@/lib/football/live";
-
-/** Duração da janela em que um jogo conta como "rolando" pelo relógio (apito + 2 horas). */
-const MATCH_WINDOW_MS = 2 * 60 * 60 * 1000;
-const TICK_MS = 30_000;
-
-function subscribe(callback: () => void) {
-  const id = setInterval(callback, TICK_MS);
-  return () => clearInterval(id);
-}
-const getNow = () => Math.floor(Date.now() / TICK_MS) * TICK_MS;
 
 export interface LiveNavInfo {
   fixtureId: number;
@@ -24,22 +14,22 @@ export interface LiveNavInfo {
 }
 
 /**
- * Item "● AO VIVO" do menu: aparece só enquanto há jogo do Belo rolando e leva à
- * página do jogo. Com a API, vale o relógio (do apito até o fim da partida);
- * enquanto os dados são de exemplo, aparece quando a simulação está ligada.
+ * Há jogo do Belo rolando agora? Com a API, pelo placar ao vivo (do apito
+ * inicial ao final); com dados de exemplo, pela simulação ligada.
  */
-/** Há jogo do Belo rolando agora? (pelo relógio com a API; pela simulação com dados de exemplo) */
 export function useMatchIsLive(info: LiveNavInfo | null | undefined): boolean {
   const demo = useDemoClock();
-  const now = useSyncExternalStore(subscribe, getNow, () => null);
+  const real = useRealLiveState(info?.fixtureId ?? 0, info?.kickoff, Boolean(info && !info.sample));
   if (!info) return false;
-  const kickoff = Date.parse(info.kickoff);
-  const byClock = !info.sample && now !== null && now >= kickoff && now < kickoff + MATCH_WINDOW_MS;
+  if (!info.sample) return real !== null && real.phase !== "fim";
   // Com o apito final a simulação continua ligada (mostra o "Encerrado"), mas o item sai do menu.
-  const byDemo = demo !== null && demo.fixtureId === info.fixtureId && demo.elapsed < TOTAL;
-  return byDemo || byClock;
+  return demo !== null && demo.fixtureId === info.fixtureId && demo.elapsed < TOTAL;
 }
 
+/**
+ * Item "● AO VIVO" do menu: aparece só enquanto há jogo do Belo rolando e leva à
+ * página do jogo.
+ */
 export function LiveNavLink({
   info,
   variant,

@@ -69,6 +69,7 @@ export async function MatchCenter() {
         {next ? (
           <LiveSwap
             fixtureId={next.id}
+            kickoff={next.kickoff}
             live={
               <LiveMatchCard
                 fixture={{
@@ -77,6 +78,7 @@ export async function MatchCenter() {
                   away: next.away,
                   beloSide: isBotafogo(next.home) ? "home" : "away",
                   competition: `${competition.shortName} · ${next.round}`,
+                  kickoff: next.kickoff,
                 }}
               />
             }

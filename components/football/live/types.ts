@@ -10,4 +10,6 @@ export interface LiveFixtureProps {
   beloSide: Side;
   /** "Paraibano · 4ª rodada". */
   competition: string;
+  /** Início do jogo (ISO): o placar ao vivo só é consultado perto dele. */
+  kickoff: string;
 }

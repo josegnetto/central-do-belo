@@ -3,7 +3,7 @@
 import { ArrowLeftRight } from "lucide-react";
 import { SoccerBall } from "@/components/icons/SoccerBall";
 import { PHASE_LABEL, type LiveState, type MatchEvent } from "@/lib/football/live";
-import { useDemoClock } from "@/components/football/live/demo";
+import { useLiveState } from "@/components/football/live/demo";
 import { cn } from "@/lib/cn";
 
 /**
@@ -14,15 +14,17 @@ import { cn } from "@/lib/cn";
  */
 export function LiveSwap({
   fixtureId,
+  kickoff,
   live,
   children,
 }: {
   fixtureId: number;
+  kickoff: string;
   live: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const clock = useDemoClock();
-  return clock && clock.fixtureId === fixtureId ? live : children;
+  // O lado do Belo não importa aqui: só se há jogo rolando (de verdade ou na simulação).
+  return useLiveState(fixtureId, "home", kickoff) ? live : children;
 }
 
 /** "● AO VIVO 67'" — vira "INTERVALO" e "ENCERRADO" nas pausas e no fim. */

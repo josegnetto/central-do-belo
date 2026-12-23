@@ -1,5 +1,5 @@
 import { IS_SAMPLE_DATA, formatKickoffTime, formatRelativeMatchDay, getFixtures, getNextFixture } from "./index";
-import { FORMATIONS, aggregateVotes, type Line } from "./lineup";
+import { FORMATIONS, aggregateVotes, type Line, type SquadPlayer } from "./lineup";
 import { SAMPLE_OFFICIAL_XI } from "./sample";
 import { getKnownPlayers, getSquad } from "./squad";
 import { getFanVotes } from "./votes";
@@ -9,18 +9,28 @@ export interface OfficialLineup {
   formation: string;
   /** slot da formação → id do jogador */
   picks: Record<string, number>;
+  /**
+   * Os onze, como a fonte os descreve. Servem de reserva para o nome de quem
+   * ainda não está no elenco do site (um reforço que a API já escalou).
+   */
+  players: SquadPlayer[];
 }
 
 /**
  * Escalação do técnico, quando já foi divulgada (o clube costuma soltar cerca de
- * uma hora antes do jogo). Por enquanto só existe a de exemplo, para o próximo
- * jogo; com dados reais ela virá da API-Football (/fixtures/lineups) e, até lá,
- * não aparece nada, para o site nunca mostrar um time inventado como oficial.
+ * uma hora antes do jogo). Com a API ligada, vem da API-Football; com os dados de
+ * exemplo, só o próximo jogo tem uma (inventada). Nunca mistura as duas: com a API,
+ * o time de exemplo não aparece em hipótese alguma.
  */
-export function getOfficialLineup(fixture: Fixture, fixtures: Fixture[]): OfficialLineup | null {
-  if (!IS_SAMPLE_DATA) return null;
+export async function getOfficialLineup(fixture: Fixture, fixtures: Fixture[]): Promise<OfficialLineup | null> {
+  if (!IS_SAMPLE_DATA) return (await import("./api")).apiLineup(fixture);
   if (fixture.status === "finished") return null;
-  return getNextFixture(fixtures)?.id === fixture.id ? SAMPLE_OFFICIAL_XI : null;
+  return getNextFixture(fixtures)?.id === fixture.id ? { ...SAMPLE_OFFICIAL_XI, players: [] } : null;
+}
+
+/** Jogadores pelo id: o elenco do site e, por baixo, os onze da escalação oficial. */
+export function playersById(known: SquadPlayer[], official: OfficialLineup | null): Map<number, SquadPlayer> {
+  return new Map([...(official?.players ?? []), ...known].map((player) => [player.id, player]));
 }
 
 export interface LineupAnnouncement {
@@ -42,11 +52,11 @@ export async function getLineupAnnouncement(): Promise<LineupAnnouncement | null
   const fixtures = await getFixtures();
   const fixture = getNextFixture(fixtures);
   if (!fixture) return null;
-  const official = getOfficialLineup(fixture, fixtures);
+  const official = await getOfficialLineup(fixture, fixtures);
   if (!official) return null;
 
   const [known, squad, { votes }] = await Promise.all([getKnownPlayers(), getSquad(), getFanVotes(fixture.id)]);
-  const byId = new Map(known.map((player) => [player.id, player]));
+  const byId = playersById(known, official);
   const slots = FORMATIONS[official.formation].slots;
 
   const lines = LINE_ORDER.map((line) => ({

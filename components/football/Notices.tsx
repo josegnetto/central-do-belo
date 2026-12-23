@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 export { NewPill } from "@/components/ui/NewPill";
 
 /**
- * Aviso de que os jogos e a classificação são de exemplo. Some sozinho quando
- * `IS_SAMPLE_DATA` virar `false`, com a API-Football no ar.
+ * Aviso de que os jogos e a classificação são de exemplo. Some sozinho com a
+ * API-Football ligada (ver lib/football/mode.ts).
  */
 export function SampleDataNotice({ className }: { className?: string }) {
   if (!IS_SAMPLE_DATA) return null;

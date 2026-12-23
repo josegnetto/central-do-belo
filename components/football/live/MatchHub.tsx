@@ -10,7 +10,7 @@ import { SoccerBall } from "@/components/icons/SoccerBall";
 import { useLiveState } from "@/components/football/live/demo";
 import { condensed } from "@/components/football/live/fonts";
 import type { LiveFixtureProps } from "@/components/football/live/types";
-import { PHASE_LABEL, type LiveState, type MatchEvent, type Side } from "@/lib/football/live";
+import { PHASE_LABEL, type LiveState, type LiveStats, type MatchEvent, type Side } from "@/lib/football/live";
 import type { Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
@@ -490,8 +490,7 @@ function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProp
 
 /* ------------------------------ Estatísticas ------------------------------ */
 
-function Stats({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
-  const { stats } = live;
+function Stats({ stats, fixture }: { stats: LiveStats; fixture: LiveFixtureProps }) {
   const tone = (side: Side) => (side === fixture.beloSide ? "bg-accent" : "bg-white/45");
   const [homePos, awayPos] = stats.possession;
   const rows: { label: string; values: [number, number] }[] = [
@@ -653,7 +652,7 @@ export function MatchHub({
   notice,
   ...props
 }: MatchHubProps & { title: string; breadcrumbs: React.ReactNode; notice: React.ReactNode }) {
-  const live = useLiveState(props.fixture.id, props.fixture.beloSide);
+  const live = useLiveState(props.fixture.id, props.fixture.beloSide, props.fixture.kickoff);
   const finished = props.details.status === "finished";
   const heroRef = useRef<HTMLElement>(null);
   // O link "Escalações" do cartão da home abre direto nessa aba. As abas só
@@ -662,6 +661,10 @@ export function MatchHub({
     typeof window !== "undefined" && window.location.hash === "#escalacoes" ? "escalacoes" : "lances",
   );
   const [stuck, setStuck] = useState(false);
+  // Sem estatísticas na fonte (comum em estaduais), a aba nem aparece.
+  const stats = live?.stats ?? null;
+  const tabs = TABS.filter((t) => t.id !== "estatisticas" || stats);
+  const current: TabId = tab === "estatisticas" && !stats ? "lances" : tab;
 
   // Placar compacto: aparece quando o placar grande sai da tela, logo abaixo do
   // cabeçalho (a altura dele vira a variável --cdb-header-h).
@@ -698,18 +701,18 @@ export function MatchHub({
         {live ? (
           <>
             <div ref={tabsRef} role="tablist" aria-label="Seções do jogo" className="no-scrollbar mt-8 flex scroll-mt-32 gap-4 overflow-x-auto border-b border-line min-[380px]:gap-5 sm:gap-6 md:gap-10">
-              {TABS.map((t) => (
+              {tabs.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   role="tab"
                   id={`aba-${t.id}`}
-                  aria-selected={tab === t.id}
+                  aria-selected={current === t.id}
                   aria-controls={`painel-${t.id}`}
                   onClick={() => setTab(t.id)}
                   className={cn(
                     "-mb-px shrink-0 border-b-2 pb-3 font-condensed text-xl uppercase tracking-[0.06em] transition-colors sm:text-2xl md:text-3xl",
-                    tab === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
+                    current === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
                   )}
                 >
                   {t.label}
@@ -717,11 +720,11 @@ export function MatchHub({
               ))}
             </div>
 
-            <div id={`painel-${tab}`} role="tabpanel" aria-labelledby={`aba-${tab}`} className="mt-8">
-              {tab === "lances" ? (
+            <div id={`painel-${current}`} role="tabpanel" aria-labelledby={`aba-${current}`} className="mt-8">
+              {current === "lances" ? (
                 <Timeline live={live} fixture={props.fixture} />
-              ) : tab === "estatisticas" ? (
-                <Stats live={live} fixture={props.fixture} />
+              ) : current === "estatisticas" && stats ? (
+                <Stats stats={stats} fixture={props.fixture} />
               ) : (
                 <Lineups props={props} finished={finished} />
               )}

@@ -16,7 +16,7 @@ import {
   isVotingOpen,
 } from "@/lib/football";
 import { FORMATIONS, aggregateVotes, type SquadPlayer } from "@/lib/football/lineup";
-import { getOfficialLineup } from "@/lib/football/official";
+import { getOfficialLineup, playersById } from "@/lib/football/official";
 import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { getFanVotes } from "@/lib/football/votes";
 
@@ -63,8 +63,14 @@ export default async function JogoPage({ params }: PageProps) {
   if (!fixture) notFound();
 
   const fixtures = await getFixtures();
-  const [known, squad, { votes }] = await Promise.all([getKnownPlayers(), getSquad(), getFanVotes(fixture.id)]);
-  const byId = new Map(known.map((player) => [player.id, player]));
+  const [known, squad, { votes }, officialXI] = await Promise.all([
+    getKnownPlayers(),
+    getSquad(),
+    getFanVotes(fixture.id),
+    // Escalação do técnico, quando já divulgada.
+    getOfficialLineup(fixture, fixtures),
+  ]);
+  const byId = playersById(known, officialXI);
   const competition = COMPETITIONS[fixture.competition];
   const finished = fixture.status === "finished";
 
@@ -90,8 +96,6 @@ export default async function JogoPage({ params }: PageProps) {
         }
       : null;
 
-  // Escalação do técnico, quando já divulgada.
-  const officialXI = getOfficialLineup(fixture, fixtures);
   const official = officialXI
     ? {
         formation: officialXI.formation,
@@ -118,6 +122,7 @@ export default async function JogoPage({ params }: PageProps) {
       away: fixture.away,
       beloSide: isBotafogo(fixture.home) ? "home" : "away",
       competition: `${competition.shortName} · ${fixture.round}`,
+      kickoff: fixture.kickoff,
     },
     details: {
       venue: `${fixture.venue}, ${fixture.city}`,

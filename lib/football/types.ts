@@ -45,6 +45,8 @@ export type FixtureStatus = "scheduled" | "finished";
 export interface Fixture {
   id: number;
   competition: CompetitionId;
+  /** Temporada (o ano), quando vem da API. */
+  season?: number;
   round: string;
   /** Instante do início, em ISO (UTC). */
   kickoff: string;

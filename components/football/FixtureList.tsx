@@ -50,7 +50,7 @@ function FixtureRow({
 }) {
   const { fixture, result } = view;
   // Com a simulação do jogo ao vivo ligada, a linha mostra o placar andando.
-  const live = useLiveState(fixture.id, view.beloSide);
+  const live = useLiveState(fixture.id, view.beloSide, fixture.kickoff);
   const finished = fixture.status === "finished";
   const action = live
     ? { href: `/jogo/${fixture.id}`, label: "Acompanhar" }

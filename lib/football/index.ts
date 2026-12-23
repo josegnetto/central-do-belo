@@ -1,30 +1,28 @@
 import { APP_TIME_ZONE } from "@/lib/format";
 import { BOTAFOGO_PB, COMPETITIONS, sampleFixtures, sampleStandings } from "./sample";
-import type { SquadPlayer } from "./lineup";
+import { IS_SAMPLE_DATA } from "./mode";
 import type { Competition, CompetitionId, Fixture, FormResult, Standings, Team } from "./types";
 
 export type * from "./types";
-export { COMPETITIONS };
-
-/**
- * Enquanto for `true`, a área "Belo em campo" mostra dados inventados e avisa
- * o leitor disso em cada tela. Vira `false` quando a API-Football entrar: aí
- * `getFixtures` e `getStandings` passam a buscar a API no servidor, com a chave
- * guardada como segredo do Worker e a resposta em cache.
- */
-export const IS_SAMPLE_DATA = true;
+export { COMPETITIONS, IS_SAMPLE_DATA };
 
 /** Duração máxima de um jogo, com intervalo e acréscimos, para considerá-lo em andamento. */
 export const MATCH_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 export const COMPETITION_LIST: Competition[] = [COMPETITIONS.paraibano, COMPETITIONS["serie-c"]];
 
-/** Jogos do Belo na temporada, em ordem cronológica. */
+/**
+ * Jogos do Belo na temporada, em ordem cronológica. Com a API ligada (ver
+ * mode.ts), vêm da API-Football pelo servidor; o import é dinâmico para o
+ * código da API (e a chave) nunca entrar no pacote do navegador.
+ */
 export async function getFixtures(): Promise<Fixture[]> {
+  if (!IS_SAMPLE_DATA) return (await import("./api")).apiFixtures();
   return sampleFixtures().sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 }
 
 export async function getStandings(id: CompetitionId): Promise<Standings> {
+  if (!IS_SAMPLE_DATA) return (await import("./api")).apiStandings(id, await getFixtures());
   return sampleStandings(id);
 }
 

@@ -31,13 +31,19 @@ verdade, o conteúdo principal aparece em 0,1 a 0,2 s.
 
 - [ ] **Cliente aprova o preview** inteiro (home, mercado, calendário, tabela, escalação, painel). *cliente*
 - [ ] **API-Football contratada** (plano pago, ~7.500 consultas por dia). *cliente*
-- [ ] **Integração com a API feita**: chave como **segredo do Worker** (nunca com prefixo `NEXT_PUBLIC_`); ligas Paraibano `603`, Série C `75`, Botafogo-PB `1197`; respostas em cache por alguns minutos. *código*
-- [ ] **`IS_SAMPLE_DATA = false`** em `lib/football/index.ts`. *código*
-  Hoje, em produção, **toda página** mostra a etiqueta "exemplo" na barra do jogo, e calendário, tabela, escalação e mercado mostram o aviso "Dados de exemplo".
+- [x] **Integração com a API feita** (`lib/football/api/`): jogos, tabela, elenco, escalação do técnico e jogo ao vivo. Ligas Paraibano `603` e Série C `75`, Botafogo-PB `1197`. Testada contra uma API falsa com o mesmo formato de resposta; falta só a chave de verdade. *código*
+- [ ] **Ligar a API** (Cloudflare → Workers → este projeto → Settings → Variables), depois um novo deploy: *você*
+  - `API_FOOTBALL_KEY` como **Secret** (tipo "Secret", nunca "Text"; nunca com prefixo `NEXT_PUBLIC_`);
+  - `NEXT_PUBLIC_FOOTBALL_DATA` = `api` (tipo "Text").
+  Com isso somem o aviso "Dados de exemplo", a etiqueta "exemplo" da barra e o botão "Simular jogo ao vivo"; o elenco do "Monte sua escalação" passa a ser o da API.
   Confira depois do deploy: `curl -s https://SEU-DOMINIO/calendario | grep -c "Dados de exemplo"` deve dar `0`.
-- [ ] **Elenco real** no "Monte sua escalação" (vem da API; o do código é fictício). *código*
-- [ ] **Jogo ao vivo de verdade.** Hoje existe só a **simulação** (botão "Simular jogo ao vivo", que some sozinho quando `IS_SAMPLE_DATA` vira `false`). Com a API, o estado do jogo (placar, minuto, lances, estatísticas, escalação oficial) passa a vir dela, consultada uma vez por minuto no servidor e dividida entre todos os visitantes. A troca é em um lugar só: `useLiveState`, em `components/football/live/demo.ts`. Antes de prometer a linha do tempo e a escalação oficial para o **Paraibano**, conferir o que a API devolve para essa competição. *código*
-- [ ] **Escalação do técnico vinda da API** (`/fixtures/lineups`, sai cerca de uma hora antes do jogo). É ela que liga o aviso "Saiu a escalação" da home e o campo "Do técnico" na página do jogo. A troca é em `getOfficialLineup`, em `lib/football/official.ts`; com `IS_SAMPLE_DATA = false` e sem essa ligação, os dois simplesmente não aparecem (nunca mostram o time de exemplo). *código*
+  Para voltar aos dados de exemplo: apagar `NEXT_PUBLIC_FOOTBALL_DATA` e fazer novo deploy.
+- [ ] **Primeiro jogo real, conferir na página do jogo:** *você*
+  - **Laterais no lado certo** no campo "Do técnico". Se aparecerem trocados (LE no lugar do LD), virar `GRID_COLUMN_1_IS_LEFT` para `false` em `lib/football/api/map.ts`. É o único detalhe da API que não dá para calibrar sozinho.
+  - O que a API entrega para o **Paraibano**: em estaduais ela pode não ter estatísticas, lances ou escalação. O site se adapta (sem estatísticas, a aba some; sem escalação, o campo "Do técnico" e o aviso "Saiu a escalação" não aparecem), mas é bom saber antes de prometer ao leitor.
+- [ ] **Consumo da API no primeiro dia** (painel da API-Football): cada consulta fica guardada no servidor (jogos 15 min, tabela 30 min, elenco 12 h, ao vivo 30 s) e é dividida entre todos os visitantes; o esperado é bem abaixo do limite. Se estiver alto, avisar. *você*
+- [ ] **Posições do elenco** (opcional): a API só separa goleiro, defensor, meia e atacante. Para o montador sugerir laterais e volantes nas vagas certas, preencher `POSITION_OVERRIDES` em `lib/football/api/map.ts` com o id de cada um. *código*
+- [ ] **Outras competições** (Copa do Brasil, Copa do Nordeste): hoje o site mostra só Paraibano e Série C; jogos de outras ligas são ignorados. Para incluir, é um cadastro em `COMPETITIONS` (`lib/football/sample.ts`). *código, se o cliente quiser*
 - [ ] **Decisão, se a API atrasar:** esperar, ou lançar só com as notícias e esconder Calendário, Tabela, Escalação e Mercado. *você + cliente*
 
 ## 2. Banco de dados (Supabase)
@@ -73,7 +79,8 @@ As `NEXT_PUBLIC_*` entram **no build**: depois de mudar qualquer uma, faça um n
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | para anúncios | `ca-pub-...` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP`, `..._ARTICLE_BOTTOM`, `..._CATEGORY_BOTTOM`, `..._PUBLICACOES_BOTTOM` | para anúncios | Um bloco de anúncio por posição |
 | `VOTE_SALT` | recomendada | Texto aleatório secreto; sem ele vale um valor padrão público |
-| Chave da API-Football | **sim**, quando a API entrar | **Segredo** do Worker |
+| `API_FOOTBALL_KEY` | **sim**, quando a API entrar | Chave da API-Football. Tipo **Secret** do Worker |
+| `NEXT_PUBLIC_FOOTBALL_DATA` | **sim**, quando a API entrar | `api` liga os dados reais; sem ela, o site usa os de exemplo |
 
 - [ ] Todas as obrigatórias preenchidas e um novo deploy feito. *você*
 

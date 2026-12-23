@@ -32,6 +32,7 @@ export async function MatchdayBar() {
   return (
     <LiveSwap
       fixtureId={next.id}
+      kickoff={next.kickoff}
       live={
         <LiveBar
           fixture={{
@@ -40,6 +41,7 @@ export async function MatchdayBar() {
             away: next.away,
             beloSide: isBotafogo(next.home) ? "home" : "away",
             competition: `${competition.shortName} · ${next.round}`,
+            kickoff: next.kickoff,
           }}
         />
       }

@@ -1,11 +1,10 @@
 /**
  * Jogo ao vivo: o que as telas precisam saber enquanto a bola rola.
  *
- * Ainda não há fonte de dados ao vivo (a API-Football não foi contratada), então
- * este arquivo traz um JOGO SIMULADO: um roteiro de lances e um relógio. Ele
- * existe para a redação e o cliente verem a barra, o cartão e a página do jogo
- * funcionando antes da API. Quando a API entrar, o que muda é só quem produz o
- * `LiveState`; as telas continuam as mesmas.
+ * Os tipos valem para as duas fontes: a API-Football (lib/football/api/map.ts
+ * monta o `LiveState` a partir dela) e o JOGO SIMULADO deste arquivo, um roteiro
+ * de lances e um relógio para a redação e o cliente verem a barra, o cartão e a
+ * página do jogo funcionando com os dados de exemplo. As telas não sabem qual é.
  *
  * Tudo aqui é puro (sem navegador, sem servidor), por isso serve aos dois lados.
  */
@@ -45,7 +44,8 @@ export interface LiveState {
   score: [number, number];
   /** Lances já acontecidos, do mais antigo para o mais novo. */
   events: MatchEvent[];
-  stats: LiveStats;
+  /** Null quando a fonte não tem estatísticas deste jogo (comum em estaduais). */
+  stats: LiveStats | null;
 }
 
 export const PHASE_LABEL: Record<LivePhase, string> = {

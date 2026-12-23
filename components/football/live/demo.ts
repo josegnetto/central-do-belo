@@ -2,6 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { simulateLive, TOTAL, type LiveState, type Side } from "@/lib/football/live";
+import { IS_SAMPLE_DATA } from "@/lib/football/mode";
+import { useRealLiveState } from "./real";
 
 /**
  * Modo de demonstração do jogo ao vivo.
@@ -10,8 +12,8 @@ import { simulateLive, TOTAL, type LiveState, type Side } from "@/lib/football/l
  * localStorage dele): ninguém mais vê nada diferente, e as páginas continuam em
  * cache. A hora do jogo simulado anda sozinha enquanto a aba está aberta.
  *
- * Quando a API ao vivo existir, os componentes passam a ler o estado dela no
- * lugar deste (só `useLiveState` muda).
+ * Com a API ligada (ver lib/football/mode.ts), `useLiveState` lê o placar de
+ * verdade (real.ts) e a demonstração deixa de existir.
  */
 
 const KEY = "cdb:demo-ao-vivo";
@@ -108,13 +110,18 @@ export function useDemoClock(): DemoClock | null {
   }, [snapshot]);
 }
 
-/** O estado do jogo simulado, se a demonstração estiver ligada para este jogo. */
-export function useLiveState(fixtureId: number, beloSide: Side): LiveState | null {
+/**
+ * O estado ao vivo do jogo: o de verdade, com a API ligada; o simulado, se a
+ * demonstração estiver ligada para este jogo. Null quando não há jogo rolando.
+ */
+export function useLiveState(fixtureId: number, beloSide: Side, kickoff?: string): LiveState | null {
   const clock = useDemoClock();
-  return useMemo(() => {
-    if (!clock || clock.fixtureId !== fixtureId) return null;
+  const real = useRealLiveState(fixtureId, kickoff, !IS_SAMPLE_DATA);
+  const demo = useMemo(() => {
+    if (!IS_SAMPLE_DATA || !clock || clock.fixtureId !== fixtureId) return null;
     return simulateLive(beloSide, clock.elapsed);
   }, [clock, fixtureId, beloSide]);
+  return IS_SAMPLE_DATA ? demo : real;
 }
 
 /* -------------------------------- Controles ------------------------------- */
