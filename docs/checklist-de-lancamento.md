@@ -61,7 +61,7 @@ abertura animada, a mesma medição dá 88 a 95.
   ```
   Esperado: `true` nas três.
 - [ ] **Segurança dos votos e das capas:** rodar `supabase/conferir-seguranca.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. Confere que nenhuma regra deixa visitante ler ou gravar a tabela de votos, que a soma pública não mostra aparelho nem IP, e que o bucket `covers` existe, é público para leitura e só o painel envia arquivos. *você*
-- [ ] **Backups:** em Supabase → Database → Backups, ver se há cópias diárias. No plano gratuito, em geral não há backup automático; nesse caso, combinar uma cópia periódica (exportação pelo `supabase db dump`, que dá para automatizar de graça). *você*
+- [ ] **Backups:** o plano gratuito do Supabase não tem (conferido em 23/12/2026). Cópia diária criptografada pelo GitHub Actions: seguir **`docs/backup-do-banco.md`** (dois segredos no GitHub e o workflow no `main`) e conferir a primeira execução. *você*
 
 ## 3. Variáveis de ambiente (Cloudflare → Workers → este projeto → Settings → Variables)
 

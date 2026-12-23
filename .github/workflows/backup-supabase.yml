@@ -1,0 +1,66 @@
+# Cópia de segurança diária do banco do Supabase (o plano gratuito não tem backup).
+#
+# Roda toda madrugada e também à mão (Actions → "Backup do Supabase" → Run workflow).
+# Exporta papéis, estrutura e dados com a CLI do Supabase, junta tudo num arquivo
+# e o CRIPTOGRAFA antes de guardar: este repositório é público, e os arquivos
+# guardados pelo Actions podem ser baixados por qualquer conta do GitHub.
+# Sem a senha (segredo BACKUP_PASSPHRASE), a cópia não serve para ninguém.
+#
+# Configuração e como restaurar: docs/backup-do-banco.md
+name: Backup do Supabase
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # todo dia às 3h17 de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-supabase
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Conferir os segredos
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Cadastre os segredos SUPABASE_DB_URL e BACKUP_PASSPHRASE (ver docs/backup-do-banco.md)."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Exportar o banco
+        run: |
+          mkdir backup
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          ls -la backup
+
+      - name: Criptografar
+        run: |
+          name="central-do-belo-$(date -u +%Y-%m-%d)"
+          tar -czf - -C backup . \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") -o "$name.tar.gz.gpg"
+          rm -rf backup
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+          ls -la "$name.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ env.BACKUP_NAME }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
