@@ -13,6 +13,8 @@ const TONES = {
   deep: { bg: colors.redDeep, text: colors.white },
   ink: { bg: colors.ink, text: colors.white },
   plain: { bg: "transparent", text: colors.text2 },
+  /** Em cima do vidro. */
+  glass: { bg: colors.glassUp, text: colors.white },
 };
 export type ButtonTone = keyof typeof TONES;
 
@@ -29,7 +31,7 @@ interface Props {
 }
 
 export function Button({ label, onPress, tone = "white", height = 54, icon, disabled, style, accessibilityHint }: Props) {
-  const { bg, text } = disabled ? { bg: colors.up, text: "#8e8e95" } : TONES[tone];
+  const { bg, text } = disabled ? { bg: colors.glassUp, text: "#b4b4bb" } : TONES[tone];
   return (
     <Press
       onPress={onPress}

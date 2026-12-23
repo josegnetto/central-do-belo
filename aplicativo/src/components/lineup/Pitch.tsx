@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path } from "react-native-svg";
 import { Icon } from "@/components/ui/Icon";
 import { Press } from "@/components/ui/Press";
 import { Pop } from "@/components/ui/Reveal";
@@ -20,25 +20,30 @@ interface Props {
   marked?: readonly number[];
   /** Mais juntos, para um campinho pequeno. */
   compact?: boolean;
+  /** Só os jogadores: quem usa já pintou o campo atrás. */
+  bare?: boolean;
 }
 
 /** Campo com os onze. Serve para montar o time e para ver a escalação. */
-export function Pitch({ lineup, width, height, selected = null, onSelect, marked = [], compact }: Props) {
+export function Pitch({ lineup, width, height, selected = null, onSelect, marked = [], compact, bare }: Props) {
   const slots = FORMATIONS[lineup.formation];
   const dot = compact ? 34 : width < 330 ? 38 : 42;
   const box = width * 0.52;
   // Campo baixo: sobe todo mundo um pouco para o nome do goleiro caber.
   const lowest = Math.max(...slots.map((slot) => slot.y)) / 100;
-  const rise = height < 400 ? Math.min(0.955, (height - dot / 2 - 28) / (lowest * height)) : 1;
+  // Sem altura para os nomes, só os lugares em destaque ficam com etiqueta.
+  const dense = height < 250;
+  const rise = height < 400 ? Math.min(0.955, (height - dot / 2 - (dense ? 10 : 28)) / (lowest * height)) : 1;
   return (
-    <View style={[styles.pitch, { width, height }]}>
+    <View style={[!bare && styles.pitch, { width, height }]}>
+      {!bare && (
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         <Line x1={0} x2={width} y1={height / 2} y2={height / 2} stroke={colors.pitchLine} strokeWidth={1.5} />
         <Circle cx={width / 2} cy={height / 2} r={Math.min(46, width * 0.13)} stroke={colors.pitchLine} strokeWidth={1.5} fill="none" />
         <Path d={`M${(width - box) / 2} 0v${height * 0.105}a16 16 0 0 0 16 16h${box - 32}a16 16 0 0 0 16 -16v${-height * 0.105}`} stroke={colors.pitchLine} strokeWidth={1.5} fill="none" />
         <Path d={`M${(width - box) / 2} ${height}v${-height * 0.105}a16 16 0 0 1 16 -16h${box - 32}a16 16 0 0 1 16 16v${height * 0.105}`} stroke={colors.pitchLine} strokeWidth={1.5} fill="none" />
-        <Rect width={0} height={0} />
       </Svg>
+      )}
       {slots.map((slot, i) => {
         const shirt = lineup.picks[i];
         const player = shirt === null ? null : SQUAD.find((p) => p.number === shirt);
@@ -69,11 +74,13 @@ export function Pitch({ lineup, width, height, selected = null, onSelect, marked
                 </View>
               )}
             </View>
-            <View style={styles.tag}>
-              <T size={compact ? 10 : 11} weight={600} numberOfLines={1} maxFontSizeMultiplier={1}>
-                {player ? player.short : onSelect ? "Escolher" : "Falta"}
-              </T>
-            </View>
+            {(!dense || on || hot) && (
+              <View style={styles.tag}>
+                <T size={compact ? 10 : 11} weight={600} numberOfLines={1} maxFontSizeMultiplier={1}>
+                  {player ? player.short : onSelect ? "Escolher" : "Falta"}
+                </T>
+              </View>
+            )}
           </>
         );
         const label = player ? `${player.name}, ${POSITION_NAME[slot.position]}${lineup.captain === shirt ? ", capitão" : ""}` : `Lugar vazio, ${POSITION_NAME[slot.position]}`;

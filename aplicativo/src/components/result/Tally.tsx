@@ -1,136 +1,159 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
-import { StarGuide, type Mood } from "@/components/brand/StarGuide";
+import { ScorePanels } from "@/components/match/ScorePanels";
+import { useSpot, useStory } from "@/components/stories/room";
+import { Stories, type StoryPage } from "@/components/stories/Stories";
 import { Button } from "@/components/ui/Button";
-import { Card, Hairline } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
-import { Pop } from "@/components/ui/Reveal";
-import { Ring } from "@/components/ui/Ring";
-import { goBack, PushScreen } from "@/components/ui/Screen";
 import { Count } from "@/components/ui/Count";
+import { Headline, headlineHeight } from "@/components/ui/Headline";
+import { Pop } from "@/components/ui/Reveal";
+import { goBack } from "@/components/ui/Screen";
 import { Big, T } from "@/components/ui/Text";
+import { PointsMeter, type MeterState } from "@/components/warmup/PointsMeter";
+import { LIVE_EVENTS } from "@/lib/data";
 import { haptics } from "@/lib/haptics";
 import { MAX_PER_MATCH } from "@/lib/rules/points";
-import { scoreParts } from "@/lib/scoreParts";
+import { scoreParts, type ScorePart } from "@/lib/scoreParts";
 import { points } from "@/lib/words";
 import { app } from "@/state/app";
 import { useStore } from "@/state/createStore";
+import { todayMatch } from "@/state/fan";
 import { useLiveMatch } from "@/state/match";
+import { fitSize } from "@/theme/bebas";
 import { colors } from "@/theme/colors";
 
-const GOOD = ["Boa!", "Essa entrou.", "Acertou!", "Mais uma!"];
+const GOALS = LIVE_EVENTS.filter((e) => e.kind === "gol").map((e) => ({ team: e.team, player: e.title, shirt: e.shirt, minute: e.minute }));
 
-/** A contagem: uma conta por vez, com a soma subindo. Aparece uma vez por jogo. */
-export function Tally({ title, onDone }: { title: string; onDone: () => void }) {
+/** A contagem do jogo em stories: uma conta por página, com a soma subindo no pé. Aparece uma vez por jogo. */
+export function Tally({ onDone }: { onDone: () => void }) {
   const { score, facts } = useLiveMatch();
   const guess = useStore(app, (s) => s.guess);
-  const reduced = useReducedMotion();
   const parts = scoreParts(score, guess, facts);
-  const [shown, setShown] = useState(reduced ? parts.length : 0);
-  const done = shown >= parts.length;
+  const pages: StoryPage[] = [
+    { id: "apito", chapter: "Fim de jogo", icon: "play", color: colors.bg, beats: [3200], dock: "soma", content: <Whistle belo={facts.belo} rival={facts.rival} /> },
+    ...parts.map(
+      (part, i): StoryPage => ({
+        id: part.id, chapter: "Seus pontos", icon: "cup", beats: [2500], dock: "soma", content: <PartPage part={part} />,
+        color: part.got === 0 ? "#141417" : i % 2 ? colors.redDeep : colors.red,
+      }),
+    ),
+    { id: "total", chapter: "Seus pontos", icon: "cup", color: colors.red, dock: "total", content: <TotalPage total={score.total} /> },
+  ];
+  const docks = { soma: <SumDock parts={parts} />, total: <TotalDock parts={parts} onDone={onDone} /> };
+  return <Stories pages={pages} docks={docks} exit={{ label: "Pular a contagem", onPress: onDone }} onLeave={goBack} />;
+}
 
-  useEffect(() => {
-    if (done) return;
-    const timer = setTimeout(
-      () => {
-        haptics.tap();
-        setShown((n) => n + 1);
-      },
-      shown === 0 ? 1300 : 1150,
-    );
-    return () => clearTimeout(timer);
-  }, [done, shown]);
-  useEffect(() => {
-    if (done) haptics.win();
-  }, [done]);
-
-  const sum = parts.slice(0, shown).reduce((total, part) => total + part.got, 0);
-  const last = parts[shown - 1];
-  const [mood, text]: [Mood, string] = done
-    ? sum === MAX_PER_MATCH
-      ? ["surpresa", "26 de 26. Você acertou tudo!"]
-      : sum >= 15
-        ? ["feliz", `${points(sum)} em um jogo só. Mandou bem!`]
-        : sum > 0
-          ? ["pisca", `Mais ${points(sum)} para a sua conta.`]
-          : ["baixo", "Hoje não veio nada. No próximo jogo são mais 26."]
-    : !last
-      ? ["olha", "Apito final! Vamos somar os seus pontos."]
-      : last.got > 0
-        ? ["feliz", GOOD[shown - 1]]
-        : ["baixo", "Essa não veio. Segue o jogo."];
-
+const WHISTLE = ["Apito final"];
+function Whistle({ belo, rival }: { belo: number; rival: number }) {
+  const { width, height, top, bottom } = useStory();
+  const start = top + headlineHeight(WHISTLE, width - 40, 84) + 12 + 22 + 22;
   return (
-    <PushScreen
-      title={title}
-      back="close"
-      onBack={goBack}
-      gap={22}
-      footer={done ? <Button label="Ver onde eu fiquei" onPress={onDone} /> : <Button label="Pular a contagem" tone="up" onPress={() => setShown(parts.length)} />}
-    >
-      <View style={styles.guide}>
-        <StarGuide size={64} mood={mood} />
-        <T size={18} weight={600} leading={1.3} style={styles.speech} accessibilityLiveRegion="polite">
-          {text}
+    <>
+      <View style={[styles.head, { paddingTop: top, height: start }]}>
+        <Headline lines={WHISTLE} width={width - 40} max={84} />
+        <T size={16} color={colors.text2} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          Vamos somar os seus pontos.
         </T>
       </View>
-      <View style={styles.ring}>
-        <Ring size={184} stroke={13} progress={sum / MAX_PER_MATCH} duration={600}>
-          <Count size={74} value={sum} duration={500} />
-          <T size={16} weight={500} color={colors.text3} style={styles.of}>
-            {`de ${MAX_PER_MATCH}`}
-          </T>
-        </Ring>
+      <ScorePanels value={{ belo, rival }} rival={todayMatch.rival} width={width} height={height - start} covered={bottom} clock={{ label: "Fim", progress: 1 }} goals={GOALS} />
+    </>
+  );
+}
+
+/** Uma das quatro contas: o que você disse e quanto rendeu, em número de cartaz. */
+function PartPage({ part }: { part: ScorePart }) {
+  const { width, height, top, bottom, active } = useStory();
+  const hit = part.got > 0;
+  const text = hit ? `+${part.got}` : "0";
+  const max = height * 0.12;
+  const words = headlineHeight([part.title], width - 40, max) + 14 + 54;
+  const open = height - top - words - bottom - 24;
+  const size = Math.min(fitSize(text, width - 36, 900), open / 0.7);
+  useEffect(() => {
+    if (!active) return;
+    if (hit) haptics.thud();
+    else haptics.tick();
+  }, [active, hit]);
+  return (
+    <View style={[styles.part, { paddingTop: top, paddingBottom: bottom + 10 }]}>
+      <View style={styles.words}>
+        <Headline lines={[part.title]} width={width - 40} max={max} />
+        <T size={18} weight={600} leading={1.34} numberOfLines={2} maxFontSizeMultiplier={1.1}>
+          {part.detail}
+        </T>
       </View>
-      <Card padding={6} style={styles.list}>
-        {parts.map((part, i) => {
-          const open = i < shown;
-          const on = open && part.got > 0;
-          return (
-            <View key={part.id}>
-              {i > 0 && <Hairline style={styles.line} />}
-              <View style={styles.row} accessible accessibilityLabel={open ? `${part.title}, ${points(part.got)}. ${part.detail}` : `${part.title}, vale até ${points(part.max)}`}>
-                <View style={[styles.mark, on && styles.markOn]}>
-                  {open && (
-                    <Pop from={0.5}>
-                      <Icon name={on ? "check" : "minus"} size={17} stroke={2.7} color={on ? colors.white : colors.text3} />
-                    </Pop>
-                  )}
-                </View>
-                <View style={styles.text}>
-                  <T size={16} weight={600} color={open ? colors.white : colors.text3}>
-                    {part.title}
-                  </T>
-                  <T size={13.5} color={colors.text3}>
-                    {open ? part.detail : `Vale até ${points(part.max)}`}
-                  </T>
-                </View>
-                {open && (
-                  <Pop from={0.4}>
-                    <Big size={36} color={on ? colors.white : "#7b7b83"}>
-                      {on ? `+${part.got}` : "0"}
-                    </Big>
-                  </Pop>
-                )}
-              </View>
-            </View>
-          );
-        })}
-      </Card>
-    </PushScreen>
+      <View style={styles.number} accessible accessibilityLabel={points(part.got)}>
+        {active && (
+          <Pop from={0.55}>
+            <Big size={size} color={hit ? colors.white : "#3a3a40"} align="center">
+              {text}
+            </Big>
+          </Pop>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function TotalPage({ total }: { total: number }) {
+  const { width, height, top, bottom, active } = useStory();
+  const lines = total === MAX_PER_MATCH ? ["Acertou", "tudo!"] : total >= 15 ? ["Mandou", "bem!"] : total > 0 ? ["Já soma", "na conta"] : ["Hoje não", "veio nada"];
+  const max = height * 0.13;
+  const words = headlineHeight(lines, width - 40, max) + 14 + 26;
+  const open = height - top - words - bottom - 34;
+  const size = Math.min(fitSize("26", width - 60, 900), open / 0.7);
+  useEffect(() => {
+    if (active) haptics.win();
+  }, [active]);
+  return (
+    <View style={[styles.part, { paddingTop: top, paddingBottom: bottom + 10 }]}>
+      <View style={styles.words}>
+        <Headline lines={lines} width={width - 40} max={max} />
+        <T size={18} weight={600} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          {total > 0 ? `${points(total)} de ${MAX_PER_MATCH} neste jogo.` : `No próximo são mais ${MAX_PER_MATCH}.`}
+        </T>
+      </View>
+      <View style={styles.number}>{active && <Count size={size} value={total} from={0} duration={900} />}</View>
+    </View>
+  );
+}
+
+const stateOf = (part: ScorePart, open: boolean): MeterState => (!open ? "vazio" : part.got > 0 ? "ganho" : "zero");
+
+function Sum({ parts, shown }: { parts: ScorePart[]; shown: number }) {
+  const sum = parts.slice(0, shown).reduce((total, part) => total + part.got, 0);
+  return (
+    <View style={styles.sum}>
+      <View style={styles.total}>
+        <T size={16.5} weight={600} maxFontSizeMultiplier={1.15}>
+          Somando
+        </T>
+        <Count size={46} value={sum} duration={450} suffix=" pts" />
+      </View>
+      <PointsMeter states={parts.map((part, i) => stateOf(part, i < shown))} got={parts.map((part) => part.got)} height={38} labels />
+    </View>
+  );
+}
+
+function SumDock({ parts }: { parts: ScorePart[] }) {
+  const { at } = useSpot();
+  return <Sum parts={parts} shown={Math.min(parts.length, at)} />;
+}
+
+function TotalDock({ parts, onDone }: { parts: ScorePart[]; onDone: () => void }) {
+  return (
+    <View style={styles.sum}>
+      <PointsMeter states={parts.map((part) => stateOf(part, true))} got={parts.map((part) => part.got)} height={38} labels />
+      <Button label="Ver onde eu fiquei" onPress={onDone} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  guide: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 68 },
-  speech: { flex: 1 },
-  ring: { alignItems: "center", paddingVertical: 4 },
-  of: { marginTop: 10 },
-  list: { paddingHorizontal: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 68 },
-  mark: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.up, alignItems: "center", justifyContent: "center" },
-  markOn: { backgroundColor: colors.red },
-  text: { flex: 1, gap: 1 },
-  line: { marginLeft: 44 },
+  head: { paddingHorizontal: 20, gap: 12 },
+  part: { flex: 1 },
+  words: { paddingHorizontal: 20, gap: 14 },
+  number: { flex: 1, alignItems: "center", justifyContent: "center" },
+  sum: { gap: 13, paddingTop: 5 },
+  total: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 34, paddingHorizontal: 4 },
 });

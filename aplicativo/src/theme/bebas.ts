@@ -53,7 +53,7 @@ export function bebasWidth(text: string, size: number): number {
 }
 
 /** Maior tamanho, até `max`, em que todas as linhas cabem em `width`. */
-export function fitSize(lines: string | string[], width: number, max: number): number {
-  const widest = Math.max(...[lines].flat().map((line) => bebasWidth(line, 1)));
+export function fitSize(lines: string | readonly string[], width: number, max: number): number {
+  const widest = Math.max(...(typeof lines === "string" ? [lines] : lines).map((line) => bebasWidth(line, 1)));
   return widest > 0 ? Math.min(max, Math.floor(width / widest)) : max;
 }

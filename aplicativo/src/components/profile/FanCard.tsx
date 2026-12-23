@@ -1,61 +1,53 @@
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { PlayerArt } from "@/components/brand/PlayerArt";
-import { Star } from "@/components/brand/Star";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
 import { Count } from "@/components/ui/Count";
+import { Ring } from "@/components/ui/Ring";
 import { Big, T } from "@/components/ui/Text";
-import { useColumn } from "@/hooks/useColumn";
 import { SAMPLE_FAN } from "@/lib/data";
 import { ordinal, points } from "@/lib/words";
 import { useFan } from "@/state/fan";
-import { fitSize } from "@/theme/bebas";
 import { colors } from "@/theme/colors";
 
-/** A carteirinha: a camisa da pessoa, o nome e os números dela. */
+/** Quem é a pessoa na torcida: nome, nome de usuário e os três números dela. */
 export function FanCard() {
-  const { inner } = useColumn();
   const fan = useFan();
-  const art = Math.min(190, inner * 0.52);
-  const [first, ...rest] = fan.name.trim().split(/\s+/);
-  const lines = rest.length ? [first, rest[rest.length - 1]] : [first];
-  const size = fitSize(lines, inner - 20 - art * 0.78, 58);
   const stats = [
     { value: fan.points, label: fan.points === 1 ? "ponto" : "pontos", said: points(fan.points) },
     { value: fan.position, label: "no ranking", said: fan.position === null ? "Ainda fora do ranking" : `${ordinal(fan.position)} no ranking` },
     { value: fan.streak.count, label: fan.streak.count === 1 ? "jogo seguido" : "seguidos", said: `${fan.streak.count} jogos seguidos com palpite` },
   ];
   return (
-    <View style={styles.card}>
-      <View style={styles.top}>
-        <View style={styles.star} pointerEvents="none">
-          <Star size={280} tone="onRed" />
-        </View>
-        <View style={styles.art}>
-          <PlayerArt width={art} name={fan.shirtName} number={fan.number} shirt={colors.ink} collar={colors.red} ink="#ffffff" star />
-        </View>
-        <View style={styles.text}>
-          <View style={{ gap: size * 0.16 }} accessible accessibilityRole="header" accessibilityLabel={fan.name}>
-            {lines.map((line, i) => (
-              <Big key={i} size={size}>
-                {line}
-              </Big>
-            ))}
-          </View>
-          <T size={14} weight={600} leading={1.35}>
-            {`Na torcida desde\n${SAMPLE_FAN.since}`}
+    <View style={styles.box}>
+      <View style={styles.head}>
+        <Ring size={124} stroke={4} progress={1} duration={900}>
+          <Avatar name={fan.name} size={104} tone="deep" />
+        </Ring>
+        <View style={styles.names}>
+          <T size={28} weight={700} align="center" accessibilityRole="header" numberOfLines={1}>
+            {fan.name}
+          </T>
+          <T size={16} weight={600} color={colors.hot} align="center" numberOfLines={1}>
+            {`@${fan.username}`}
+          </T>
+          <T size={14.5} color={colors.text3} align="center" style={styles.since}>
+            {`Na torcida desde ${SAMPLE_FAN.since}`}
           </T>
         </View>
+        <Button label="Editar perfil" tone="card" height={44} onPress={() => router.push("/conta")} />
       </View>
       <View style={styles.stats}>
         {stats.map((stat, i) => (
           <View key={stat.label} style={[styles.stat, i > 0 && styles.divided]} accessible accessibilityLabel={stat.said}>
             {stat.value === null ? (
-              <Big size={40} color="#7b7b83">
+              <Big size={44} color="#7b7b83">
                 -
               </Big>
             ) : (
-              <Count size={40} value={stat.value} suffix={stat.label === "no ranking" ? "º" : ""} />
+              <Count size={44} value={stat.value} suffix={stat.label === "no ranking" ? "º" : ""} />
             )}
-            <T size={13} color={colors.text2} align="center" maxFontSizeMultiplier={1.15}>
+            <T size={13.5} color={colors.text2} align="center" maxFontSizeMultiplier={1.15}>
               {stat.label}
             </T>
           </View>
@@ -66,12 +58,11 @@ export function FanCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 36, overflow: "hidden", backgroundColor: colors.card },
-  top: { height: 206, backgroundColor: colors.red, overflow: "hidden" },
-  star: { position: "absolute", right: -78, top: -22 },
-  art: { position: "absolute", right: -4, bottom: -2 },
-  text: { flex: 1, padding: 20, justifyContent: "space-between" },
-  stats: { flexDirection: "row", paddingVertical: 18 },
+  box: { gap: 22, paddingTop: 6 },
+  head: { alignItems: "center", gap: 14 },
+  names: { gap: 2, alignSelf: "stretch" },
+  since: { paddingTop: 4 },
+  stats: { flexDirection: "row", paddingVertical: 20, backgroundColor: colors.card, borderRadius: 30 },
   stat: { flex: 1, alignItems: "center", gap: 10, paddingHorizontal: 4 },
   divided: { borderLeftWidth: 1, borderLeftColor: colors.hairline },
 });

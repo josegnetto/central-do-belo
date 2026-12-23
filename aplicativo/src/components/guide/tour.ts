@@ -1,4 +1,4 @@
-import type { Mood } from "@/components/brand/StarGuide";
+import type { IconName } from "@/components/ui/Icon";
 import { createStore } from "@/state/createStore";
 
 export interface TourStep {
@@ -6,7 +6,7 @@ export interface TourStep {
   target: string;
   title: string;
   text: string;
-  mood?: Mood;
+  icon: IconName;
   /** Curva do recorte. */
   radius?: number;
 }

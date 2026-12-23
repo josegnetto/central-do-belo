@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { StarSays } from "@/components/guide/StarSays";
 import { PointsBar } from "@/components/rules/PointsBar";
 import { WhatIfScore } from "@/components/rules/WhatIfScore";
 import { Accordion } from "@/components/ui/Accordion";
@@ -9,6 +8,7 @@ import { Card, CardTitle, Hairline } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Press } from "@/components/ui/Press";
 import { PushScreen } from "@/components/ui/Screen";
+import { Tip } from "@/components/ui/Tip";
 import { Big, T } from "@/components/ui/Text";
 import { MARKET_POINTS } from "@/lib/rules/points";
 import { STREAK_BONUS, STREAK_GOAL } from "@/lib/rules/streak";
@@ -32,7 +32,7 @@ const QUESTIONS = [
 export default function RulesScreen() {
   return (
     <PushScreen title="Como ganho pontos" footer={<Button label="Treinar no aquecimento" onPress={() => router.push("/aquecimento")} />}>
-      <StarSays mood="feliz">Cada jogo do Belo vale até 26 pontos. Toque nos blocos para ver de onde eles vêm.</StarSays>
+      <Tip icon="cup">Cada jogo do Belo vale até 26 pontos. Toque nos blocos para ver de onde eles vêm.</Tip>
       <Card>
         <PointsBar />
       </Card>

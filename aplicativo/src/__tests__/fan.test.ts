@@ -31,7 +31,7 @@ test("com 15 pontos falta 1 para empatar com Renan", () => {
 });
 
 test("quem acabou de chegar entra no ranking com o primeiro ponto", () => {
-  const fresh = { ...base, fan: "novo" as const, account: { name: "Ana", shirtName: "Ana", number: 12 } };
+  const fresh = { ...base, fan: "novo" as const, account: { name: "Ana Lima", username: "analima" } };
   const before = deriveFan(fresh);
   expect([before.points, before.position, before.rounds.length, before.streak.count]).toEqual([0, null, 0, 0]);
   expect(neighbors(before)).toEqual([]);

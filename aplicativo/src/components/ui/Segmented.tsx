@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { StyleSheet } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { colors } from "@/theme/colors";
+import { Glass } from "./Glass";
 import { Press } from "./Press";
 import { T } from "./Text";
 
@@ -10,27 +11,28 @@ interface Props<K extends string> {
   value: K;
   onChange: (id: K) => void;
   label: string;
+  /** Posição das páginas debaixo, para a pastilha andar junto com o dedo. */
+  pos?: SharedValue<number>;
 }
+export const SEGMENTED_HEIGHT = 50;
+const EDGE = 4;
 
 /** Abas dentro da página. A pastilha desliza até a escolhida. */
-export function Segmented<K extends string>({ options, value, onChange, label }: Props<K>) {
+export function Segmented<K extends string>({ options, value, onChange, label, pos }: Props<K>) {
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.id === value));
-  const item = width > 0 ? (width - 8) / options.length : 0;
-  const x = useSharedValue(index);
+  const item = width > 0 ? (width - EDGE * 2) / options.length : 0;
+  const own = useSharedValue(index);
+  const x = pos ?? own;
+  const last = options.length - 1;
 
   useEffect(() => {
-    x.set(withSpring(index, { duration: 380, dampingRatio: 0.85 }));
-  }, [index, x]);
+    if (!pos) own.set(withSpring(index, { duration: 380, dampingRatio: 0.85 }));
+  }, [index, own, pos]);
 
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() * item }] }));
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: Math.min(last, Math.max(0, x.get())) * item }] }));
   return (
-    <View
-      style={styles.box}
-      accessibilityRole="tablist"
-      accessibilityLabel={label}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-    >
+    <Glass radius={SEGMENTED_HEIGHT / 2} style={styles.box} accessibilityRole="tablist" accessibilityLabel={label} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       {item > 0 && <Animated.View style={[styles.thumb, { width: item }, thumb]} />}
       {options.map((option) => {
         const on = option.id === value;
@@ -44,18 +46,18 @@ export function Segmented<K extends string>({ options, value, onChange, label }:
             onPress={() => onChange(option.id)}
             style={styles.item}
           >
-            <T size={14} weight={600} color={on ? colors.white : colors.text3} align="center" numberOfLines={1} maxFontSizeMultiplier={1.15}>
+            <T size={14} weight={600} color={on ? colors.white : colors.text2} align="center" numberOfLines={1} maxFontSizeMultiplier={1.15}>
               {option.label}
             </T>
           </Press>
         );
       })}
-    </View>
+    </Glass>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { height: 48, borderRadius: 24, backgroundColor: colors.card, flexDirection: "row", padding: 4 },
-  item: { flex: 1, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  thumb: { position: "absolute", left: 4, top: 4, height: 40, borderRadius: 20, backgroundColor: colors.selected },
+  box: { height: SEGMENTED_HEIGHT, flexDirection: "row", padding: EDGE },
+  item: { flex: 1, height: SEGMENTED_HEIGHT - EDGE * 2, borderRadius: 21, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  thumb: { position: "absolute", left: EDGE, top: EDGE, height: SEGMENTED_HEIGHT - EDGE * 2, borderRadius: 21, backgroundColor: colors.glassUp, boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.18)" },
 });

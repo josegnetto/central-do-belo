@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { InfoHost } from "@/components/guide/InfoHost";
 import { TourHost } from "@/components/guide/TourHost";
 import { Opening } from "@/components/ui/Opening";
@@ -44,7 +45,7 @@ function App() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="light" />
-      <View style={styles.page}>
+      <GestureHandlerRootView style={styles.page}>
         <View style={styles.column}>
           <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
             <Stack.Screen name="index" options={{ animation: "none" }} />
@@ -56,7 +57,7 @@ function App() {
           <ToastHost />
           <Opening />
         </View>
-      </View>
+      </GestureHandlerRootView>
       <InfoHost />
     </ThemeProvider>
   );

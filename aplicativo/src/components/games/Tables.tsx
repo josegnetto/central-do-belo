@@ -2,7 +2,6 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 import { Crest } from "@/components/brand/Crest";
-import { StarGuide } from "@/components/brand/StarGuide";
 import { Button, Chip } from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { Press } from "@/components/ui/Press";
@@ -154,13 +153,13 @@ function SerieC() {
   const on = useStore(app, (s) => s.reminders.includes("seriec"));
   return (
     <Card style={styles.soon}>
-      <StarGuide size={92} mood="pisca" />
+      <Big size={112}>Abril</Big>
       <View style={styles.soonText}>
         <T size={22} weight={700} align="center">
-          Começa em abril
+          É quando começa a Série C
         </T>
         <T size={15} color={colors.text2} align="center" leading={1.4}>
-          Quando a Série C começar, a tabela aparece aqui com o Belo em destaque.
+          A tabela aparece aqui, com o Belo em destaque.
         </T>
       </View>
       <Button label={on ? "Aviso ligado" : "Me avise"} icon={on ? "check" : "bell"} tone={on ? "up" : "white"} style={styles.soonButton} onPress={() => remind("seriec", on, "Série C")} />

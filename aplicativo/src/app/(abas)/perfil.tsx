@@ -27,9 +27,8 @@ export default function ProfileScreen() {
   const { isNew } = useFan();
   const switches = useStore(app, (s) => s.switches);
   return (
-    <TabScreen id="perfil" title="Perfil" subtitle="Sua camisa, seus selos e os ajustes.">
+    <TabScreen id="perfil" title="Perfil" subtitle="Seus pontos, seus selos e os ajustes.">
       <FanCard />
-      <Button label="Trocar nome e número" icon="user" tone="card" height={50} onPress={() => router.push("/camisa")} />
       <Target id="conquistas">
         <Badges />
       </Target>

@@ -18,8 +18,7 @@ export interface FanView {
   /** O jogo de hoje é hoje mesmo. Falso só no dia seguinte. */
   matchday: boolean;
   name: string;
-  shirtName: string;
-  number: number;
+  username: string;
   rounds: PlayedRound[];
   points: number;
   /** Nulo enquanto a pessoa ainda não pontuou. */
@@ -73,8 +72,7 @@ export function deriveFan(state: Pick<AppState, "fan" | "account" | "moment" | "
     finished,
     matchday: state.moment !== "semjogo",
     name: account.name,
-    shirtName: account.shirtName,
-    number: account.number,
+    username: account.username,
     rounds,
     points,
     position,

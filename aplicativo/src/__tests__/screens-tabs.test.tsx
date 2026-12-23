@@ -1,5 +1,5 @@
-import { screen, waitFor } from "expo-router/testing-library";
-import type { AppState } from "@/state/app";
+import { fireEvent, screen, waitFor, within } from "expo-router/testing-library";
+import { app, type AppState } from "@/state/app";
 import { guess, open } from "@/testing/open";
 
 // O que tem que estar escrito em cada aba, para quem já joga e para quem acabou de chegar.
@@ -27,4 +27,29 @@ test("a simulação da tabela só existe no dia do jogo", async () => {
   await open("/jogos?aba=tabelas", { moment: "semjogo", guess });
   await waitFor(() => expect(screen.queryAllByText(/Os quatro primeiros/).length).toBeGreaterThan(0));
   expect(screen.queryByText(/E se hoje o Belo/)).toBeNull();
+});
+
+test("cada negociação do Mercado se responde e passa para a próxima", async () => {
+  await open("/mercado");
+  await fireEvent.press((await screen.findAllByText("Vem"))[0]);
+  expect(app.get().votes).toEqual({ leal: true });
+  await screen.findByLabelText("Rodrigo Leal, já respondido");
+  await fireEvent.press(await screen.findByText("Próximo"));
+  await waitFor(() => expect(screen.getByLabelText("Ítalo Dias")).toBeSelected());
+  // As que estão fora da vista não aparecem para o leitor de tela.
+  expect(screen.queryByText("Próximo")).toBeNull();
+});
+
+test("a contagem dos pontos passa como stories e termina no resultado", async () => {
+  await open("/depois-do-jogo", { moment: "depois", guess });
+  const { getByLabelText } = within(screen.root!);
+  for (let i = 0; i < 12 && !screen.queryByText("Ver onde eu fiquei"); i++) {
+    await fireEvent.press(getByLabelText("Passar"));
+    await screen.findAllByLabelText(/^Página \d+ de \d+$/);
+    // A página nova só vale depois que a anterior termina de sair.
+    await waitFor(() => expect(screen.queryByLabelText("Passar") ?? screen.queryByText("Ver onde eu fiquei")).toBeTruthy());
+  }
+  await fireEvent.press(await screen.findByText("Ver onde eu fiquei"));
+  await waitFor(() => expect(app.get().resultSeen).toBe(true));
+  expect(screen.queryAllByText(/Mostrar para Renan/).length).toBeGreaterThan(0);
 });

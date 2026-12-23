@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StarGuide, type Mood } from "@/components/brand/StarGuide";
 import { Pitch, POSITION_NAME } from "@/components/lineup/Pitch";
 import { Button } from "@/components/ui/Button";
 import { Press } from "@/components/ui/Press";
+import { dockBottom, ISLAND_HEIGHT, islandTop } from "@/components/ui/Island";
+import { Bar } from "@/components/ui/Ring";
 import { goBack, PushScreen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
 import { Big, T } from "@/components/ui/Text";
@@ -25,13 +26,17 @@ const firstEmpty = (lineup: Lineup) => {
   return i < 0 ? null : i;
 };
 
-/** Altura do que fica preso no pé: título, cartas e botão. */
-const FOOTER = 236;
-/** O que as cartas encolhem em celular baixo. */
+/** Altura da placa do pé: título, cartas e botão. */
+const FOOTER = 240;
+/** O que ela encolhe em celular baixo: cartas menores e sem o botão enquanto falta gente. */
 const CARD_TRIM = 28;
+const BUTTON = 66;
+/** Dica com a barra de quantos já entraram, e a faixa dos esquemas. */
+const HINT = 48;
+const SCHEMES = 62;
 
 export default function LineupScreen() {
-  const { inner, pad, height: screen } = useColumn();
+  const { inner, height: screen } = useColumn();
   const insets = useSafeAreaInsets();
   const [saved] = useState(() => app.get().lineup);
   const [draft, setDraft] = useState<Lineup>(() => saved ?? emptyLineup());
@@ -41,10 +46,12 @@ export default function LineupScreen() {
   const slot = selected === null ? null : FORMATIONS[draft.formation][selected];
   const current = selected === null ? null : draft.picks[selected];
   // O campo ocupa o que sobra entre o cabeçalho e a escolha, sem ficar achatado.
-  // Em celular baixo some a dica da estrela e as cartas encolhem.
+  // Em celular baixo some a dica, as cartas encolhem e o botão só entra com o time completo.
   const short = screen < 720;
-  const room = screen - insets.top - Math.max(insets.bottom, 18) - 64 - 48 - FOOTER - (short ? 26 - CARD_TRIM : 90);
-  const pitch = Math.round(Math.max(short ? 280 : 340, Math.min(inner * 1.17, room)));
+  const head = islandTop(insets.top) + ISLAND_HEIGHT + 12;
+  const foot = dockBottom(insets.bottom) + 16 + FOOTER - (short ? CARD_TRIM + BUTTON : 0);
+  const room = screen - head - foot - SCHEMES - (short ? 0 : HINT);
+  const pitch = Math.round(Math.max(short ? 264 : 322, Math.min(inner * 1.17, room)));
 
   const pick = (shirt: number) => {
     if (selected === null) return;
@@ -64,15 +71,17 @@ export default function LineupScreen() {
     goBack();
   };
 
+  // Primeiro quem está no lugar, depois quem está livre. Quem já joga em outro lugar vai para o fim.
+  const order = (shirt: number) => (shirt === current ? 0 : draft.picks.includes(shirt) ? 2 : 1);
   const choices = slot
-    ? SQUAD.filter((p) => p.position === slot.position).sort((a, b) => Number(draft.picks.includes(a.number)) - Number(draft.picks.includes(b.number)) || b.crowd - a.crowd)
+    ? SQUAD.filter((p) => p.position === slot.position).sort((a, b) => order(a.number) - order(b.number) || b.crowd - a.crowd)
     : [];
-  const [mood, hint]: [Mood, string] =
+  const hint =
     picked === 0
-      ? ["olha", "Quem você acha que começa jogando? Escolha embaixo e veja no campo."]
+      ? "Quem você acha que começa jogando?"
       : missing > 0
-        ? ["olha", `${missing === 1 ? "Falta 1" : `Faltam ${missing}`}. Cada titular que você acertar vale 1 ponto.`]
-        : ["feliz", "Time completo, vale até 11 pontos. Toque em alguém para trocar."];
+        ? `${missing === 1 ? "Falta 1" : `Faltam ${missing}`}. Cada acerto vale 1 ponto.`
+        : "Time completo, vale até 11 pontos.";
 
   return (
     <PushScreen
@@ -105,7 +114,7 @@ export default function LineupScreen() {
             {picked === 0 ? (
               <Button
                 label="Time da torcida"
-                tone="up"
+                tone="glass"
                 height={40}
                 accessibilityHint="Preenche com os mais escalados"
                 onPress={() => {
@@ -122,12 +131,12 @@ export default function LineupScreen() {
                   </T>
                 </Press>
               ) : (
-                <Button label="Fazer capitão" tone="up" height={40} onPress={() => setDraft({ ...draft, captain: current })} />
+                <Button label="Fazer capitão" tone="glass" height={40} onPress={() => setDraft({ ...draft, captain: current })} />
               ))
             )}
           </View>
           {slot ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -pad }} contentContainerStyle={[styles.cards, { paddingHorizontal: pad }]}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.cards}>
               {choices.map((p) => {
                 const here = current === p.number;
                 const used = !here && draft.picks.includes(p.number);
@@ -160,20 +169,22 @@ export default function LineupScreen() {
           ) : (
             <View style={[styles.idle, short && styles.idleShort]}>
               <T size={15} color={colors.text2} leading={1.4}>
-                Toque num jogador do campo para trocar ou para fazer capitão. Quando gostar do time, é só salvar.
+                {short ? "Toque num jogador para trocar ou fazer capitão." : "Toque num jogador do campo para trocar ou para fazer capitão. Quando gostar do time, é só salvar."}
               </T>
             </View>
           )}
-          <Button label={missing > 0 ? count(missing, "jogador falta", "jogadores faltam") : "Salvar meu time"} disabled={missing > 0} onPress={save} />
+          {!(short && missing > 0) && (
+            <Button label={missing > 0 ? count(missing, "jogador falta", "jogadores faltam") : "Salvar meu time"} disabled={missing > 0} onPress={save} />
+          )}
         </View>
       }
     >
       {!short && (
         <View style={styles.hint}>
-          <StarGuide size={50} mood={mood} />
-          <T size={15} weight={500} color={colors.text2} leading={1.35} style={styles.hintText}>
+          <T size={15} weight={500} color={colors.text2} numberOfLines={1} maxFontSizeMultiplier={1.1}>
             {hint}
           </T>
+          <Bar progress={picked / STARTERS} height={8} duration={400} fromZero={false} />
         </View>
       )}
       <Segmented
@@ -192,18 +203,19 @@ export default function LineupScreen() {
 }
 
 const styles = StyleSheet.create({
-  clear: { minHeight: 44, paddingHorizontal: 6, justifyContent: "center" },
+  clear: { minHeight: 44, paddingHorizontal: 10, justifyContent: "center" },
   footer: { gap: 12 },
-  hint: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 },
-  hintText: { flex: 1 },
-  idle: { minHeight: 102, justifyContent: "center" },
-  pickerHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 40 },
+  hint: { gap: 10, paddingHorizontal: 4 },
+  idle: { minHeight: 102, justifyContent: "center", paddingHorizontal: 6 },
+  pickerHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, minHeight: 40, paddingLeft: 6 },
   pickerTitle: { flexShrink: 1 },
   captainOn: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, justifyContent: "center", backgroundColor: colors.red },
-  cards: { gap: 8 },
-  card: { width: 94, minHeight: 102, borderRadius: 24, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 6 },
+  // A fileira vai de borda a borda da placa.
+  strip: { marginHorizontal: -10 },
+  cards: { gap: 8, paddingHorizontal: 10 },
+  card: { width: 94, minHeight: 102, borderRadius: 24, backgroundColor: colors.glassUp, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 6 },
   cardShort: { minHeight: 102 - CARD_TRIM, gap: 9 },
-  idleShort: { minHeight: 102 - CARD_TRIM },
+  idleShort: { minHeight: 0, paddingBottom: 4 },
   cardOn: { backgroundColor: colors.red },
   cardText: { gap: 1, alignSelf: "stretch" },
 });

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Movements } from "@/components/market/Movements";
 import { Squad } from "@/components/market/Squad";
 import { TabScreen } from "@/components/ui/Screen";
-import { Segmented } from "@/components/ui/Segmented";
+import { Tabbed } from "@/components/ui/Tabbed";
 
 const TABS = [
   { id: "movimentacoes", label: "Movimentações" },
@@ -20,8 +20,13 @@ export default function MarketScreen() {
   const tab: Tab = aba && aba in WHAT ? aba : "movimentacoes";
   return (
     <TabScreen id="mercado" title="Mercado" subtitle={WHAT[tab]}>
-      <Segmented label="Parte do Mercado" options={TABS} value={tab} onChange={(id) => router.setParams({ aba: id })} />
-      {tab === "movimentacoes" ? <Movements /> : <Squad />}
+      <Tabbed
+        label="Parte do Mercado"
+        options={TABS}
+        value={tab}
+        onChange={(id) => router.setParams({ aba: id })}
+        panels={{ movimentacoes: <Movements />, elenco: <Squad /> }}
+      />
     </TabScreen>
   );
 }

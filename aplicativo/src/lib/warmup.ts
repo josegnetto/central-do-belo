@@ -44,9 +44,8 @@ export interface Beat {
   facts: MatchFacts;
   goals: Goal[];
   score: Score;
-  /** O que a estrela diz nesse momento. */
+  /** O que aparece escrito nesse momento. */
   text: string;
-  mood: "olha" | "feliz" | "surpresa" | "baixo";
   /** Quanto o relógio leva para correr até este lance, em milésimos. */
   run: number;
   /** Quanto tempo fica na tela, em milésimos. */
@@ -85,7 +84,6 @@ export function warmupMatch(guess: Guess, starters: readonly number[]): Beat[] {
       facts,
       goals,
       score,
-      mood: "feliz",
       run: 0,
       hold: 2800,
       text: `Saiu a escalação! Seus 11 começam jogando e já valem 11.${score.winner ? " E está empatado, como você disse." : ""}`,
@@ -109,10 +107,10 @@ export function warmupMatch(guess: Guess, starters: readonly number[]): Beat[] {
             ? "Assim, os 5 de quem ganha não entram."
             : "";
     score = now;
-    beats.push({ minute, facts, goals, score, mood: team === "belo" ? "feliz" : "baixo", run, hold, text: [what, so].filter(Boolean).join(" ") });
+    beats.push({ minute, facts, goals, score, run, hold, text: [what, so].filter(Boolean).join(" ") });
   });
 
-  beats.push({ minute: 90, facts, goals, score, mood: "feliz", run, hold: 0, text: `Fim! ${score.total} pontos, o máximo de um jogo. No treino sempre dá certo, viu?` });
+  beats.push({ minute: 90, facts, goals, score, run, hold: 0, text: `Fim! ${score.total} pontos, o máximo de um jogo. No treino sempre dá certo, viu?` });
   return beats;
 }
 

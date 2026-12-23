@@ -2,7 +2,7 @@ import type { Curve } from "@/lib/rules/ranking";
 import type { PlayedRound, RankedFan } from "@/lib/types";
 
 /** Torcedor de exemplo, com três rodadas jogadas. É quem aparece nas telas aprovadas. */
-export const SAMPLE_FAN = { name: "João Pereira", shirtName: "João", number: 8, since: "janeiro de 2027" };
+export const SAMPLE_FAN = { name: "João Pereira", username: "joaopereira", since: "janeiro de 2027" };
 export const SAMPLE_POSITION = 128;
 
 /** Lugar esperado do torcedor de exemplo para cada total de pontos no jogo de hoje. */

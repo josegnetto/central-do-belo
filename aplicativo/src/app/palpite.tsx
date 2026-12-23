@@ -1,214 +1,222 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { StarGuide } from "@/components/brand/StarGuide";
-import { DemoStrip } from "@/components/home/DemoStrip";
-import { Question } from "@/components/guess/Question";
-import { ScorerPicker } from "@/components/guess/ScorerPicker";
+import { ScorerTiles } from "@/components/guess/ScorerTiles";
 import { Ticket } from "@/components/guess/Ticket";
-import { MiniPitch } from "@/components/lineup/Pitch";
-import { ScoreStepper, type DraftScore } from "@/components/match/ScoreStepper";
+import { DemoStrip } from "@/components/home/DemoStrip";
+import { ScorePanels, type DraftScore } from "@/components/match/ScorePanels";
+import { useSpot, useStory } from "@/components/stories/room";
+import { Stories, type StoryPage } from "@/components/stories/Stories";
 import { Button } from "@/components/ui/Button";
-import { Card, Hairline } from "@/components/ui/Card";
+import { Headline, headlineHeight } from "@/components/ui/Headline";
+import { Icon } from "@/components/ui/Icon";
 import { Press } from "@/components/ui/Press";
-import { Reveal } from "@/components/ui/Reveal";
-import { goBack, PushScreen } from "@/components/ui/Screen";
+import { goBack } from "@/components/ui/Screen";
 import { Big, T } from "@/components/ui/Text";
 import { useCountdown } from "@/hooks/useClock";
 import { CROWD_SCORES, TEAMS } from "@/lib/data";
 import { hour } from "@/lib/dates";
-import { haptics } from "@/lib/haptics";
 import { countPicks } from "@/lib/rules/lineup";
-import { describeResult, EXACT_SCORE_TOTAL, outcome, POINTS, scoreline, STARTERS, type Guess } from "@/lib/rules/points";
-import { count } from "@/lib/words";
+import { EXACT_SCORE_TOTAL, POINTS, scoreline, STARTERS, type Guess } from "@/lib/rules/points";
 import { actions, app } from "@/state/app";
+import { useStore } from "@/state/createStore";
 import { todayMatch } from "@/state/fan";
 import { explain } from "@/state/info";
 import { colors } from "@/theme/colors";
-import { useStore } from "@/state/createStore";
 
 const RIVAL = TEAMS[todayMatch.rival].short;
-const OTHER = { 1: "Se o Belo vencer por outro placar", 0: "Se empatar com outro placar", [-1]: "Se o Belo perder por outro placar" } as const;
 
+/** O palpite do jogo, em três páginas: placar, primeiro gol e o bilhete lacrado. */
 export default function GuessScreen() {
   const saved = useStore(app, (s) => s.guess);
-  const lineup = useStore(app, (s) => s.lineup);
-  const closes = useCountdown(todayMatch.date);
   const [score, setScore] = useState<DraftScore>({ belo: saved?.belo ?? null, rival: saved?.rival ?? null });
   const [scorer, setScorer] = useState<number | null>(typeof saved?.first === "number" ? saved.first : null);
-  const [sealed, setSealed] = useState(false);
+  const { belo, rival } = score;
+  const scored = belo !== null && rival !== null;
+  const first: Guess["first"] | null = belo === 0 ? "ninguem" : scorer;
+  const guess = scored && first !== null ? { belo, rival, first } : null;
 
-  if (sealed && saved) return <Sealed guess={saved} onEdit={() => setSealed(false)} />;
-
-  const hasScore = score.belo !== null && score.rival !== null;
-  const first: Guess["first"] | null = score.belo === 0 ? "ninguem" : scorer;
-  const ready = hasScore && first !== null;
-  const picks = countPicks(lineup);
-
-  const confirm = () => {
-    if (score.belo === null || score.rival === null || first === null) return;
-    actions.sealGuess({ belo: score.belo, rival: score.rival, first });
-    setSealed(true);
+  const pages: StoryPage[] = [
+    { id: "placar", chapter: "Placar", icon: "ball", color: colors.bg, ready: scored, dock: "placar", content: <ScorePage value={score} onChange={setScore} /> },
+    {
+      id: "gol", chapter: "Primeiro gol", icon: "ball", color: colors.red, ready: guess !== null, dock: "gol",
+      onPass: () => guess && actions.sealGuess(guess),
+      content: belo === 0 ? <NobodyPage /> : <ScorerPage value={scorer} onChange={setScorer} />,
+    },
+    { id: "lacrado", chapter: "Lacrado", icon: "lock", color: colors.bg, dock: "lacrado", content: <SealedPage guess={saved ?? guess} /> },
+  ];
+  const docks = {
+    placar: <ScoreDock value={score} onChange={setScore} />,
+    gol: <ScorerDock ready={guess !== null} />,
+    lacrado: <SealedDock />,
   };
+  return <Stories pages={pages} docks={docks} exit={{ label: "Fechar", onPress: goBack, close: true }} onLeave={goBack} />;
+}
 
+const ASK = ["Quanto vai ser?"];
+function ScorePage({ value, onChange }: { value: DraftScore; onChange: (v: DraftScore) => void }) {
+  const { width, height, top, bottom } = useStory();
+  const closes = useCountdown(todayMatch.date);
+  const max = height < 700 ? 58 : 80;
+  const start = top + headlineHeight(ASK, width - 40, max) + 12 + 22 + 20;
   return (
-    <PushScreen
-      title="Seu palpite"
-      subtitle={`Fecha em ${closes}`}
-      gap={20}
-      footer={
-        <Button
-          label={!hasScore ? "Escolha o placar" : first === null ? "Falta o primeiro gol" : `Confirmar ${describeResult(score.belo!, score.rival!)}`}
-          disabled={!ready}
-          onPress={confirm}
-        />
-      }
-    >
-      <Question number={1} title="Quanto vai ser?" worth="Até 10 pontos" done={hasScore}>
-        <ScoreStepper value={score} onChange={setScore} rival={todayMatch.rival} />
-        {hasScore ? (
-          <Reveal>
-            <Card padding={0} style={styles.worth}>
-              <Worth text={`Se der ${scoreline(score.belo!, score.rival!)}`} value={EXACT_SCORE_TOTAL} strong />
-              <Hairline style={styles.line} />
-              <Worth text={OTHER[outcome(score.belo!, score.rival!)]} value={POINTS.winner} />
-            </Card>
-          </Reveal>
-        ) : (
-          <T size={15} color={colors.text2} align="center" leading={1.4}>
-            Toque no + para dar gols a cada time.
-          </T>
-        )}
-        <View style={styles.crowd}>
-          <T size={15} weight={600} color={colors.text2}>
-            A torcida está indo de
-          </T>
-          <View style={styles.crowdRow}>
-            {CROWD_SCORES.map((c) => {
-              const on = c.belo === score.belo && c.rival === score.rival;
-              return (
-                <Press
-                  key={`${c.belo}${c.rival}`}
-                  feel="tick"
-                  onPress={() => setScore({ belo: c.belo, rival: c.rival })}
-                  accessibilityLabel={`${scoreline(c.belo, c.rival)}, ${c.share}% da torcida`}
-                  accessibilityState={{ selected: on }}
-                  style={[styles.crowdItem, on && styles.crowdOn]}
-                >
-                  <Big size={30}>{`${c.belo}-${c.rival}`}</Big>
-                  <T size={13} weight={600} color={colors.text2} maxFontSizeMultiplier={1.1}>{`${c.share}%`}</T>
-                </Press>
-              );
-            })}
-          </View>
-        </View>
-      </Question>
-
-      <Question number={2} title="Quem faz o primeiro gol?" worth="5 pontos, só vale gol do Belo" done={first !== null} topic="primeirogol">
-        {score.belo === 0 ? (
-          <Card style={styles.nobody}>
-            <T size={16} weight={600}>
-              Ninguém, porque você disse Belo 0
-            </T>
-            <T size={14} color={colors.text2} leading={1.4}>
-              Se o Belo passar em branco, os 5 pontos são seus do mesmo jeito.
-            </T>
-          </Card>
-        ) : (
-          <ScorerPicker value={scorer} onChange={setScorer} />
-        )}
-      </Question>
-
-      <Question number={3} title="Quem começa jogando?" worth="1 ponto por acerto, até 11" done={picks === STARTERS}>
-        <Card padding={14} style={styles.team}>
-          <MiniPitch lineup={lineup} size={52} />
-          <View style={styles.teamText}>
-            <T size={16} weight={600}>
-              {picks === STARTERS ? `Seu time, ${lineup!.formation}` : picks > 0 ? count(STARTERS - picks, "jogador ainda falta", "jogadores ainda faltam") : "Você ainda não montou"}
-            </T>
-            <T size={14} color={colors.text3} leading={1.35}>
-              {picks === STARTERS ? "Já enviado" : "Dá para fazer depois do placar"}
-            </T>
-          </View>
-          <Button label={picks === STARTERS ? "Editar" : "Montar"} tone="up" height={44} onPress={() => router.push("/escalacao")} />
-        </Card>
-      </Question>
-    </PushScreen>
+    <>
+      <View style={[styles.head, { paddingTop: top, height: start }]}>
+        <Headline lines={ASK} width={width - 40} max={max} />
+        <T size={15.5} color={colors.text2} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          {width < 350 ? `Fecha em ${closes}.` : `Belo × ${RIVAL}, hoje. Fecha em ${closes}.`}
+        </T>
+      </View>
+      <ScorePanels value={value} onChange={onChange} rival={todayMatch.rival} width={width} height={height - start} covered={bottom} />
+    </>
   );
 }
 
-function Worth({ text, value, strong }: { text: string; value: number; strong?: boolean }) {
+/** O que a torcida escolheu, para quem quer ir junto, e o quanto vale. */
+function ScoreDock({ value, onChange }: { value: DraftScore; onChange: (v: DraftScore) => void }) {
+  const { next } = useSpot();
+  const ready = value.belo !== null && value.rival !== null;
   return (
-    <View style={styles.worthRow} accessible accessibilityLabel={`${text}, ${value} pontos`}>
-      <T size={15} weight={strong ? 600 : 500} color={strong ? colors.white : colors.text2} style={styles.worthText}>
-        {text}
-      </T>
-      <Big size={30} color={strong ? colors.white : colors.text2}>{`+${value}`}</Big>
+    <View style={styles.dock}>
+      <View style={styles.crowdHead}>
+        <T size={14.5} weight={500} color={colors.text2} maxFontSizeMultiplier={1.1}>
+          A torcida vai de
+        </T>
+        <T size={14.5} weight={600} maxFontSizeMultiplier={1.1}>
+          {`Cravar vale ${EXACT_SCORE_TOTAL}`}
+        </T>
+      </View>
+      <View style={styles.crowd}>
+        {CROWD_SCORES.map((c) => {
+          const on = c.belo === value.belo && c.rival === value.rival;
+          return (
+            <Press
+              key={`${c.belo}${c.rival}`}
+              feel="tick"
+              onPress={() => onChange({ belo: c.belo, rival: c.rival })}
+              accessibilityLabel={`${scoreline(c.belo, c.rival)}, ${c.share}% da torcida`}
+              accessibilityState={{ selected: on }}
+              style={[styles.crowdItem, on && styles.crowdOn]}
+            >
+              <Big size={28} color={on ? colors.ink : colors.white}>{`${c.belo}-${c.rival}`}</Big>
+              <T size={13} weight={600} color={on ? colors.ink2 : colors.text2} maxFontSizeMultiplier={1.1}>{`${c.share}%`}</T>
+            </Press>
+          );
+        })}
+      </View>
+      <Button label={ready ? "Próximo" : "Toque num lado para pôr gol"} disabled={!ready} onPress={next} />
     </View>
   );
 }
 
-/** Depois de confirmar: o bilhete carimbado e o que dá para fazer em seguida. */
-function Sealed({ guess, onEdit }: { guess: Guess; onEdit: () => void }) {
+const FIRST = ["Quem abre", "o placar?"];
+function ScorerPage({ value, onChange }: { value: number | null; onChange: (shirt: number) => void }) {
+  const { width, height, top, bottom } = useStory();
+  const max = height * 0.115;
+  const start = top + headlineHeight(FIRST, width - 40, max) + 24;
+  return (
+    <>
+      <View style={[styles.head, { paddingTop: top, height: start }]}>
+        <Headline lines={FIRST} width={width - 40} max={max} />
+      </View>
+      <View style={styles.tiles}>
+        <ScorerTiles value={value} onChange={onChange} height={height - start - bottom} />
+      </View>
+    </>
+  );
+}
+
+const NOBODY = ["Ninguém", "do Belo"];
+/** Quem disse Belo 0 já respondeu quem faz o primeiro gol. */
+function NobodyPage() {
+  const { width, height, top, bottom } = useStory();
+  return (
+    <View style={[styles.nobody, { paddingTop: top, paddingBottom: bottom }]}>
+      <Headline lines={NOBODY} width={width - 40} max={height * 0.16} />
+      <T size={19} weight={500} leading={1.38}>
+        Você disse que o Belo não marca. Se for assim mesmo, os 5 pontos do primeiro gol também são seus.
+      </T>
+      <View style={styles.zero}>
+        <Big size={Math.min(width * 0.9, (height - top - bottom) * 0.62)} color={colors.redDeep}>
+          0
+        </Big>
+      </View>
+    </View>
+  );
+}
+
+function ScorerDock({ ready }: { ready: boolean }) {
+  const { next } = useSpot();
+  return (
+    <View style={styles.dock}>
+      <Press onPress={() => explain("primeirogol")} accessibilityLabel="Entender o primeiro gol" style={styles.rule}>
+        <T size={15} weight={500} color={colors.text2} style={styles.grow} maxFontSizeMultiplier={1.15}>
+          {`Vale ${POINTS.first} pontos. Só conta gol do Belo.`}
+        </T>
+        <Icon name="question" size={20} color={colors.text2} />
+      </Press>
+      <Button label={ready ? "Lacrar meu palpite" : "Escolha uma camisa"} icon={ready ? "lock" : undefined} disabled={!ready} onPress={next} />
+    </View>
+  );
+}
+
+const DONE = ["Palpite dado!"];
+function SealedPage({ guess }: { guess: Guess | null }) {
+  const { width, height, top, bottom, active } = useStory();
+  const lineup = useStore(app, (s) => s.lineup);
+  if (!guess) return null;
+  // Celular baixo: fica o bilhete, que diz o principal. O resto sai.
+  const room = height - top - bottom;
+  const max = height * 0.11;
+  const told = room >= 350;
+  const demo = room >= 540;
+  const words = headlineHeight(DONE, width - 40, max) + (told ? 12 + 48 : 0);
+  return (
+    <View style={[styles.sealed, { paddingTop: top, paddingBottom: bottom }]}>
+      <View style={styles.words}>
+        <Headline lines={DONE} width={width - 40} max={max} />
+        {told && (
+          <T size={16.5} color={colors.text2} leading={1.4} maxFontSizeMultiplier={1.15}>
+            {`Ninguém vê até ${hour(todayMatch.date)}. Até lá, você pode trocar.`}
+          </T>
+        )}
+      </View>
+      <View style={styles.ticket}>{active && <Ticket guess={guess} lineup={lineup} rival={RIVAL} room={room - words - 14 - (demo ? 100 : 0)} />}</View>
+      {demo && <DemoStrip />}
+    </View>
+  );
+}
+
+function SealedDock() {
+  const { go } = useSpot();
   const lineup = useStore(app, (s) => s.lineup);
   const complete = countPicks(lineup) === STARTERS;
   return (
-    <PushScreen
-      title="Palpite lacrado"
-      back="close"
-      onBack={goBack}
-      gap={20}
-      footer={
-        <View style={styles.sealedFooter}>
-          {complete ? <Button label="Voltar ao Início" onPress={goBack} /> : <Button label="Montar meu time, vale 11" onPress={() => router.replace("/escalacao")} />}
-          <Button label="Trocar palpite" tone="plain" height={44} onPress={onEdit} />
-        </View>
-      }
-    >
-      <Ticket guess={guess} lineup={lineup} rival={RIVAL} />
-      <Reveal delay={900} style={styles.sealedText}>
-        <StarGuide size={72} mood="feliz" />
-        <View style={styles.sealedCopy}>
-          <T size={18} weight={700}>
-            {`Ninguém vê até ${hour(todayMatch.date)}`}
-          </T>
-          <T size={15} color={colors.text2} leading={1.4}>
-            Até lá, você pode trocar. Depois que a bola rola, não muda mais.
-          </T>
-          <Press
-            onPress={() => {
-              haptics.tick();
-              explain("lacrado");
-            }}
-            accessibilityLabel="Entender o palpite lacrado"
-            hitSlop={8}
-            style={styles.more}
-          >
-            <T size={15} weight={600} color={colors.hot}>
-              Por que fica lacrado?
-            </T>
-          </Press>
-        </View>
-      </Reveal>
-      <DemoStrip />
-    </PushScreen>
+    <View style={styles.dockTight}>
+      {complete ? <Button label="Voltar ao Início" onPress={goBack} /> : <Button label="Montar meu time, vale 11" onPress={() => router.replace("/escalacao")} />}
+      <View style={styles.pair}>
+        <Button label="Trocar palpite" tone="plain" height={44} style={styles.grow} onPress={() => go(0)} />
+        <Button label="Por que lacrado?" tone="plain" height={44} style={styles.grow} onPress={() => explain("lacrado")} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  worth: { borderRadius: 24 },
-  worthRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 18, minHeight: 52 },
-  worthText: { flex: 1 },
-  line: { marginHorizontal: 18 },
-  crowd: { gap: 10, paddingTop: 4 },
-  crowdRow: { flexDirection: "row", gap: 8 },
-  crowdItem: { flex: 1, minHeight: 56, borderRadius: 22, backgroundColor: colors.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderWidth: 2, borderColor: "transparent" },
-  crowdOn: { borderColor: colors.hot },
-  nobody: { gap: 6 },
-  team: { flexDirection: "row", alignItems: "center", gap: 12 },
-  teamText: { flex: 1, gap: 1 },
-  sealedFooter: { gap: 4 },
-  sealedText: { flexDirection: "row", alignItems: "center", gap: 14 },
-  sealedCopy: { flex: 1, gap: 4 },
-  more: { minHeight: 32, justifyContent: "center", alignSelf: "flex-start" },
+  grow: { flex: 1 },
+  head: { paddingHorizontal: 20, gap: 12 },
+  tiles: { paddingHorizontal: 12 },
+  dock: { gap: 12 },
+  dockTight: { gap: 4, marginBottom: -4 },
+  pair: { flexDirection: "row" },
+  crowdHead: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingHorizontal: 4, paddingTop: 3 },
+  crowd: { flexDirection: "row", gap: 8 },
+  crowdItem: { flex: 1, minHeight: 50, borderRadius: 25, backgroundColor: colors.glassUp, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  crowdOn: { backgroundColor: colors.white },
+  rule: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 34, paddingHorizontal: 6 },
+  nobody: { flex: 1, paddingHorizontal: 20, gap: 16 },
+  zero: { flex: 1, alignItems: "center", justifyContent: "center" },
+  sealed: { flex: 1, paddingHorizontal: 14, gap: 14 },
+  words: { gap: 12, paddingHorizontal: 6 },
+  ticket: { flex: 1, justifyContent: "center" },
 });

@@ -15,7 +15,7 @@ export default function TabsLayout() {
     <Tabs
       backBehavior="initialRoute"
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}
+      screenOptions={{ headerShown: false, animation: "shift", sceneStyle: { backgroundColor: colors.bg } }}
     >
       <Tabs.Screen name="inicio" />
       <Tabs.Screen name="jogos" />

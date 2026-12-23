@@ -19,6 +19,11 @@ export const colors = {
   soft: "rgba(255,90,78,0.18)",
   badge: "#2a0f0d",
 
+  /** Em cima do vidro: botão, bolinha, aba escolhida. */
+  glassUp: "rgba(255,255,255,0.14)",
+  /** Filete de luz na borda do vidro. */
+  edge: "rgba(255,255,255,0.17)",
+
   white: "#ffffff",
   /** Texto de apoio. */
   text2: "#d1d1d6",

@@ -1,6 +1,5 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { StarGuide } from "@/components/brand/StarGuide";
 import { Avatar } from "@/components/ui/Avatar";
 import { Pill } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -23,7 +22,9 @@ export function ChaseCards() {
   if (fan.position === null || !rival) {
     return (
       <Press sink={0.98} onPress={open} style={styles.wide} accessibilityLabel="Ver o ranking da torcida">
-        <StarGuide size={64} mood="pisca" />
+        <View style={styles.wideIcon}>
+          <Icon name="cup" size={24} filled />
+        </View>
         <View style={styles.wideText}>
           <T size={17} weight={700}>
             Você entra no ranking com o primeiro ponto
@@ -81,6 +82,7 @@ export function ChaseCards() {
 }
 
 const styles = StyleSheet.create({
+  wideIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
   pair: { flexDirection: "row", gap: 12 },
   card: { flex: 1, backgroundColor: colors.card, borderRadius: 28, padding: 16, gap: 12 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 32 },

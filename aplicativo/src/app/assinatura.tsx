@@ -54,7 +54,7 @@ export default function PlanScreen() {
     setOpen(true);
   };
   const start = () => {
-    const account = app.get().account ?? { name: "Torcida", shirtName: "Torcida", number: 12 };
+    const account = app.get().account ?? { name: "Torcida do Belo", username: "torcida.belo" };
     actions.enterAsNew(account);
     if (router.canDismiss()) router.dismissAll();
     router.replace("/inicio");
@@ -64,7 +64,6 @@ export default function PlanScreen() {
     <>
       <PushScreen
         form
-        title=""
         right={
           <Press
             onPress={() => showToast({ icon: "replay", title: "Versão de teste", text: "Restaurar compra passa a funcionar quando o app estiver na loja." })}
@@ -94,7 +93,7 @@ export default function PlanScreen() {
           <View style={styles.head}>
             {free >= 800 && (
               <View style={styles.tile}>
-                <Star size={48} />
+                <Star size={38} />
               </View>
             )}
             <Big size={fitSize(title, inner - 30, 74)} align="center" accessibilityRole="header">
@@ -154,12 +153,12 @@ const Link = ({ label, onPress }: { label: string; onPress: () => void }) => (
 const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   restore: { minHeight: 44, justifyContent: "center" },
-  page: { flexGrow: 1, justifyContent: "space-evenly", gap: 18 },
-  head: { alignItems: "center", gap: 20 },
+  page: { flexGrow: 1, justifyContent: "space-evenly", gap: 14 },
+  head: { alignItems: "center", gap: 18 },
   tile: {
-    width: 76,
-    height: 76,
-    borderRadius: 21,
+    width: 64,
+    height: 64,
+    borderRadius: 19,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.14)",
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
   perk: {
     flexBasis: "46%",
     flexGrow: 1,
-    minHeight: 76,
+    minHeight: 70,
     borderRadius: 24,
     backgroundColor: colors.card,
     justifyContent: "center",
@@ -179,7 +178,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   perkLow: { minHeight: 62, gap: 6, paddingVertical: 9 },
-  timeline: { backgroundColor: colors.card, borderRadius: 30, padding: 18, gap: 16 },
+  timeline: { backgroundColor: colors.card, borderRadius: 30, padding: 16, gap: 14 },
   moment: { flexDirection: "row", alignItems: "center", gap: 14 },
   dot: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
   link: { position: "absolute", left: 19, top: -20, width: 4, height: 24, backgroundColor: colors.red },

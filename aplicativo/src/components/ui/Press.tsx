@@ -16,7 +16,7 @@ interface Props extends Omit<PressableProps, "style"> {
  * Tudo que se toca no app: encolhe um pouco, vibra e, no teclado, mostra um
  * contorno. Alvo de toque de pelo menos 44 pontos fica por conta de quem usa.
  */
-export function Press({ style, sink = 0.96, feel = "tap", onPress, onPressIn, onPressOut, disabled, ...rest }: Props) {
+export function Press({ style, sink = 0.96, feel = "tap", onPress, onPressIn, onPressOut, disabled, accessibilityState, ...rest }: Props) {
   const scale = useSharedValue(1);
   const [focused, setFocused] = useState(false);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -25,6 +25,7 @@ export function Press({ style, sink = 0.96, feel = "tap", onPress, onPressIn, on
       accessibilityRole="button"
       disabled={disabled}
       {...rest}
+      {...(Platform.OS === "web" ? ariaOf(rest.accessibilityRole, accessibilityState) : { accessibilityState })}
       onPress={(event) => {
         if (feel !== "none") haptics[feel]();
         onPress?.(event);
@@ -42,6 +43,14 @@ export function Press({ style, sink = 0.96, feel = "tap", onPress, onPressIn, on
       style={[style, focused && styles.focus, animated]}
     />
   );
+}
+
+/** O navegador não entende accessibilityState: cada papel tem o seu atributo. */
+function ariaOf(role: PressableProps["accessibilityRole"], state: PressableProps["accessibilityState"]): object {
+  if (!state) return {};
+  const { selected, checked, expanded } = state;
+  const picked = role === "tab" || role === "menuitem" ? { "aria-selected": selected } : { "aria-pressed": selected };
+  return { ...(selected !== undefined && picked), ...(checked !== undefined && { "aria-checked": checked }), ...(expanded !== undefined && { "aria-expanded": expanded }) };
 }
 
 /** No navegador, o contorno só aparece para quem anda com a tecla Tab. */

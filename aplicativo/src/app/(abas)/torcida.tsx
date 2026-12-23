@@ -2,9 +2,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Friends } from "@/components/fans/Friends";
 import { Overall } from "@/components/fans/Overall";
 import { Rounds } from "@/components/fans/Rounds";
-import { Target } from "@/components/guide/Target";
 import { TabScreen } from "@/components/ui/Screen";
-import { Segmented } from "@/components/ui/Segmented";
+import { Tabbed } from "@/components/ui/Tabbed";
 
 const TABS = [
   { id: "geral", label: "Geral" },
@@ -24,12 +23,18 @@ export default function FansScreen() {
   const tab: Tab = aba && aba in WHAT ? aba : "geral";
   return (
     <TabScreen id="torcida" title="Torcida" subtitle={WHAT[tab]}>
-      <Target id="abas-torcida">
-        <Segmented label="Tipo de ranking" options={TABS} value={tab} onChange={(id) => router.setParams({ aba: id, rodada: undefined })} />
-      </Target>
-      {tab === "geral" && <Overall />}
-      {tab === "rodada" && <Rounds key={rodada} wanted={rodada ? Number(rodada) : undefined} />}
-      {tab === "amigos" && <Friends />}
+      <Tabbed
+        label="Tipo de ranking"
+        target="abas-torcida"
+        options={TABS}
+        value={tab}
+        onChange={(id) => router.setParams({ aba: id, rodada: undefined })}
+        panels={{
+          geral: <Overall />,
+          rodada: <Rounds key={rodada} wanted={rodada ? Number(rodada) : undefined} />,
+          amigos: <Friends />,
+        }}
+      />
     </TabScreen>
   );
 }

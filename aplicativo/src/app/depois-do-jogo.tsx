@@ -47,7 +47,6 @@ export default function AfterMatch() {
   if (fan.played && !state.resultSeen) {
     return (
       <Tally
-        title={title}
         onDone={() => {
           setFresh(true);
           actions.seeResult();

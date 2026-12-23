@@ -2,6 +2,7 @@ import { crowdLineup, type Lineup } from "@/lib/rules/lineup";
 import type { Guess } from "@/lib/rules/points";
 import { SAMPLE_FAN, SQUAD } from "@/lib/data";
 import { storage } from "@/lib/storage";
+import { suggestUsernames } from "@/lib/username";
 import { createStore } from "./createStore";
 
 /**
@@ -13,7 +14,7 @@ export type Moment = "antes" | "aovivo" | "depois" | "semjogo";
 export interface AppState {
   /** fora: ainda não entrou. novo: conta criada agora. exemplo: João Pereira, com três rodadas. */
   fan: "fora" | "novo" | "exemplo";
-  account: { name: string; shirtName: string; number: number } | null;
+  account: { name: string; username: string } | null;
   warmupDone: boolean;
   moment: Moment;
   /** Palpite já lacrado. */
@@ -58,7 +59,15 @@ let saving: ReturnType<typeof setTimeout> | undefined;
 /** Lê o que ficou guardado e passa a guardar cada mudança. */
 export async function hydrate(): Promise<void> {
   const saved = await storage.get<Partial<AppState>>(KEY);
-  if (saved) app.set({ ...saved, moment: saved.moment === "aovivo" ? "antes" : (saved.moment ?? "antes") });
+  if (saved) {
+    const { account } = saved;
+    app.set({
+      ...saved,
+      moment: saved.moment === "aovivo" ? "antes" : (saved.moment ?? "antes"),
+      // Conta guardada antes de existir nome de usuário: ele sai do nome.
+      account: account && !account.username ? { name: account.name, username: suggestUsernames(account.name)[0] } : (account ?? null),
+    });
+  }
   app.subscribe(() => {
     clearTimeout(saving);
     saving = setTimeout(() => storage.set(KEY, app.get()), 200);

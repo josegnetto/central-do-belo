@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { BackHandler, Platform, StyleSheet, View, type HostInstance } from "react-native";
+import { BackHandler, Platform, StyleSheet, View, type HostInstance, type ViewProps } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { StarGuide } from "@/components/brand/StarGuide";
 import { Button } from "@/components/ui/Button";
+import { Glass, GlassTarget } from "@/components/ui/Glass";
+import { Icon } from "@/components/ui/Icon";
 import { Press } from "@/components/ui/Press";
 import { Reveal } from "@/components/ui/Reveal";
 import { T } from "@/components/ui/Text";
 import { useTween } from "@/hooks/useTween";
 import { actions } from "@/state/app";
+import { scene } from "@/state/scene";
 import { showToast } from "@/state/toast";
 import { colors } from "@/theme/colors";
 import { TOUR_IDS } from "@/lib/tours";
@@ -40,6 +43,7 @@ function TourOverlay({ id }: { id: string }) {
   const index = useStore(tour, (s) => s.index);
   const scroller = useStore(tour, (s) => s.scroller);
   const step = steps[index];
+  const target = useStore(scene, (s) => s.target);
   const host = useRef<HostInstance>(null);
   const [frame, setFrame] = useState({ width: 0, height: 0 });
   const [hole, setHole] = useState<Rect | null>(null);
@@ -116,34 +120,38 @@ function TourOverlay({ id }: { id: string }) {
       {hole && step && <Spot hole={hole} radius={step.radius ?? 32} frame={frame} />}
       {hole && step && (
         <Bubble frame={frame} hole={hole} top={insets.top + 12} bottom={Math.max(insets.bottom, 14)}>
-          <Reveal key={index} y={8} style={styles.bubble}>
-            <View style={styles.row}>
-              <StarGuide size={64} mood={step.mood ?? "olha"} />
-              <View style={styles.text}>
-                <T size={17} weight={700}>
-                  {step.title}
-                </T>
-                <T size={15} color={colors.text2} leading={1.38}>
-                  {step.text}
-                </T>
-              </View>
-            </View>
-            <View style={styles.foot}>
-              <View style={styles.dots} accessibilityLabel={`Passo ${index + 1} de ${steps.length}`}>
-                {steps.map((s, i) => (
-                  <View key={s.target + i} style={[styles.dot, i === index && styles.dotOn]} />
-                ))}
-              </View>
-              {!last && (
-                <Press onPress={skip} accessibilityLabel="Pular o guia" style={styles.skip} hitSlop={4}>
-                  <T size={15} weight={600} color={colors.text3}>
-                    Pular
+          <GlassTarget value={target}>
+            <Glass radius={32} style={styles.bubble}>
+              <Reveal key={index} y={8} style={styles.row}>
+                <View style={styles.icon}>
+                  <Icon name={step.icon} size={22} />
+                </View>
+                <View style={styles.text}>
+                  <T size={17} weight={700}>
+                    {step.title}
                   </T>
-                </Press>
-              )}
-              <Button label={last ? "Entendi" : "Próximo"} height={44} onPress={next} />
-            </View>
-          </Reveal>
+                  <T size={15} color={colors.text2} leading={1.38}>
+                    {step.text}
+                  </T>
+                </View>
+              </Reveal>
+              <View style={styles.foot}>
+                <View style={styles.dots} accessibilityLabel={`Passo ${index + 1} de ${steps.length}`}>
+                  {steps.map((s, i) => (
+                    <View key={s.target + i} style={[styles.dot, i === index && styles.dotOn]} />
+                  ))}
+                </View>
+                {!last && (
+                  <Press onPress={skip} accessibilityLabel="Pular o guia" style={styles.skip} hitSlop={4}>
+                    <T size={15} weight={600} color={colors.text3}>
+                      Pular
+                    </T>
+                  </Press>
+                )}
+                <Button label={last ? "Entendi" : "Próximo"} height={44} onPress={next} />
+              </View>
+            </Glass>
+          </GlassTarget>
         </Bubble>
       )}
     </View>
@@ -159,7 +167,7 @@ function Spot({ hole, radius, frame }: { hole: Rect; radius: number; frame: { wi
   return (
     <Reveal y={0} style={StyleSheet.absoluteFill}>
       <Svg width={frame.width} height={frame.height}>
-        <Path d={`M0 0h${frame.width}v${frame.height}h${-frame.width}z${shape}`} fill="#000000" fillOpacity={0.82} fillRule="evenodd" />
+        <Path d={`M0 0h${frame.width}v${frame.height}h${-frame.width}z${shape}`} fill="#000000" fillOpacity={0.62} fillRule="evenodd" />
         <Path d={shape} fill="none" stroke="#ffffff" strokeOpacity={0.55} strokeWidth={2} />
       </Svg>
     </Reveal>
@@ -173,16 +181,32 @@ function Bubble({ hole, frame, top, bottom, children }: { hole: Rect; frame: { h
   const above = hole.y - 14 - height;
   const y = below + height <= frame.height - bottom ? below : above >= top ? above : frame.height - bottom - height;
   return (
-    <View style={[styles.place, { top: y }]} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <Slide y={y} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {children}
-    </View>
+    </Slide>
+  );
+}
+
+/** O balão escorrega de um passo para o outro, junto com o recorte. */
+function Slide({ y, children, onLayout }: { y: number; children: React.ReactNode; onLayout: ViewProps["onLayout"] }) {
+  const reduced = useReducedMotion();
+  const top = useSharedValue(y);
+  useEffect(() => {
+    top.set(reduced ? y : withSpring(y, { duration: 420, dampingRatio: 0.9 }));
+  }, [y, reduced, top]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: top.get() }] }));
+  return (
+    <Animated.View style={[styles.place, style]} onLayout={onLayout}>
+      {children}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  place: { position: "absolute", left: 14, right: 14 },
-  bubble: { backgroundColor: "#2b2b30", borderRadius: 28, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", padding: 16, gap: 12 },
-  row: { flexDirection: "row", gap: 12, alignItems: "center" },
+  place: { position: "absolute", left: 10, right: 10, top: 0 },
+  bubble: { padding: 14, gap: 12 },
+  row: { flexDirection: "row", gap: 13, paddingTop: 2, paddingHorizontal: 2 },
+  icon: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.red, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 4 },
   foot: { flexDirection: "row", alignItems: "center", gap: 6 },
   dots: { flex: 1, flexDirection: "row", gap: 6, paddingLeft: 4 },

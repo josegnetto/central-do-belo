@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { StarGuide } from "@/components/brand/StarGuide";
 import { ShareSheet } from "@/components/result/ShareSheet";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +20,7 @@ import { showToast } from "@/state/toast";
 import { colors } from "@/theme/colors";
 import { RankRow } from "./RankRow";
 
+const CREW = [{ name: "Bia", tone: "white" }, { name: "Você", tone: "red" }, { name: "Renan", tone: "grey" }] as const;
 const INVITE = `Bora disputar quem acerta mais no jogo do Belo? Entra na ${GROUP_NAME}, lá na Central do Belo. O código é SOMBRA.`;
 
 /** O ranking só da turma. Quem acabou de chegar ainda não tem uma. */
@@ -34,7 +34,13 @@ export function Friends() {
     return (
       <>
         <Card style={styles.empty}>
-          <StarGuide size={96} mood="pisca" />
+          <View style={styles.crew} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden>
+            {CREW.map((friend, i) => (
+              <View key={friend.name} style={[styles.crewOne, { marginLeft: i ? -14 : 0, zIndex: i === 1 ? 2 : 1 }]}>
+                <Avatar name={friend.name} size={i === 1 ? 84 : 66} tone={friend.tone} />
+              </View>
+            ))}
+          </View>
           <View style={styles.emptyText}>
             <T size={22} weight={700} align="center">
               Com a turma é mais gostoso
@@ -194,6 +200,8 @@ function Duel({ rival }: { rival: Friend }) {
 }
 
 const styles = StyleSheet.create({
+  crew: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  crewOne: { borderRadius: 60, borderWidth: 4, borderColor: colors.card },
   grow: { flex: 1 },
   shrink: { flexShrink: 1 },
   empty: { alignItems: "center", gap: 20, paddingTop: 26 },

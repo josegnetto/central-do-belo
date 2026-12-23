@@ -37,3 +37,16 @@ export function Pop({ children, delay = 0, from = 0.4, style }: { children: Reac
   }));
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;
 }
+
+/** Aviso que cai de cima e assenta. Só mexe no lugar, para o vidro continuar embaçando. */
+export function Drop({ children, delay = 0, from = -46, style }: { children: ReactNode; delay?: number; from?: number; style?: StyleProp<ViewStyle> }) {
+  const reduced = useReducedMotion();
+  const t = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    t.set(withDelay(delay, withSpring(1, { duration: 640, dampingRatio: 0.62 })));
+  }, [delay, t]);
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - t.get()) * from }, { scale: Math.max(0, Math.min(1, t.get() * 1.4)) * (0.8 + 0.2 * t.get()) }],
+  }));
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}

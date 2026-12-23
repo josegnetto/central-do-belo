@@ -49,7 +49,7 @@ export function TestPanel() {
           label={isSample ? "Ver como quem acabou de chegar" : "Ver como João, com 3 rodadas"}
           detail={isSample ? "Zero ponto e tudo por fazer" : "58 pontos, em 128º"}
           onPress={() => {
-            if (isSample) actions.enterAsNew({ name: "Visitante", shirtName: "Belo", number: 12 });
+            if (isSample) actions.enterAsNew({ name: "Alex Lima", username: "alexlima" });
             else actions.enterAsSample();
             router.push("/inicio");
             showToast({ icon: "user", title: isSample ? "Agora você acabou de chegar" : "Agora você é João Pereira" });

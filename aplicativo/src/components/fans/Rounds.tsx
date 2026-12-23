@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { StarSays } from "@/components/guide/StarSays";
 import { Button } from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { Press } from "@/components/ui/Press";
 import { Big, T } from "@/components/ui/Text";
+import { Tip } from "@/components/ui/Tip";
 import { MATCHES, TEAMS, TOTAL_FANS } from "@/lib/data";
 import { hour } from "@/lib/dates";
 import { MAX_PER_MATCH, STARTERS } from "@/lib/rules/points";
@@ -104,11 +104,9 @@ export function Rounds({ wanted }: { wanted?: number }) {
 function Today() {
   const step = useNextStep();
   return (
-    <>
-      <StarSays mood="olha" action={step ? <Button label={step.label} height={44} onPress={step.go} /> : undefined}>
-        {`A rodada de hoje começa às ${hour(todayMatch.date)}, com todo mundo no zero. Quem fizer mais pontos neste jogo lidera a lista.`}
-      </StarSays>
-    </>
+    <Tip icon="play" action={step ? <Button label={step.label} height={48} onPress={step.go} /> : undefined}>
+      {`A rodada de hoje começa às ${hour(todayMatch.date)}, com todo mundo no zero. Quem fizer mais pontos neste jogo lidera a lista.`}
+    </Tip>
   );
 }
 
