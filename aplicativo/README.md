@@ -14,6 +14,14 @@ npx expo start
 
 Abra o app **Expo Go** no celular e leia o código que aparece na tela. No computador, a tecla `w` abre no navegador.
 
+## Mostrar por um link
+
+```bash
+npm run previa
+```
+
+Monta em `dist/previa` a versão que abre no navegador do celular, sem instalar nada. Para mostrar a alguém, hospede a pasta inteira. É só uma prévia: nas lojas entra a versão de iPhone e de Android.
+
 ## O que é de verdade e o que é de exemplo
 
 Esta é a primeira etapa: todas as telas, as regras de pontos e o tutorial funcionam. O que depende de servidor ainda é simulado.
