@@ -28,7 +28,8 @@ export function Pitch({ lineup, width, height, selected = null, onSelect, marked
   const dot = compact ? 34 : width < 330 ? 38 : 42;
   const box = width * 0.52;
   // Campo baixo: sobe todo mundo um pouco para o nome do goleiro caber.
-  const rise = height < 400 ? 0.955 : 1;
+  const lowest = Math.max(...slots.map((slot) => slot.y)) / 100;
+  const rise = height < 400 ? Math.min(0.955, (height - dot / 2 - 28) / (lowest * height)) : 1;
   return (
     <View style={[styles.pitch, { width, height }]}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>

@@ -93,20 +93,22 @@ export function Scoreboard({ belo, rival, rivalCode, goals = [], center, progres
 }
 
 function Compact({ belo, rival, rivalCode, center }: { belo: number; rival: number; rivalCode: string; center: string }) {
-  const { column } = useColumn();
+  const { inner } = useColumn();
   const name = TEAMS[rivalCode].short;
-  // Em tela estreita, nome comprido viraria reticências: ficam só os escudos.
-  const names = column >= 360 || name.length <= 5;
+  // O que sobra para o nome, sem o escudo, o número e o círculo do meio. Se ele não
+  // couber inteiro, ficam só os escudos.
+  const room = (inner - 6) / 2 - 95 - 27 * String(rival).length;
+  const names = name.length * 9.2 <= room;
   return (
     <View style={styles.row} accessible accessibilityLabel={`Belo ${belo}, ${TEAMS[rivalCode].short} ${rival}. ${center}`}>
-      <View style={[styles.mini, { backgroundColor: colors.red, paddingRight: 38 }]}>
+      <View style={[styles.mini, { backgroundColor: colors.red, paddingRight: 34 }]}>
         <Crest code="BOT" size={32} />
         <T size={16} weight={700} style={styles.grow}>
           {names ? "Belo" : ""}
         </T>
         <Big size={60}>{belo}</Big>
       </View>
-      <View style={[styles.mini, { backgroundColor: colors.light, paddingLeft: 38 }]}>
+      <View style={[styles.mini, { backgroundColor: colors.light, paddingLeft: 34 }]}>
         <Big size={60} color={colors.ink}>
           {rival}
         </Big>
