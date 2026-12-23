@@ -12,9 +12,12 @@ const OUT = "dist/previa";
 rmSync(OUT, { recursive: true, force: true });
 execFileSync("npx", ["expo", "export", "--platform", "web", "--output-dir", OUT], { stdio: "inherit" });
 
-const dir = join(OUT, "_expo/static/js/web");
-// O sinal de mais no nome do arquivo não passa em toda hospedagem.
-const safe = (name) => name.replace("+", "");
+const dir = join(OUT, "js");
+renameSync(join(OUT, "_expo/static/js/web"), dir);
+rmSync(join(OUT, "_expo"), { recursive: true });
+// Nome começando com sublinhado ou sinal de mais não passa em toda hospedagem.
+const safe = (name) => name.replace(/^[_+]+/, "");
+const script = (_, name) => `./js/${safe(name)}`;
 /**
  * Os dois lugares em que o Expo Router lê o endereço da página: ao abrir e ao
  * voltar. Aqui eles leem o caminho guardado pelo app (ver `__caminho` no index).
@@ -25,8 +28,7 @@ const ROUTER = [
 ];
 for (const name of readdirSync(dir)) {
   let code = readFileSync(join(dir, name), "utf8")
-    .replaceAll('"/_expo/static/js/web/+', '"/_expo/static/js/web/')
-    .replaceAll('"/_expo/', '"./_expo/')
+    .replace(/(?<=")\/_expo\/static\/js\/web\/([^"]+)(?=")/g, script)
     .replaceAll('"/assets/', '"./assets/');
   for (const place of ROUTER) {
     place.found += code.match(place.from)?.length ?? 0;
@@ -39,7 +41,7 @@ if (ROUTER.some((place) => place.found !== 1)) {
   throw new Error("O Expo Router mudou o jeito de ler o endereço. Ajuste a lista ROUTER deste arquivo.");
 }
 const exported = readFileSync(join(OUT, "index.html"), "utf8");
-const scripts = [...exported.matchAll(/<script src="\/([^"]+)"/g)].map((m) => `./${m[1]}`);
+const scripts = [...exported.matchAll(/<script src="\/_expo\/static\/js\/web\/([^"]+)"/g)].map((m) => script(...m));
 if (scripts.length === 0) throw new Error("Não achei os scripts no index.html exportado.");
 rmSync(join(OUT, "metadata.json"), { force: true });
 rmSync(join(OUT, "favicon.ico"), { force: true });
