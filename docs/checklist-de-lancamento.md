@@ -22,7 +22,7 @@ paga; *código* = precisa de uma mudança no repositório.
 | `robots.txt`, `sitemap.xml`, `ads.txt` | Ok (o sitemap inclui `/mercado`, `/calendario`, `/tabela`, `/escalacao`) |
 | Cabeçalhos de segurança | `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` em todas as respostas |
 | Integração com a API-Football | Testada contra uma API falsa no mesmo formato: todas as telas com os dados dela, placar ao vivo, e **nenhuma consulta extra** ao navegar por mais 7 páginas; com a API fora do ar, nenhuma página quebra |
-| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **~3,2 MB comprimidos** (ver o item "Tamanho do Worker" na seção 7) |
+| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **~2,4 MB comprimidos** (limite do plano gratuito: 3 MB) |
 
 O desempenho de 83 a 95 vem da simulação de rede lenta do Lighthouse. Sem a
 abertura animada, a mesma medição dá 88 a 95.
@@ -105,7 +105,7 @@ No **computador** e no **celular**:
 - [ ] `/mercado`: filtros, etiquetas CHEGA e SAI.
 - [ ] **Escalação:** montar o time, marcar capitão, **Enviar para o CDB** (deve gravar), compartilhar.
 - [ ] **Adesivo no story do Instagram**, no iPhone e no Android (copiar e colar; se falhar, salvar e usar o adesivo de Foto). *só dá para testar no aparelho*
-- [ ] Colar um link `/e/...` no WhatsApp: a prévia mostra a imagem do time.
+- [ ] Colar um link `/e/...` no WhatsApp: a prévia mostra a arte "Monte o seu Botafogo-PB" e, no texto, o esquema, o capitão e os 11 do torcedor.
 - [ ] `/contratacoes` redireciona para `/publicacoes`; uma página inexistente mostra o 404 do site.
 - [ ] `/robots.txt`, `/sitemap.xml` e `/ads.txt` com o domínio certo.
 - [ ] Cabeçalhos: `curl -sI https://SEU-DOMINIO/ | grep -iE "x-content|x-frame|referrer|permissions"` mostra os quatro.
@@ -129,7 +129,7 @@ No **computador** e no **celular**:
 
 - [ ] **HSTS** ligado na Cloudflare (SSL/TLS → Edge Certificates) e *Always Use HTTPS*. *você*
 - [ ] **Cota de imagens:** o redimensionamento das capas usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
-- [ ] **Tamanho do Worker:** ~3,2 MB comprimidos (a medição anterior, de ~2,2 MB, deixava de fora o gerador das imagens de compartilhar, ~0,6 MB). O limite do plano **gratuito** da Cloudflare é **3 MB**; o pago vai a 10 MB. Os deploys da prévia passaram com esse tamanho, então a conta provavelmente já está no plano pago: **conferir em Cloudflare → Workers → Plans**. Se for o gratuito e um deploy falhar por tamanho, a saída é o plano pago (US$ 5/mês) ou tirar a imagem gerada dos links compartilhados. *você*
+- [ ] **Tamanho do Worker:** ~2,4 MB comprimidos; o plano gratuito da Cloudflare aceita até 3 MB e o deploy **falha** acima disso. Para caber, a prévia dos links de escalação usa uma arte fixa (a imagem com o time desenhado era gerada no servidor e sozinha somava ~0,8 MB). Conferir a cada recurso novo com `npx opennextjs-cloudflare build && npx wrangler deploy --dry-run --outdir /tmp/w` (linha "gzip"). Com o plano pago (US$ 5/mês, limite de 10 MB), a imagem personalizada pode voltar. *você*
 - [ ] **Consumo da API-Football** contra o limite de 7.500 por dia. *você*
 - [ ] **CSP (política de segurança de conteúdo):** de propósito ficou de fora, porque AdSense e Analytics carregam scripts de vários domínios. Fazer numa etapa própria, primeiro em modo de relatório. *código*
 

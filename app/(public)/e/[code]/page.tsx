@@ -16,9 +16,13 @@ function pct(n: number) {
 }
 
 /**
- * Página do link compartilhado. A imagem da prévia (WhatsApp, X, Facebook,
- * Telegram) aponta para o endereço absoluto de quem abriu, para funcionar na
- * prévia e em produção sem depender de NEXT_PUBLIC_SITE_URL.
+ * Página do link compartilhado.
+ *
+ * A prévia (WhatsApp, X, Facebook, Telegram) usa uma arte fixa do CDB
+ * (public/og-escalacao.png) e um texto com o time do torcedor: esquema,
+ * capitão e os 11, do gol ao ataque. A imagem com o time desenhado era gerada
+ * no servidor, mas o gerador sozinho passava o Worker do limite de 3 MB do
+ * plano gratuito da Cloudflare; com o plano pago, dá para trazê-la de volta.
  *
  * Fica fora da busca do Google (noindex): são milhares de variações da mesma
  * página, sem conteúdo próprio, o que o AdSense vê como conteúdo raso.
@@ -28,20 +32,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const shared = await resolveSharedLineup(code);
   if (!shared) return { robots: { index: false } };
 
+  const title = `Minha escalação para ${shared.matchLine}`;
+  // "4-3-3, Pedrinho de capitão: Rafael Lima; Lucas Prado, Bruno Sales... Monte a sua no Central do Belo."
+  const byLine = (["gol", "defesa", "meio", "ataque"] as const)
+    .map((line) => shared.spots.filter((spot) => spot.slot.line === line).map((spot) => spot.player.name).join(", "))
+    .filter(Boolean)
+    .join("; ");
+  const description = `${shared.lineup.formation}${
+    shared.captain ? `, ${shared.captain.name} de capitão` : ""
+  }: ${byLine}. Monte a sua no Central do Belo.`;
+  // Endereço absoluto pelo host de quem abriu: funciona na prévia e em produção
+  // sem depender de NEXT_PUBLIC_SITE_URL.
   const host = (await headers()).get("host");
   const protocol = host?.startsWith("localhost") ? "http" : "https";
-  const image = host ? `${protocol}://${host}/e/${code}/imagem` : `/e/${code}/imagem`;
-  const title = `Minha escalação para ${shared.matchLine}`;
-  const description = `${shared.lineup.formation}, perfil ${shared.insights.profile.toLowerCase()}${
-    shared.captain ? `, com ${shared.captain.name} de capitão` : ""
-  }. Monte a sua no Central do Belo.`;
+  const url = host ? `${protocol}://${host}/og-escalacao.png` : "/og-escalacao.png";
+  const image = { url, width: 1200, height: 630, alt: "Monte o seu Botafogo-PB no Central do Belo" };
 
   return {
     title,
     description,
     robots: { index: false, follow: true },
-    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630, alt: title }] },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    openGraph: { title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
 
