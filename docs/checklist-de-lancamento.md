@@ -60,13 +60,8 @@ abertura animada, a mesma medição dá 88 a 95.
   where schemaname = 'public' and tablename in ('posts', 'fan_lineups', 'transfers');
   ```
   Esperado: `true` nas três.
-- [ ] **Votos não são públicos.** Com a chave anônima, a tabela de votos deve voltar vazia ou negada: *você*
-  ```bash
-  curl "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/fan_lineups?select=*" -H "apikey: $NEXT_PUBLIC_SUPABASE_ANON_KEY"
-  ```
-  Esperado: `[]` (ou erro de permissão). O mercado (`/rest/v1/transfers`) pode vir com linhas: é público de propósito.
-- [ ] Bucket `covers` existe e é público (as capas). *você*
-- [ ] Backups do Supabase ativos (plano e retenção conferidos). *você*
+- [ ] **Segurança dos votos e das capas:** rodar `supabase/conferir-seguranca.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. Confere que nenhuma regra deixa visitante ler ou gravar a tabela de votos, que a soma pública não mostra aparelho nem IP, e que o bucket `covers` existe, é público para leitura e só o painel envia arquivos. *você*
+- [ ] **Backups:** em Supabase → Database → Backups, ver se há cópias diárias. No plano gratuito, em geral não há backup automático; nesse caso, combinar uma cópia periódica (exportação pelo `supabase db dump`, que dá para automatizar de graça). *você*
 
 ## 3. Variáveis de ambiente (Cloudflare → Workers → este projeto → Settings → Variables)
 
