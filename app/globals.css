@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+/* O aplicativo mora nesta pasta, mas não usa Tailwind. */
+@source not "../aplicativo";
 
 /* O site é só modo escuro — não há alternância de tema. */
 :root {
