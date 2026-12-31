@@ -52,7 +52,7 @@ function LinkColumn({
 
 /** Um parceiro, como uma placa de beira de campo: todas do mesmo tamanho, lado a lado. */
 function PartnerBoard({ partner }: { partner: Partner }) {
-  const board = "group flex h-24 items-center justify-center bg-paper-muted px-6 transition-colors duration-300 md:h-28";
+  const board = "group flex h-24 items-center justify-center bg-paper-muted px-4 transition-colors duration-300 md:h-28";
   const logo = (
     <Image
       src={partner.logo}
@@ -126,7 +126,7 @@ export function Footer() {
             Parceiros
           </h2>
           {/* O fio entre as placas é o próprio fundo da grade aparecendo. */}
-          <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-3 lg:grid-cols-6">
             {PARTNERS.map((partner) => (
               <PartnerBoard key={partner.name} partner={partner} />
             ))}

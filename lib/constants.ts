@@ -173,4 +173,14 @@ export const PARTNERS: Partner[] = [
     logo: "/parceiros/feijoadadatonha3.png",
     instagram: "https://instagram.com/feijoada.datonha",
   },
+  {
+    name: "Au-Au Lanches",
+    logo: "/parceiros/auau.png",
+    instagram: "https://instagram.com/auaulanchesoficial",
+  },
+  {
+    name: "Metalúrgica J Pinto",
+    logo: "/parceiros/jpinto.png",
+    instagram: "https://instagram.com/metalurgicajpinto",
+  },
 ];

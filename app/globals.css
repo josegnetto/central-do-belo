@@ -750,7 +750,7 @@ body:has(.home-page) .match-bar {
    As imagens já vêm com fundo transparente, mas cada marca tem sua própria cor
    — e duas delas (Impacto e Equilíbrio) são azul-marinho escuro, que sumiria
    sobre o #0a0a0a do rodapé. Antes isso era resolvido com uma placa branca
-   atrás de cada logo, que destoava do site. Aqui as quatro são normalizadas
+   atrás de cada logo, que destoava do site. Aqui todas são normalizadas
    para branco, virando uma fileira uniforme.
 
    O destaque no hover é de brilho, não de cor: devolver a cor original faria
