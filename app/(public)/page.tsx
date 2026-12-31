@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { getHomePosts } from "@/lib/posts";
@@ -146,7 +146,8 @@ async function HomeFeed() {
         {rail.length > 0 ? (
           <section aria-label="Destaques" className="py-10 md:py-12">
             <h2 className="sr-only">Destaques</h2>
-            <CardRail columns={4}>
+            {/* Com menos de quatro destaques a grade tem menos colunas, para não sobrar um vão no fim da linha. */}
+            <CardRail columns={rail.length === 4 ? 4 : rail.length === 3 ? 3 : 2}>
               {rail.map((post, index) => (
                 <Headline key={post.id} post={post} position={index + 1} />
               ))}

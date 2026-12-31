@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { NewPill } from "@/components/ui/NewPill";
@@ -34,20 +34,22 @@ export async function MercadoHome() {
           const club = otherClub(t);
           const arriving = t.direction === "chegada";
           return (
-            <li key={t.id} className="flex items-center gap-3.5 border-b border-line py-4">
-              <DirectionMark direction={t.direction} size="sm" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display font-bold text-ink">{t.player_name}</p>
-                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                  <span className="shrink-0">{POSITION_LABEL[t.position]} ·</span>
-                  <span className="shrink-0">{arriving ? "do" : "para o"}</span>
-                  <TeamCrest team={clubTeam(club)} size="xs" />
-                  <span className="truncate text-ink-soft">{club}</span>
-                </p>
-                {/* Em celular estreito a etiqueta desce para baixo do nome, que ganha a linha inteira. */}
-                <StatusTag status={t.status} className="mt-2 min-[400px]:hidden" />
+            <li key={t.id} className="@container border-b border-line py-4">
+              <div className="flex items-center gap-3.5">
+                <DirectionMark direction={t.direction} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display font-bold text-ink">{t.player_name}</p>
+                  <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
+                    <span className="shrink-0">{POSITION_LABEL[t.position]} ·</span>
+                    <span className="shrink-0">{arriving ? "do" : "para o"}</span>
+                    <TeamCrest team={clubTeam(club)} size="xs" />
+                    <span className="truncate text-ink-soft">{club}</span>
+                  </p>
+                  {/* Em linha estreita a etiqueta desce para baixo do nome, que ganha a largura toda. */}
+                  <StatusTag status={t.status} className="mt-2 @min-[368px]:hidden" />
+                </div>
+                <StatusTag status={t.status} className="@max-[368px]:hidden" />
               </div>
-              <StatusTag status={t.status} className="max-[399px]:hidden" />
             </li>
           );
         })}

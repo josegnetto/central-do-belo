@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { CATEGORIES, INSTITUTIONAL_LINKS, MATCH_LINKS } from "@/lib/constants";
@@ -8,10 +8,11 @@ import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
 import { NewPill } from "@/components/ui/NewPill";
-import { LiveNavLink, useMatchIsLive, type LiveNavInfo } from "@/components/football/live/LiveNavLink";
+import { LiveNavLink, useMatchIsLive } from "@/components/football/live/LiveNavLink";
+import type { LiveTarget } from "@/components/football/live/types";
 import { cn } from "@/lib/cn";
 
-export function Navbar({ live }: { live?: LiveNavInfo | null }) {
+export function Navbar({ live }: { live?: LiveTarget | null }) {
   const [open, setOpen] = useState(false);
   // Com jogo rolando, "● AO VIVO" entra no menu no lugar de "Calendário" (que
   // segue na barra vermelha logo abaixo): os dois juntos não cabiam na linha.
@@ -40,7 +41,10 @@ export function Navbar({ live }: { live?: LiveNavInfo | null }) {
   return (
     // z-[60] para a gaveta do celular passar por cima do banner de cookies
     // (z-50), que é irmão do cabeçalho e viria depois na ordem do documento.
-    <header className="shadow-soft-sm sticky top-0 z-[60] border-b border-line bg-paper/95 md:bg-paper/90 md:backdrop-blur md:supports-[backdrop-filter]:bg-paper/75">
+    <header className="shadow-soft-sm sticky top-0 z-[60] border-b border-line bg-paper/95 md:bg-paper/90 md:supports-[backdrop-filter]:bg-paper/75">
+      {/* O desfoque fica numa camada só dele: no próprio cabeçalho, ele prendia a
+          gaveta do menu na altura do cabeçalho, e no tablet ela abria cortada. */}
+      <span aria-hidden className="absolute inset-0 -z-10 md:backdrop-blur" />
       <span aria-hidden className="scroll-progress absolute inset-x-0 top-0 h-[3px] bg-accent" />
 
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 md:px-6">
@@ -64,7 +68,7 @@ export function Navbar({ live }: { live?: LiveNavInfo | null }) {
               jogo logo abaixo já tem os mesmos atalhos. */}
           <span aria-hidden className="hidden h-4 w-px bg-line xl:block" />
           {/* "● AO VIVO" só aparece com jogo rolando (do notebook para cima). */}
-          {live ? <LiveNavLink info={live} variant="desktop" /> : null}
+          {live ? <LiveNavLink fixture={live} variant="desktop" /> : null}
           {matchLinks.map((item) => (
             <Link
               key={item.href}
@@ -169,7 +173,7 @@ export function Navbar({ live }: { live?: LiveNavInfo | null }) {
                 <NewPill />
               </h2>
               <nav className="mt-2 flex flex-col gap-1">
-                {live ? <LiveNavLink info={live} variant="mobile" onNavigate={() => setOpen(false)} /> : null}
+                {live ? <LiveNavLink fixture={live} variant="mobile" onNavigate={() => setOpen(false)} /> : null}
                 {MATCH_LINKS.map((item) => (
                   <Link
                     key={item.href}

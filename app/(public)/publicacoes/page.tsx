@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Suspense } from "react";
 import { getAllPosts, POSTS_PER_PAGE } from "@/lib/posts";
 import { PostCard } from "@/components/public/PostCard";

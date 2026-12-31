@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Image from "next/image";
 import {
   CATEGORIES,
@@ -54,7 +54,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6 sm:flex sm:flex-row sm:gap-16">
+          <div className="grid grid-cols-2 gap-6 sm:flex sm:flex-row sm:gap-16 md:gap-8 lg:gap-16">
             <div>
               <h2 className="text-base font-bold text-ink">
                 Editorias
@@ -64,7 +64,7 @@ export function Footer() {
                   <li key={category.value}>
                     <Link
                       href={`/${category.slug}`}
-                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
+                      className="nav-underline inline-block py-2.5 text-sm sm:whitespace-nowrap text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {category.label}
                     </Link>
@@ -74,13 +74,13 @@ export function Footer() {
             </div>
 
             <div>
-              <h2 className="text-base font-bold text-ink">Belo em campo</h2>
+              <h2 className="text-base font-bold text-ink sm:whitespace-nowrap">Belo em campo</h2>
               <ul className="mt-2 flex flex-col items-center md:mt-4 md:items-start md:gap-2.5">
                 {MATCH_LINKS.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
+                      className="nav-underline inline-block py-2.5 text-sm sm:whitespace-nowrap text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {item.label}
                     </Link>
@@ -98,7 +98,7 @@ export function Footer() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
+                      className="nav-underline inline-block py-2.5 text-sm sm:whitespace-nowrap text-muted transition-colors duration-300 hover:text-accent active:text-accent md:py-0"
                     >
                       {item.label}
                     </Link>
@@ -155,7 +155,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-3 border-t border-line pt-6 text-xs text-muted md:flex-row md:justify-between">
-          <span>
+          <span className="text-center md:text-left">
             © {year} {SITE_NAME}. Portal independente, sem vínculo oficial com o clube.
           </span>
           <a

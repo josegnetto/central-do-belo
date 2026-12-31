@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { AdSlot } from "@/components/public/AdSlot";
 import { PostGridSkeleton } from "@/components/public/Skeletons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 
 export const revalidate = 60;
 

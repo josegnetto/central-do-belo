@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useEffect } from "react";
 import { StarMark } from "@/components/ui/StarMark";
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { getCategoryBySlug, resolveByline } from "@/lib/constants";
 import { getPostBySlug, getRelatedPosts } from "@/lib/posts";
 import { renderTiptapContent } from "@/lib/tiptap-render";

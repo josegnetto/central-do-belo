@@ -3,7 +3,10 @@ import { cn } from "@/lib/cn";
 
 // Classes completas por extenso: o Tailwind só gera o que encontra escrito.
 const DESKTOP_COLUMNS = {
+  2: "md:grid-cols-2",
   3: "md:grid-cols-3",
+  // No tablet, os dois primeiros lado a lado e o terceiro na linha de baixo, inteira.
+  "2+1": "md:grid-cols-2 md:max-lg:[&>*:last-child]:col-span-2 lg:grid-cols-3",
   4: "md:grid-cols-2 lg:grid-cols-4",
 } as const;
 
@@ -37,8 +40,10 @@ export function CardRail({
         className,
       )}
     >
-      {Children.map(children, (child) => (
-        <div className="w-[80%] shrink-0 snap-start sm:w-[46%] md:w-auto">{child}</div>
+      {Children.toArray(children).map((child, index) => (
+        <div key={index} className="w-[80%] shrink-0 snap-start sm:w-[46%] md:w-auto">
+          {child}
+        </div>
       ))}
     </div>
   );

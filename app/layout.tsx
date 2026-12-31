@@ -101,6 +101,8 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${inter.variable} ${lora.variable} ${archivo.variable} h-full`}
+      // A rolagem suave vale para os atalhos dentro da página; ao trocar de página, vai direto ao topo.
+      data-scroll-behavior="smooth"
       // O script da abertura põe a classe "cdb-splash" aqui antes do React hidratar.
       suppressHydrationWarning
     >

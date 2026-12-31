@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { StarMark } from "@/components/ui/StarMark";
 import { SITE_NAME, getContactEmail } from "@/lib/constants";
@@ -25,7 +25,7 @@ export default function PoliticaDePrivacidadePage() {
         <StarMark className="h-6 w-6" />
         Política de Privacidade
       </h1>
-      <p className="mt-2 text-sm text-muted">Última atualização: 16 de dezembro de 2026</p>
+      <p className="mt-2 text-sm text-muted">Última atualização: 31 de dezembro de 2026</p>
 
       <div className="article-body prose prose-lg mt-6 max-w-none">
         <p>
@@ -41,6 +41,11 @@ export default function PoliticaDePrivacidadePage() {
           podem ser coletados dados de navegação, como páginas visitadas, tempo de permanência,
           tipo de dispositivo, navegador e localização aproximada (cidade/estado), sempre de forma
           agregada e anônima.
+        </p>
+        <p>
+          Os escudos dos times podem ser carregados do servidor do nosso fornecedor de dados de
+          futebol. Como em qualquer imagem da internet, esse servidor recebe o endereço IP e o tipo
+          de navegador de quem abre a página. Nenhuma outra informação sua é enviada a ele.
         </p>
 
         <h2>2. Cookies</h2>

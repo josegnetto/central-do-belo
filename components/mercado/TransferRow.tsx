@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ExternalLink, X } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { clubTeam } from "@/lib/mercado/clubs";
@@ -110,7 +110,7 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
   return (
     <article
       className={cn(
-        "grid grid-cols-2 items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_8.5rem] md:gap-x-6",
+        "grid grid-cols-2 items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[auto_minmax(0,1fr)_19.5rem_8rem] lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_8.5rem] lg:gap-x-6",
         settled && "opacity-60",
       )}
     >

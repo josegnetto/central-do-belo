@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { Mail as MailIcon } from "lucide-react";
 import { InstagramIcon, XIcon } from "@/components/icons/BrandIcons";

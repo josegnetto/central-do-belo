@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { SITE_NAME } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 

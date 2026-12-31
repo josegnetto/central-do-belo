@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, Info } from "lucide-react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -32,11 +32,11 @@ interface PageProps {
   searchParams: Promise<{ temporada?: string; ver?: string }>;
 }
 
+const DAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
 function dayLabel(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
+  return DAY.format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 function href(season: number, latestSeason: number, view: View) {
