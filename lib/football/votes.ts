@@ -107,7 +107,9 @@ export async function getFanVotes(fixtureId: number): Promise<FanVotesResult> {
 
   if (isSupabaseConfigured()) {
     const { data, error } = await publicClient().rpc("fan_lineup_votes", { p_fixture_id: fixtureId });
-    if (!error && data && data.length > 0) value = { votes: data as FanVote[], source: "banco" };
+    // Banco fora do ar: vale a última contagem conhecida, não um zero.
+    if (error) value = hit?.value ?? value;
+    else if (data && data.length > 0) value = { votes: data as FanVote[], source: "banco" };
   }
 
   cache.set(fixtureId, { at: Date.now(), value });

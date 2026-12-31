@@ -8,6 +8,7 @@ import { TeamCrest } from "@/components/football/TeamCrest";
 import { listTransfersForAdmin } from "@/lib/mercado/data";
 import { clubTeam } from "@/lib/mercado/clubs";
 import { POSITION_LABEL, kindLabel } from "@/lib/mercado/shared";
+import { isSampleData } from "@/lib/football/mode";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/lib/cn";
 
@@ -57,7 +58,8 @@ export default async function AdminMercadoPage() {
           <span>
             A tabela do mercado ainda não existe no banco. Rode o arquivo{" "}
             <code className="text-ink">supabase/migrations/0004_transfers.sql</code> no SQL Editor do Supabase e
-            recarregue esta página. Enquanto isso, o site mostra movimentações de exemplo.
+            recarregue esta página.
+            {isSampleData() ? " Enquanto isso, o site mostra movimentações de exemplo." : null}
           </span>
         </p>
       ) : null}
@@ -69,7 +71,9 @@ export default async function AdminMercadoPage() {
         <div className="mt-10 border border-dashed border-line px-6 py-12 text-center">
           <p className="text-ink">Nenhuma movimentação cadastrada ainda.</p>
           <p className="mt-1 text-sm text-muted">
-            Enquanto a lista estiver vazia, a página pública mostra exemplos fictícios com aviso.
+            {isSampleData()
+              ? "Enquanto a lista estiver vazia, a página pública mostra exemplos fictícios com aviso."
+              : "Enquanto a lista estiver vazia, o bloco do Mercado não aparece no início do site."}
           </p>
         </div>
       ) : (

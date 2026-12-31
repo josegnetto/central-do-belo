@@ -99,21 +99,30 @@ function sortTransfers(list: Transfer[]): Transfer[] {
   );
 }
 
+/** Códigos do Supabase para "essa tabela não existe" (a migração 0004 não rodou). */
+const MISSING_TABLE = ["PGRST205", "42P01"];
+
 /** Lê a tabela uma vez só por página: a seção do mercado e o elenco usam os mesmos dados. */
-const readAll = cache(async (): Promise<{ rows: Transfer[]; failed: boolean }> => {
-  if (!isSupabaseConfigured()) return { rows: [], failed: !shouldUseMockData() };
+const readAll = cache(async (): Promise<{ rows: Transfer[]; error: { code?: string; message: string } | null }> => {
+  if (!isSupabaseConfigured()) return { rows: [], error: null };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("transfers")
     .select("*")
     .order("happened_on", { ascending: false })
     .order("created_at", { ascending: false });
-  // Tabela ainda não criada (migração 0004 não rodou): segue com o exemplo.
-  if (error) return { rows: [], failed: true };
-  return { rows: (data ?? []) as Transfer[], failed: false };
+  return { rows: (data ?? []) as Transfer[], error };
 });
 
-/** Todas as movimentações, de todas as temporadas; as de exemplo enquanto não há nenhuma de verdade. */
+/** Banco fora do ar é falha de verdade; tabela ainda não criada, não. */
+function throwIfDown(error: { code?: string; message: string } | null) {
+  if (error && !MISSING_TABLE.includes(error.code ?? "")) throw new Error(`Mercado: ${error.message}`);
+}
+
+/**
+ * Todas as movimentações, de todas as temporadas; as de exemplo enquanto não há
+ * nenhuma de verdade. Com o banco fora do ar vem vazia: o elenco segue sem elas.
+ */
 export async function getAllTransfers(): Promise<{ transfers: Transfer[]; isSample: boolean }> {
   const { rows } = await readAll();
   const isSample = rows.length === 0 && (isSampleData() || shouldUseMockData());
@@ -121,6 +130,9 @@ export async function getAllTransfers(): Promise<{ transfers: Transfer[]; isSamp
 }
 
 export async function getMercado(season?: number): Promise<MercadoData> {
+  // Aqui o vazio seria mentira ("nada nesta temporada"): melhor a página falhar e
+  // o leitor receber a última versão boa (ver lib/page-cache.ts).
+  throwIfDown((await readAll()).error);
   const { transfers: all, isSample } = await getAllTransfers();
 
   const seasons = [...new Set(all.map((t) => t.season))].sort((a, b) => b - a);
@@ -139,8 +151,9 @@ export async function listTransfersForAdmin(): Promise<{ transfers: Transfer[]; 
   if (!isSupabaseConfigured()) {
     return { transfers: shouldUseMockData() ? sortTransfers(sampleTransfers()) : [], tableMissing: false };
   }
-  const { rows, failed } = await readAll();
-  return { transfers: rows, tableMissing: failed };
+  const { rows, error } = await readAll();
+  throwIfDown(error);
+  return { transfers: rows, tableMissing: error !== null };
 }
 
 export async function getTransferForAdmin(id: string): Promise<Transfer | null> {

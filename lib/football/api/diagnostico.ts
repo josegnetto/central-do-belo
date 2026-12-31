@@ -116,8 +116,9 @@ function checkFixtures(fixtures: Fixture[], year: number): Check {
       title,
       detail: `A API ainda não publicou jogos do Belo em ${year}. ${upcoming}`,
       help:
-        "O site mostra os últimos resultados e a barra do topo diz “Próximo jogo a definir”. O Paraibano já está " +
-        "pré-cadastrado em lib/football/api/ajustes.ts: com a data de cada jogo, ele aparece antes de a API publicar.",
+        (next ? "" : "O site mostra os últimos resultados e a barra do topo diz “Próximo jogo a definir”. ") +
+        "O Paraibano já está pré-cadastrado em lib/football/api/ajustes.ts: com a data de cada jogo, ele aparece " +
+        "antes de a API publicar.",
     };
   }
   const byCompetition = Map.groupBy(season, (f) => f.competition.shortName);

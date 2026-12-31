@@ -41,6 +41,7 @@ Depois passe pelas telas: início, `/calendario`, `/tabela`, `/tabela/serie-c`, 
 | "Classificação final" de 2026 | A tabela nova ainda não saiu; troca sozinha |
 | Sem estatísticas ou sem lance a lance | Em estaduais a API nem sempre tem; a aba some |
 | "Ainda sem votos" na escalação da torcida | Os votos de exemplo saíram junto com o resto |
+| O bloco do Mercado some do início | As movimentações de exemplo também saíram; ele volta com a primeira cadastrada no painel |
 
 ## 5. Ajustes finos
 

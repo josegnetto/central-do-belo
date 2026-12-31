@@ -30,10 +30,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category: categorySlug, slug } = await params;
   const category = getCategoryBySlug(categorySlug);
-  if (!category) return {};
+  // Dito aqui, antes de a página começar a sair, o endereço responde 404 de
+  // verdade; dentro do artigo, já seria um 200 com o aviso no meio.
+  if (!category) notFound();
 
   const post = await getPostBySlug(category.value, slug);
-  if (!post) return {};
+  if (!post) notFound();
 
   const title = post.seo_title || post.title;
   const description = post.seo_description || post.excerpt || undefined;

@@ -61,7 +61,7 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
   const caption = [
     `ESCALAÇÃO DA TORCIDA ★ ${matchLine}`,
     "",
-    `${result.total} torcedores montaram o time no site do CDB, e o ${result.formation} foi o esquema preferido (${pct(result.formations[0]?.share ?? 0)}).`,
+    `${result.total === 1 ? "1 torcedor montou" : `${result.total} torcedores montaram`} o time no site do CDB, e o ${result.formation} foi o esquema preferido (${pct(result.formations[0]?.share ?? 0)}).`,
     closest
       ? `A disputa mais apertada: ${players.get(closest.line.players[0].playerId)?.name} (${pct(closest.line.players[0].share)}) x ${players.get(closest.line.players[1].playerId)?.name} (${pct(closest.line.players[1].share)}) no setor de ${LINE_LABEL[closest.line.line].toLowerCase()}.`
       : "",
@@ -77,7 +77,7 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
         <div>
           <h1 className="text-2xl font-bold text-ink">Escalação da torcida</h1>
           <p className="mt-1 text-sm text-muted">
-            O que os torcedores montaram em <Link href="/escalacao" className="text-accent hover:underline">/escalacao</Link>, somado por jogo.
+            O que os torcedores montaram em <Link href="/escalacao" className="text-ink underline hover:text-accent">/escalacao</Link>, somado por jogo.
           </p>
         </div>
         <form className="flex items-center gap-2" action="/admin/escalacao">
@@ -113,8 +113,8 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
         <p className="font-display text-lg font-bold text-ink">{matchLine}</p>
         <p className="text-sm text-muted">{details}</p>
         <p className="text-sm text-ink-soft md:ml-auto">
-          <span className="font-display text-xl font-black text-ink tabular-nums">{result.total}</span> escalações
-          recebidas
+          <span className="font-display text-xl font-black text-ink tabular-nums">{result.total}</span>{" "}
+          {result.total === 1 ? "escalação recebida" : "escalações recebidas"}
         </p>
       </div>
 
