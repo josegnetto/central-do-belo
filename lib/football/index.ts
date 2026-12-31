@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { apiFixtures, apiLive, apiPastFixture, apiStandings } from "./api";
+import { undatedMatches, type UndatedMatch } from "./api/ajustes";
 import { getNextFixture, isTodayInBrasilia } from "./fixture";
 import type { LiveState } from "./live";
 import { isSampleData } from "./mode";
@@ -18,12 +19,18 @@ export type * from "./types";
 export * from "./fixture";
 export { COMPETITIONS, COMPETITION_LIST } from "./competitions";
 export { isSampleData };
+export type { UndatedMatch };
 
 /** Jogos oficiais do Belo, em ordem cronológica. Uma leitura só por página. */
 export const getFixtures = cache(async (): Promise<Fixture[]> => {
   if (!isSampleData()) return apiFixtures();
   return sampleFixtures().sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 });
+
+/** As rodadas que ainda não têm dia marcado, na ordem. */
+export async function getUndatedMatches(): Promise<UndatedMatch[]> {
+  return isSampleData() ? [] : undatedMatches(await getFixtures());
+}
 
 export const getStandings = cache(async (id: CompetitionId): Promise<Standings> => {
   if (!isSampleData()) return apiStandings(id, await getFixtures());

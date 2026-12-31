@@ -423,8 +423,10 @@ body {
   --n: var(--to);
   counter-reset: n var(--n);
   content: counter(n);
-  animation: count-up 1.1s var(--ease-smooth) both;
+  animation: count-up 1.1s var(--ease-smooth) backwards;
   animation-delay: var(--wait, 0ms);
+  /* Quando o valor muda (filtro do calendário), anda de um para o outro. */
+  transition: --n 0.6s var(--ease-smooth);
 }
 
 @keyframes count-up {
@@ -469,6 +471,18 @@ body {
 /* Conteúdo que troca no lugar (abas, filtros, formação). */
 .swap-in {
   animation: rise-in 0.4s var(--ease-smooth) both;
+}
+
+/* Número da contagem regressiva: o novo desce para o lugar do anterior. */
+.tick {
+  animation: tick 0.35s var(--ease-smooth) both;
+}
+
+@keyframes tick {
+  from {
+    transform: translateY(-70%);
+    opacity: 0;
+  }
 }
 
 /* Abre e fecha com altura animada onde o navegador sabe fazer; nos outros, abre direto. */
@@ -519,11 +533,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .count::before {
+    transition: none;
+  }
+
   .title-rule::before,
   .count::before,
   .grow-x,
   .trophy path,
-  .swap-in {
+  .swap-in,
+  .tick {
     animation: none;
   }
 
@@ -538,68 +557,71 @@ body {
 }
 
 /* Botões das páginas públicas. O de contorno enche de vermelho a partir da
-   esquerda ao passar o mouse; os dois cedem um pouco ao toque. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.7rem 1.15rem;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1.25;
-  cursor: pointer;
-  transition:
-    background-color 0.3s ease,
-    background-size 0.4s var(--ease-smooth),
-    border-color 0.3s ease,
-    color 0.25s ease,
-    transform 0.25s var(--ease-smooth);
-}
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn svg {
-  flex-shrink: 0;
-  transition: transform 0.3s var(--ease-smooth);
-}
-
-.btn-solid {
-  background-color: var(--color-accent-deep);
-  color: #fff;
-}
-
-.btn-line {
-  border: 1px solid var(--color-line);
-  color: var(--color-ink);
-  background-image: linear-gradient(var(--color-accent-deep), var(--color-accent-deep));
-  background-repeat: no-repeat;
-  background-size: 0 100%;
-}
-
-@media (hover: hover) {
-  .btn-solid:hover {
-    background-color: var(--color-accent);
+   esquerda ao passar o mouse; os dois cedem um pouco ao toque.
+   Na camada de componentes, para uma classe de espaço no botão (px-2) valer. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.7rem 1.15rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      background-size 0.4s var(--ease-smooth),
+      border-color 0.3s ease,
+      color 0.25s ease,
+      transform 0.25s var(--ease-smooth);
   }
 
-  .btn-line:hover {
-    border-color: var(--color-accent-deep);
-    background-size: 100% 100%;
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn svg {
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease-smooth);
+  }
+
+  .btn-solid {
+    background-color: var(--color-accent-deep);
     color: #fff;
   }
 
-  .btn:hover .btn-arrow {
-    transform: translateX(3px);
+  .btn-line {
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    background-image: linear-gradient(var(--color-accent-deep), var(--color-accent-deep));
+    background-repeat: no-repeat;
+    background-size: 0 100%;
   }
-}
 
-.btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
+  @media (hover: hover) {
+    .btn-solid:hover {
+      background-color: var(--color-accent);
+    }
+
+    .btn-line:hover {
+      border-color: var(--color-accent-deep);
+      background-size: 100% 100%;
+      color: #fff;
+    }
+
+    .btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
 }
 
 /* Esqueleto de carregamento da home. Enquanto as notícias não chegam do banco,
@@ -725,16 +747,20 @@ body {
   transform-origin: left;
 }
 
-/* Itens da gaveta do celular: um filete vermelho entra pela esquerda e empurra o
-   texto, no toque e na página aberta. */
-.drawer-link {
+/* Itens da gaveta do celular e linhas inteiras clicáveis (jogos, listas): um
+   filete vermelho entra pela esquerda. Na gaveta ele também empurra o texto e
+   marca a página aberta. */
+.drawer-link,
+.row-link {
   position: relative;
   transition:
     padding-left 0.3s var(--ease-smooth),
+    background-color 0.25s ease,
     color 0.2s ease;
 }
 
-.drawer-link::before {
+.drawer-link::before,
+.row-link::before {
   content: "";
   position: absolute;
   left: 0;
@@ -744,6 +770,29 @@ body {
   background: var(--color-accent);
   transform: scaleY(0);
   transition: transform 0.3s var(--ease-smooth);
+}
+
+.row-link::before {
+  top: 0;
+  bottom: 0;
+}
+
+@media (hover: hover) {
+  .row-link:hover {
+    background-color: var(--color-paper-muted);
+  }
+
+  .row-link:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+.row-link:active {
+  background-color: var(--color-paper-muted);
+}
+
+.row-link:active::before {
+  transform: scaleY(1);
 }
 
 .drawer-link:hover,
@@ -760,7 +809,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .drawer-link,
-  .drawer-link::before {
+  .drawer-link::before,
+  .row-link,
+  .row-link::before {
     transition: none;
   }
 }

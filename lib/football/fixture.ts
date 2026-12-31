@@ -101,6 +101,7 @@ const day = formatter({ day: "2-digit" });
 const month = formatter({ month: "short" });
 const monthYear = formatter({ month: "long", year: "numeric" });
 const longDay = formatter({ day: "numeric", month: "long" });
+const fullDay = formatter({ weekday: "long", day: "numeric", month: "long" });
 
 /** "sáb" em vez de "sáb." */
 const noDot = (text: string) => text.replace(".", "");
@@ -123,6 +124,11 @@ export function formatKickoffTime(iso: string): string {
 export function formatMatchDay(iso: string): string {
   const date = new Date(iso);
   return `${noDot(weekday.format(date))}, ${dayMonth.format(date)}`;
+}
+
+/** "sábado, 20 de dezembro". */
+export function formatFullDay(iso: string): string {
+  return fullDay.format(new Date(iso));
 }
 
 /** "Hoje", "Amanhã" ou "sáb, 20/12". */

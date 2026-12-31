@@ -4,7 +4,8 @@ import Link from "@/components/ui/SiteLink";
 import { Fragment, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
-import { RESULT_LABEL, RESULT_TONE } from "@/components/football/result-style";
+import { FormStrip } from "@/components/football/FormStrip";
+import { RESULT_TONE } from "@/components/football/result-style";
 import { goalDiff, type VersusMatch } from "@/lib/football/campaign";
 import { isBotafogo } from "@/lib/football/fixture";
 import type { FormResult, StandingRow, StandingZone } from "@/lib/football/types";
@@ -20,29 +21,6 @@ const ZONE_BAR: Record<StandingZone["kind"], string> = {
 
 function zoneFor(position: number, zones: StandingZone[]) {
   return zones.find((zone) => position >= zone.from && position <= zone.to);
-}
-
-/** Os últimos resultados, do mais antigo para o mais recente: V, E ou D em quadradinhos. */
-export function FormStrip({ form, className }: { form: FormResult[]; className?: string }) {
-  if (form.length === 0) return <span className="text-muted">—</span>;
-  return (
-    <span className={cn("flex items-center gap-1", className)}>
-      {form.map((result, index) => (
-        <span
-          key={index}
-          aria-hidden
-          title={RESULT_LABEL[result]}
-          className={cn(
-            "flex h-5 w-5 items-center justify-center rounded-[3px] font-display text-[0.65rem] font-bold leading-none",
-            RESULT_TONE[result],
-          )}
-        >
-          {result}
-        </span>
-      ))}
-      <span className="sr-only">{form.map((result) => RESULT_LABEL[result].toLowerCase()).join(", ")}</span>
-    </span>
-  );
 }
 
 /** O que a linha mostra ao abrir: os números que não couberam e os jogos contra o Belo. */

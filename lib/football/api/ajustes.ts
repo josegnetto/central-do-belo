@@ -127,8 +127,53 @@ function toFixture(entry: ManualFixture): Fixture | null {
 }
 
 /** Mesmo confronto, mesmo mando, mesma competição e mesmo ano: é o mesmo jogo. */
-const sameMatchKey = (f: Fixture) =>
-  [f.competition.id, f.season, normalize(f.home.name), normalize(f.away.name)].join("|");
+const matchKey = (competition: string, season: number | undefined, home: string, away: string) =>
+  [competition, season, normalize(home), normalize(away)].join("|");
+const sameMatchKey = (f: Fixture) => matchKey(f.competition.id, f.season, f.home.name, f.away.name);
+
+/** Um jogo da tabela básica que ainda não tem dia marcado. */
+export interface UndatedMatch {
+  id: number;
+  /** "2ª rodada" */
+  round: string;
+  /** "Paraibano" */
+  competition: string;
+  season: number;
+  opponent: Team;
+  /** O Belo joga em casa? */
+  home: boolean;
+}
+
+/**
+ * As rodadas que já têm adversário e mando, mas não têm data: os jogos acima com
+ * `date: null`. Cada uma sai da lista quando a API publica o jogo, ou quando uma
+ * rodada mais à frente da mesma competição já foi jogada.
+ */
+export function undatedMatches(published: Fixture[], manual: ManualFixture[] = MANUAL_FIXTURES): UndatedMatch[] {
+  const known = new Set(published.map(sameMatchKey));
+  const lastPlayed = (entry: ManualFixture) =>
+    Math.max(
+      0,
+      ...published
+        .filter((f) => f.status === "finished" && f.competition.id === entry.competition && f.season === entry.season)
+        .map((f) => parseInt(f.round, 10) || 0),
+    );
+  return manual
+    .filter((entry) => !entry.date && FIXTURE_COMPETITIONS[entry.competition])
+    .filter((entry) => !known.has(matchKey(entry.competition, entry.season, entry.home, entry.away)))
+    .filter((entry) => parseInt(entry.round, 10) > lastPlayed(entry))
+    .map((entry) => {
+      const home = normalize(entry.home) === normalize(BOTAFOGO_PB.name);
+      return {
+        id: entry.id,
+        round: entry.round,
+        competition: FIXTURE_COMPETITIONS[entry.competition].shortName,
+        season: entry.season,
+        opponent: teamNamed(home ? entry.away : entry.home, -entry.id * 2),
+        home,
+      };
+    });
+}
 
 /** Junta os jogos cadastrados à mão aos da API, em ordem de data. */
 export function withManualFixtures(fromApi: Fixture[], manual: ManualFixture[] = MANUAL_FIXTURES): Fixture[] {
