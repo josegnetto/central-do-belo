@@ -5,7 +5,7 @@ import { COMPETITIONS } from "../competitions";
 import type { SquadPlayer } from "../lineup";
 import type { LiveState } from "../live";
 import type { CompetitionId, Fixture, FormResult, Standings } from "../types";
-import { withManualFixtures } from "./ajustes";
+import { CHAMPIONS, withManualFixtures } from "./ajustes";
 import { apiGet } from "./client";
 import {
   BELO_API_ID,
@@ -120,7 +120,9 @@ export async function apiStandings(id: CompetitionId, fixtures: Fixture[], now =
   const load = async (season: number, validity: number) => {
     const params = { league: COMPETITIONS[id].apiId, season };
     const items = await apiGet<ApiStandingsItem>("/standings", params, validity).catch(empty);
-    return mapStandings(items[0], id, season, beloResults(fixtures, id, season));
+    const standings = mapStandings(items[0], id, season, beloResults(fixtures, id, season));
+    const champion = CHAMPIONS[`${id}-${season}`];
+    return champion ? { ...standings, champion } : standings;
   };
   const current = await load(year, near ? 30 * MIN : 2 * HOUR);
   if (current.rows.length > 0) return current;

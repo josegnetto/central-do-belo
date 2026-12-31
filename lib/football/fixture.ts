@@ -183,7 +183,8 @@ export function statusNote(fixture: Fixture, now = Date.now()): string | null {
 }
 
 /** "Após a 4ª rodada", "Classificação final"...: em que pé está a tabela. */
-export function standingsNote({ rows, round, closed }: Standings): string {
+export function standingsNote({ rows, round, closed, champion }: Standings): string {
+  if (champion) return "Competição encerrada";
   if (closed) return "Classificação final";
   if (round > 0) return `Após a ${round}ª rodada`;
   return rows.length > 0 ? "O campeonato ainda não começou" : "";

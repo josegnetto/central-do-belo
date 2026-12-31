@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { StandingsTable } from "@/components/football/StandingsTable";
 import { SampleDataNotice } from "@/components/football/Notices";
+import { TeamCrest } from "@/components/football/TeamCrest";
 import { COMPETITION_LIST, getStandings, standingsNote, type CompetitionId } from "@/lib/football";
 import { cn } from "@/lib/cn";
 
@@ -12,6 +13,9 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
   const standings = await getStandings(competitionId);
   const { competition } = standings;
   const title = `${competition.name} ${competition.season}`;
+  const champion = [...standings.rows, ...(standings.stages ?? []).flatMap((stage) => stage.rows)].find(
+    (row) => row.team.name === standings.champion,
+  )?.team;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-6">
@@ -51,6 +55,29 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
         <p className="text-sm text-muted">{standingsNote(standings)}</p>
       </div>
 
+      {champion ? (
+        <p className="mt-4 flex items-center gap-3 border border-line bg-paper-muted px-4 py-3">
+          <TeamCrest team={champion} size="sm" />
+          <span className="text-sm text-muted">
+            Campeão de {competition.season}: <strong className="font-bold text-ink">{champion.name}</strong>
+          </span>
+        </p>
+      ) : null}
+
+      {standings.stages?.map((stage) => (
+        <section key={stage.name} className="mt-8">
+          <h3 className="font-display text-base font-bold text-ink">{stage.name}</h3>
+          <div className="mt-3">
+            <StandingsTable
+              standings={{ competition: { ...competition, zones: stage.zones }, round: stage.round, rows: stage.rows }}
+              caption={`${stage.name}, ${title}`}
+            />
+          </div>
+        </section>
+      ))}
+
+      {standings.champion ? <h3 className="mt-8 font-display text-base font-bold text-ink">Primeira fase</h3> : null}
+
       {standings.rows.length > 0 ? (
         <>
           <div className="mt-4">
@@ -58,7 +85,7 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
           </div>
           <p className="mt-6 max-w-2xl text-sm text-muted">
             {standings.closed
-              ? `A nova edição ainda não começou: enquanto a tabela dela não sai, fica a classificação final de ${competition.season}.`
+              ? `A nova edição ainda não começou: enquanto a tabela dela não sai, fica a de ${competition.season}.`
               : competition.formatNote}
           </p>
         </>

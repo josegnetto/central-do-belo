@@ -88,7 +88,7 @@ export async function MatchCenter() {
               <h3 className="kicker text-accent">Classificação</h3>
               <p className="text-right text-xs text-muted">
                 {competition.shortName} {competition.season}
-                {standings.closed ? " · final" : standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
+                {standings.champion ? " · 1ª fase" : standings.closed ? " · final" : standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
               </p>
             </div>
             <div className="mt-4">

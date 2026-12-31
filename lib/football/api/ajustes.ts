@@ -56,6 +56,17 @@ export const PLAYER_OVERRIDES: Record<number, { name?: string; number?: number; 
   // 123456: { name: "Rodrigo Leal", number: 5, position: "VOL" },
 };
 
+/* --------------------------------- Campeões ------------------------------- */
+
+/**
+ * Campeão de cada edição encerrada ("competição-ano"), para a tabela não dar a
+ * entender que o líder da primeira fase levou o título: a API não diz.
+ */
+export const CHAMPIONS: Record<string, string> = {
+  "paraibano-2026": "Botafogo-PB",
+  "serie-c-2026": "Maringá",
+};
+
 /* ---------------------------------- Jogos --------------------------------- */
 
 export interface ManualFixture {

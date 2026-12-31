@@ -97,6 +97,13 @@ export interface StandingRow {
   form: FormResult[];
 }
 
+export interface StandingStage {
+  name: string;
+  round: number;
+  zones: StandingZone[];
+  rows: StandingRow[];
+}
+
 export interface Standings {
   competition: Competition;
   /** Rodada mais recente já computada; 0 antes do campeonato começar. */
@@ -104,4 +111,8 @@ export interface Standings {
   rows: StandingRow[];
   /** Edição já encerrada: aparece enquanto a tabela da nova temporada não sai. */
   closed?: boolean;
+  /** Grupos das fases seguintes (os quadrangulares da Série C): `rows` é a primeira fase. */
+  stages?: StandingStage[];
+  /** Quem ficou com o título, quando a edição já acabou. */
+  champion?: string;
 }

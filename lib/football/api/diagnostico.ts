@@ -189,7 +189,8 @@ async function checkTables(fixtures: Fixture[]): Promise<Check[]> {
       if (rows.length === 0) {
         return { level: "aviso", title, detail: "Sem tabela por enquanto: a página avisa que ela ainda não saiu." };
       }
-      const detail = `${count(rows.length, "clube", "clubes")} em ${competition.season}. ${standingsNote(standings)}.`;
+      const groups = standings.stages ? ` Mais ${count(standings.stages.length, "grupo", "grupos")} da fase seguinte.` : "";
+      const detail = `${count(rows.length, "clube", "clubes")} em ${competition.season}. ${standingsNote(standings)}.${groups}`;
       return closed
         ? { level: "aviso", title, detail, help: "Troca sozinha quando a API publicar a tabela da nova edição." }
         : { level: "ok", title, detail };

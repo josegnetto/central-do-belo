@@ -90,6 +90,8 @@ export interface ApiStandingRow {
   points: number;
   form?: string | null;
   all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } };
+  /** "Serie C - Group B": o grupo, nas fases que têm mais de um. */
+  group?: string | null;
 }
 
 export interface ApiStandingsItem {
@@ -279,8 +281,8 @@ export function mapStandings(
   season: number,
   beloResults: FormResult[],
 ): Standings {
-  // Uma fase por lista. Com o quadrangular criado, o Belo aparece em duas: vale
-  // a maior, que é a primeira fase, a de que falam as faixas e o regulamento.
+  // Uma fase ou grupo por lista. A maior é a primeira fase, a de que falam as
+  // faixas e o regulamento; as menores (quadrangulares) vão à parte.
   const bySize = [...(item?.league.standings ?? [])].sort((a, b) => b.length - a.length);
   const group = bySize.find((g) => g.some((row) => row.team.id === BELO_API_ID)) ?? bySize[0] ?? [];
   const competition = { ...COMPETITIONS[id], season, zones: zonesFor(id, group.length) };
@@ -288,9 +290,8 @@ export function mapStandings(
   const beloRow = group.find((row) => row.team.id === BELO_API_ID);
   const oldestFirst = formIsOldestFirst(parseForm(beloRow?.form), beloResults);
 
-  const rows: StandingRow[] = [...group]
-    .sort((a, b) => a.rank - b.rank)
-    .map((row) => {
+  const toRows = (list: ApiStandingRow[]): StandingRow[] =>
+    [...list].sort((a, b) => a.rank - b.rank).map((row) => {
       const form = parseForm(row.form);
       return {
         position: row.rank,
@@ -305,8 +306,30 @@ export function mapStandings(
         form: (oldestFirst ? form : form.reverse()).slice(-5),
       };
     });
+  const rows = toRows(group);
+  const lastRound = (list: StandingRow[]) => Math.max(0, ...list.map((r) => r.played));
 
-  return { competition, round: Math.max(0, ...rows.map((r) => r.played)), rows };
+  const hasBelo = (list: ApiStandingRow[]) => list.some((row) => row.team.id === BELO_API_ID);
+  const stages = bySize
+    .filter((list) => list.length >= 2 && list.length < group.length)
+    .map((list) => {
+      const letter = list[0].group?.match(/group\s+([a-z])\b/i)?.[1].toUpperCase();
+      return { list, letter };
+    })
+    // O grupo do Belo primeiro, os outros em ordem de letra.
+    .sort((a, b) => Number(hasBelo(b.list)) - Number(hasBelo(a.list)) || (a.letter ?? "").localeCompare(b.letter ?? ""))
+    .map(({ list, letter }) => {
+      const quad = id === "serie-c" && list.length === 4;
+      const stageRows = toRows(list);
+      return {
+        name: [quad ? "Quadrangular" : "2ª fase", letter && `Grupo ${letter}`].filter(Boolean).join(" · "),
+        round: lastRound(stageRows),
+        zones: quad ? [{ from: 1, to: 2, kind: "classificacao" as const, label: "Acesso à Série B" }] : [],
+        rows: stageRows,
+      };
+    });
+
+  return { competition, round: lastRound(rows), rows, ...(stages.length > 0 && { stages }) };
 }
 
 /* ---------------------------------- Elenco ---------------------------------- */
