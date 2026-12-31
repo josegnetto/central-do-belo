@@ -4,6 +4,7 @@
  * Feita no aparelho de quem compartilha: não pesa no servidor e não depende
  * de serviço externo. Dois formatos: story (1080×1920) e feed (1080×1350).
  */
+import { GRASS_BAND, GRASS_COLOR } from "@/lib/football/colors";
 import { compactName, nameRoom, shirtText } from "@/lib/football/lineup";
 
 export interface ArtPlayer {
@@ -185,12 +186,12 @@ export async function renderLineupArt(options: ArtOptions): Promise<Blob> {
   const pitchX = (w - pitchW) / 2;
 
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? "#11261a" : "#0f2116";
+    ctx.fillStyle = i % 2 ? GRASS_BAND : GRASS_COLOR;
     ctx.fillRect(pitchX, pitchTop + (pitchH / 10) * i, pitchW, pitchH / 10 + 1);
   }
   const sx = pitchW / 68;
   const sy = pitchH / 90;
-  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
   ctx.lineWidth = 3;
   const line = (x: number, y: number, lw: number, lh: number) =>
     ctx.strokeRect(pitchX + x * sx, pitchTop + y * sy, lw * sx, lh * sy);

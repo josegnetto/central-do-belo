@@ -1,3 +1,4 @@
+import { GRASS_BAND, GRASS_COLOR } from "@/lib/football/colors";
 import {
   displayFont,
   drawPlayer,
@@ -105,13 +106,13 @@ async function drawPitch(
   const k = options.scale ?? 1;
 
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 2 ? "#11261a" : "#0f2116";
+    ctx.fillStyle = i % 2 ? GRASS_BAND : GRASS_COLOR;
     ctx.fillRect(x, y + (h / 10) * i, w, h / 10 + 1);
   }
 
   const sx = w / 68;
   const sy = h / 90;
-  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
   ctx.lineWidth = 3;
   const rect = (rx: number, ry: number, rw: number, rh: number) =>
     ctx.strokeRect(x + rx * sx, y + ry * sy, rw * sx, rh * sy);

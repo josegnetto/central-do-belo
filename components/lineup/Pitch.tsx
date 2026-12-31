@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { PlayerFace } from "@/components/lineup/PlayerFace";
 import { compactName, nameRoom, type Slot } from "@/lib/football/lineup";
+import { GRASS_BAND, GRASS_COLOR } from "@/lib/football/colors";
 import { cn } from "@/lib/cn";
 
 export interface PitchSpot {
@@ -29,7 +30,7 @@ const ROLE_SHORT: Record<string, string> = {
 function PitchLines() {
   return (
     <svg aria-hidden viewBox="0 0 68 90" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-      <g fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.35">
+      <g fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.35">
         <rect x="2" y="2" width="64" height="86" />
         <line x1="2" y1="2" x2="66" y2="2" />
         {/* Grande área e pequena área do nosso gol (embaixo) */}
@@ -68,10 +69,10 @@ export function Pitch({
   return (
     <div
       className={cn(
-        "@container relative aspect-[68/90] w-full overflow-hidden border border-line",
-        "bg-[repeating-linear-gradient(180deg,#0f2116_0,#0f2116_10%,#11261a_10%,#11261a_20%)]",
+        "@container relative aspect-[68/90] w-full overflow-hidden rounded-lg border border-line",
         className,
       )}
+      style={{ backgroundImage: `repeating-linear-gradient(180deg, ${GRASS_COLOR} 0 10%, ${GRASS_BAND} 10% 20%)` }}
     >
       <PitchLines />
 
@@ -89,7 +90,7 @@ export function Pitch({
                 "relative flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-black transition-all duration-200 sm:h-12 sm:w-12 sm:text-base",
                 player
                   ? "spot-in bg-accent-deep text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.9)] ring-2 ring-white/80"
-                  : "border-2 border-dashed border-white/45 bg-black/35 text-white/70",
+                  : "border-2 border-dashed border-white/70 bg-black/45 text-white",
                 selected && "scale-110 ring-4 ring-white",
               )}
             >
@@ -108,7 +109,7 @@ export function Pitch({
               style={{ maxWidth: `${room}cqw` }}
               className={cn(
                 "mt-1 max-w-[4.75rem] truncate rounded-sm px-1.5 py-0.5 text-center font-display text-[0.65rem] font-bold leading-tight sm:text-xs",
-                player ? "bg-black/70 text-white" : "text-white/70",
+                player ? "bg-black/70 text-white" : "text-white",
               )}
             >
               {player ? (

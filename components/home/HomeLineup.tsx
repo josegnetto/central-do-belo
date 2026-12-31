@@ -132,7 +132,7 @@ export function HomeLineup({
 
       <div
         ref={pitch}
-        className="@container relative z-10 mt-1 h-[clamp(13.5rem,34svh,19rem)] lg:mt-3 lg:h-auto lg:min-h-72 lg:flex-1"
+        className="@container relative z-10 mt-2 h-[clamp(13.5rem,34svh,19rem)] lg:mt-5 lg:h-auto lg:min-h-72 lg:flex-1"
       >
         <Grass />
         {slots.map((slot, index) => {
@@ -169,7 +169,7 @@ export function HomeLineup({
                     ? "bg-accent-deep text-white ring-2 ring-white/85"
                     : active
                       ? "bg-white text-black"
-                      : "bg-[#0c1b12] text-white/75 ring-[1.5px] ring-white/40",
+                      : "bg-[#0d3a20] text-white ring-[1.5px] ring-white/70",
                   player && active && "ring-4 ring-white",
                 )}
               >
@@ -203,7 +203,7 @@ export function HomeLineup({
       </div>
 
       {/* A altura é sempre a mesma, com nomes ou com o time pronto: nada pula embaixo. */}
-      <div className="mt-3 min-h-[4.75rem] lg:min-h-[6.75rem]">
+      <div className="mt-5 min-h-[4.75rem] lg:min-h-[6.75rem]">
         <p className="flex items-baseline justify-between gap-3 text-sm text-ink-soft" aria-live="polite">
           {target ? (
             <span>
