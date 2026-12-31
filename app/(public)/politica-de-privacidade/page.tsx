@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/SiteLink";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { StarMark } from "@/components/ui/StarMark";
-import { SITE_NAME, getContactEmail } from "@/lib/constants";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 
 export default function PoliticaDePrivacidadePage() {
   const siteUrl = getSiteUrl();
-  const email = getContactEmail();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:px-6">
@@ -122,18 +121,9 @@ export default function PoliticaDePrivacidadePage() {
         </p>
         <p>
           Para exercer esses direitos, escreva para{" "}
-          {email ? (
-            <a href={`mailto:${email}`}>{email}</a>
-          ) : (
-            <>os canais da nossa página de <Link href="/contato">contato</Link></>
-          )}
-          {email ? (
-            <>
-              {" "}ou use os canais da página de <Link href="/contato">contato</Link>
-            </>
-          ) : null}
-          . O responsável pelo tratamento dos dados coletados neste site é a equipe do{" "}
-          {SITE_NAME}.
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ou use os canais da página de{" "}
+          <Link href="/contato">contato</Link>. O responsável pelo tratamento dos dados coletados
+          neste site é a equipe do {SITE_NAME}.
         </p>
 
         <h2>6. Links externos</h2>

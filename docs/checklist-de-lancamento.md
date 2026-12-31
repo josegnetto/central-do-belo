@@ -74,7 +74,7 @@ São dois lugares diferentes:
 | `NEXT_PUBLIC_SITE_URL` | **sim** | Endereço final (`https://...`, sem barra no fim). Sem ela, sitemap, `robots.txt`, dados estruturados e imagem de compartilhamento saem com `localhost:3000` |
 | `NEXT_PUBLIC_SUPABASE_URL` | **sim** | Sem ela e a chave abaixo, em produção o site mostra "Nenhuma publicação ainda" |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **sim** | Chave pública do Supabase |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | **sim** | E-mail que receba mensagens: exigido pelo AdSense/Google Ads e pela LGPD; sem ele o bloco some das páginas de contato e privacidade |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | não | Só para trocar o e-mail de contato, que já está no código (`CONTACT_EMAIL`, em `lib/constants.ts`) |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | para o Search Console | Código de verificação da propriedade |
 | `NEXT_PUBLIC_GA_ID` (ou `NEXT_PUBLIC_GA_MEASUREMENT_ID`) | para medir audiência | O código aceita os dois nomes: use só um |
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | para anúncios | `ca-pub-...` |

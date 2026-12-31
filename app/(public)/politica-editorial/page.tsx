@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/SiteLink";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { StarMark } from "@/components/ui/StarMark";
-import { EDITORIAL_BYLINE, SITE_NAME, getContactEmail } from "@/lib/constants";
+import { CONTACT_EMAIL, EDITORIAL_BYLINE, SITE_NAME } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -13,8 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default function PoliticaEditorialPage() {
-  const email = getContactEmail();
-
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:px-6">
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Política Editorial" }]} />
@@ -22,7 +20,7 @@ export default function PoliticaEditorialPage() {
         <StarMark className="h-6 w-6" />
         Política Editorial
       </h1>
-      <p className="mt-2 text-sm text-muted">Última atualização: 16 de dezembro de 2026</p>
+      <p className="mt-2 text-sm text-muted">Última atualização: 31 de dezembro de 2026</p>
 
       <div className="article-body prose prose-lg mt-6 max-w-none">
         <p>
@@ -97,13 +95,9 @@ export default function PoliticaEditorialPage() {
             apagamos o histórico silenciosamente.
           </li>
           <li>
-            Para apontar um erro, use a página de <Link href="/contato">contato</Link>
-            {email ? (
-              <>
-                {" "}ou escreva para <a href={`mailto:${email}`}>{email}</a>
-              </>
-            ) : null}
-            . Correções têm prioridade sobre qualquer outra mensagem.
+            Para apontar um erro, use a página de <Link href="/contato">contato</Link> ou escreva
+            para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Correções têm prioridade
+            sobre qualquer outra mensagem.
           </li>
         </ul>
 

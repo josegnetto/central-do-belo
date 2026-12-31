@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { Mail as MailIcon } from "lucide-react";
 import { InstagramIcon, XIcon } from "@/components/icons/BrandIcons";
 import { StarMark } from "@/components/ui/StarMark";
-import { SITE_NAME, SOCIAL_LINKS, getContactEmail } from "@/lib/constants";
+import { CONTACT_EMAIL, SITE_NAME, SOCIAL_LINKS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Contato",
@@ -12,37 +12,31 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contato" },
 };
 
+const channels = [
+  {
+    label: "E-mail",
+    handle: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
+    icon: MailIcon,
+    description: "Melhor canal para correções, pautas e assuntos comerciais.",
+  },
+  {
+    label: "Instagram",
+    handle: SOCIAL_LINKS.handle,
+    href: SOCIAL_LINKS.instagram,
+    icon: InstagramIcon,
+    description: "Envie uma mensagem direta (DM) — é o canal mais rápido.",
+  },
+  {
+    label: "X (Twitter)",
+    handle: SOCIAL_LINKS.handle,
+    href: SOCIAL_LINKS.x,
+    icon: XIcon,
+    description: "Mencione ou mande DM para falar com a redação.",
+  },
+];
+
 export default function ContatoPage() {
-  const email = getContactEmail();
-
-  const channels = [
-    ...(email
-      ? [
-          {
-            label: "E-mail",
-            handle: email,
-            href: `mailto:${email}`,
-            icon: MailIcon,
-            description: "Melhor canal para correções, pautas e assuntos comerciais.",
-          },
-        ]
-      : []),
-    {
-      label: "Instagram",
-      handle: SOCIAL_LINKS.handle,
-      href: SOCIAL_LINKS.instagram,
-      icon: InstagramIcon,
-      description: "Envie uma mensagem direta (DM) — é o canal mais rápido.",
-    },
-    {
-      label: "X (Twitter)",
-      handle: SOCIAL_LINKS.handle,
-      href: SOCIAL_LINKS.x,
-      icon: XIcon,
-      description: "Mencione ou mande DM para falar com a redação.",
-    },
-  ];
-
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:px-6">
       <Breadcrumbs items={[{ label: "Início", href: "/" }, { label: "Contato" }]} />
@@ -63,7 +57,7 @@ export default function ContatoPage() {
             {...(href.startsWith("mailto:")
               ? {}
               : { target: "_blank", rel: "noopener noreferrer" })}
-            className="card-glow group flex flex-col gap-2 rounded-md border border-line bg-paper-muted/40 p-5"
+            className="card-glow group flex flex-col gap-2 rounded-md border border-line bg-paper-muted/40 p-5 sm:first:col-span-2"
           >
             <span className="flex items-center gap-2 font-semibold text-ink">
               <Icon className="h-5 w-5 text-accent" />

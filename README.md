@@ -82,7 +82,7 @@ Crie um `.env.local` na raiz do projeto com as variáveis abaixo.
 
 | Variável | Para que serve |
 | --- | --- |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contato. Sem ele, o bloco de e-mail some das páginas de Contato e Privacidade — mas ele é **obrigatório para o AdSense** (veja abaixo) |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Troca o e-mail de contato do site sem mexer no código. O atual está em `CONTACT_EMAIL`, em [`lib/constants.ts`](lib/constants.ts) |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Verificação do Google Search Console |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics via `@next/third-parties` |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics via script `gtag.js` no `<head>`. Use **uma** das duas variáveis de GA, não as duas — senão cada visita é contada em dobro |
@@ -185,9 +185,9 @@ A parte técnica já está pronta. O que depende de você:
 - [ ] **Supabase configurado em produção** — sem isso o site fica sem publicação nenhuma
 - [ ] **20 a 30 publicações originais** no ar, com texto próprio e de bom tamanho
 - [ ] **Domínio próprio apontado** e `NEXT_PUBLIC_SITE_URL` atualizado
-- [ ] **`NEXT_PUBLIC_CONTACT_EMAIL`** definido, com uma caixa que você realmente lê. O Google
-      exige contato direto e funcional; perfil de rede social costuma não bastar, e a LGPD
-      também exige um canal para o titular exercer seus direitos
+- [x] **E-mail de contato** nas páginas de Contato, Privacidade e Política Editorial. Precisa ser
+      uma caixa que alguém leia: o Google pede contato direto e funcional, perfil de rede social
+      costuma não bastar, e a LGPD também exige um canal para o titular exercer seus direitos
 - [ ] **Site verificado no Search Console** e `sitemap.xml` enviado
 - [ ] **Imagens com direito de uso** — material próprio, de divulgação ou de banco licenciado,
       sempre com crédito

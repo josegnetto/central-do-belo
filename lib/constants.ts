@@ -94,19 +94,18 @@ export const SOCIAL_LINKS = {
 };
 
 /**
- * E-mail de contato exibido nas páginas de Contato e Política de Privacidade.
+ * E-mail de contato, público: aparece em Contato, na Política de Privacidade, na
+ * Política Editorial e nos dados estruturados que o Google lê.
  *
- * O Google (AdSense e Google Ads) exige uma forma de contato direta e
- * funcional; perfis de rede social sozinhos costumam não ser aceitos. A LGPD
- * também exige um canal para o titular exercer seus direitos. Defina
- * `NEXT_PUBLIC_CONTACT_EMAIL` com um endereço que realmente receba mensagens —
- * enquanto ele não existir, o bloco de e-mail simplesmente não é exibido (é
- * pior mostrar um endereço que não funciona).
+ * Precisa ser uma caixa que alguém leia. O Google (AdSense e Google Ads) pede uma
+ * forma de contato direta, e perfil de rede social sozinho costuma não bastar; a
+ * LGPD também exige um canal para o titular exercer seus direitos.
+ *
+ * Para trocar, mude aqui ou defina `NEXT_PUBLIC_CONTACT_EMAIL` no build: ela vale
+ * no lugar deste endereço.
  */
-export function getContactEmail(): string | null {
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
-  return email ? email : null;
-}
+export const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "murilocostaoliv@gmail.com";
 
 /**
  * Assinatura padrão das publicações. O Google avalia autoria e responsabilidade
