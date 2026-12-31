@@ -51,7 +51,7 @@ function Reading({ label, post }: { label: string; post: PostListItem }) {
         </span>
       ) : null}
       <div className="min-w-0">
-        <p className="kicker text-accent">{label}</p>
+        <p className="kicker text-accent-dark">{label}</p>
         <h4 className="mt-1 line-clamp-3 text-[0.95rem] font-bold leading-snug text-ink transition-colors group-hover:text-accent">
           <Link href={getPostUrlPath(post)} className="before:absolute before:inset-0 before:content-['']">
             <WholeWords text={post.title} />

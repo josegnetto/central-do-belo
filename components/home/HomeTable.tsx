@@ -7,6 +7,7 @@ import Link from "@/components/ui/SiteLink";
 import {
   formatMatchDay,
   getLastResult,
+  getOpponent,
   getStandings,
   getUndatedMatches,
   getUpcoming,
@@ -14,39 +15,77 @@ import {
   resultForBelo,
   type Fixture,
 } from "@/lib/football";
+import type { FormResult, Team } from "@/lib/football/types";
 
-const ROW = "row-link group flex min-h-11 items-center gap-3 py-1.5 pl-3 pr-1 text-sm lg:min-h-10";
+/** Um jogo em duas linhas: o que ele é e quando, e embaixo os times. O escudo é sempre o do adversário. */
+function MatchRow({
+  href,
+  opponent,
+  label,
+  when,
+  result,
+  children,
+}: {
+  href: string;
+  opponent: Team;
+  label: string;
+  when: string;
+  result?: FormResult | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className="row-link group flex items-center gap-3 py-2 pl-3 pr-1">
+      <TeamCrest team={opponent} size="sm" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs text-muted">
+          <span className="font-semibold text-ink-soft">{label}</span> · {when}
+        </span>
+        <span className="mt-0.5 block truncate font-display text-sm font-bold text-ink transition-colors group-hover:text-accent">
+          {children}
+        </span>
+      </span>
+      {result ? <ResultSquare result={result} /> : null}
+    </Link>
+  );
+}
 
 function LastResult({ fixture }: { fixture: Fixture }) {
-  const result = resultForBelo(fixture);
   return (
-    <Link href={`/jogo/${fixture.id}`} className={ROW}>
-      {result ? <ResultSquare result={result} /> : null}
-      <span className="min-w-0 flex-1 truncate font-display font-bold text-ink transition-colors group-hover:text-accent">
-        {fixture.home.name} {fixture.homeGoals} × {fixture.awayGoals} {fixture.away.name}
-      </span>
-      <span className="shrink-0 text-xs text-muted">{formatMatchDay(fixture.kickoff)}</span>
-    </Link>
+    <MatchRow
+      href={`/jogo/${fixture.id}`}
+      opponent={getOpponent(fixture)}
+      label="Último jogo"
+      when={formatMatchDay(fixture.kickoff)}
+      result={resultForBelo(fixture)}
+    >
+      {fixture.home.name} {fixture.homeGoals} × {fixture.awayGoals} {fixture.away.name}
+    </MatchRow>
   );
 }
 
 /** O jogo depois do próximo: com data, se já saiu; senão, só a rodada. */
 async function Following({ fixtures, next }: { fixtures: Fixture[]; next?: Fixture }) {
+  const label = next ? "Jogo seguinte" : "Próximo jogo";
   const dated = getUpcoming(fixtures).find((fixture) => fixture !== next);
-  const undated = dated ? undefined : (await getUndatedMatches())[0];
-  const team = dated ? (isBotafogo(dated.home) ? dated.away : dated.home) : undated?.opponent;
-  if (!team) return null;
-  const home = dated ? isBotafogo(dated.home) : undated!.home;
-
+  if (dated) {
+    return (
+      <MatchRow
+        href={`/jogo/${dated.id}`}
+        opponent={getOpponent(dated)}
+        label={label}
+        when={formatMatchDay(dated.kickoff)}
+      >
+        {dated.home.name} × {dated.away.name}
+      </MatchRow>
+    );
+  }
+  const undated = (await getUndatedMatches())[0];
+  if (!undated) return null;
+  const { opponent, home, round } = undated;
   return (
-    <Link href={dated ? `/jogo/${dated.id}` : "/calendario"} className={ROW}>
-      <TeamCrest team={team} size="xs" />
-      <span className="min-w-0 flex-1 truncate font-display font-bold text-ink transition-colors group-hover:text-accent">
-        {team.name}
-        <span className="font-sans font-normal text-muted">, {home ? "em casa" : "fora"}</span>
-      </span>
-      <span className="shrink-0 text-xs text-muted">{dated ? formatMatchDay(dated.kickoff) : undated!.round}</span>
-    </Link>
+    <MatchRow href="/calendario" opponent={opponent} label={label} when={`${round}, data a definir`}>
+      {home ? `Botafogo-PB × ${opponent.name}` : `${opponent.name} × Botafogo-PB`}
+    </MatchRow>
   );
 }
 
