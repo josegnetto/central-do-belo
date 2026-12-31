@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
+import { BallOut } from "@/components/public/BallOut";
+import { SearchBox } from "@/components/public/SearchBox";
+import { Shortcuts } from "@/components/public/Shortcuts";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import Link from "@/components/ui/SiteLink";
-import { StarMark } from "@/components/ui/StarMark";
-import { CATEGORIES } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Página não encontrada",
@@ -10,31 +13,28 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col items-center px-4 py-24 text-center md:px-6">
-      <StarMark className="h-10 w-10" />
-      <h1 className="mt-6 text-3xl font-bold text-ink md:text-4xl">Página não encontrada</h1>
-      <p className="mt-3 text-muted">
-        O link pode estar quebrado ou a publicação pode ter sido removida. Confira as opções
-        abaixo.
-      </p>
+    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+      <BallOut />
 
-      <Link
-        href="/"
-        className="hover-pop mt-8 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 text-sm font-bold text-paper shadow-[0_10px_28px_-8px_var(--color-accent-soft)] transition-colors duration-300 hover:bg-accent-dark"
-      >
-        Voltar para a home
-      </Link>
-
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-        {CATEGORIES.map((category) => (
-          <Link
-            key={category.value}
-            href={`/${category.slug}`}
-            className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-ink-soft transition-colors duration-300 hover:border-accent hover:text-accent"
-          >
-            {category.label}
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+        <div className="min-w-0">
+          <SectionTitle
+            as="h1"
+            label="Bola pra fora"
+            period
+            description="Esta página não existe ou a matéria saiu do ar. Procure pelo assunto, ou recomece o jogo pelo início."
+          />
+          <SearchBox large className="mt-8" />
+          <Link href="/" className="btn btn-line mt-4">
+            <ArrowLeft aria-hidden className="h-4 w-4" />
+            Voltar para o início
           </Link>
-        ))}
+        </div>
+
+        <section>
+          <h2 className="mb-4 font-display text-lg font-bold text-ink">Ou vá direto</h2>
+          <Shortcuts />
+        </section>
       </div>
     </div>
   );

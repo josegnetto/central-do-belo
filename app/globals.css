@@ -514,6 +514,27 @@ body {
   }
 }
 
+/* A bola que sai pela lateral no 404 (components/public/BallOut): rola e para do lado de fora. */
+.ball-out {
+  animation: ball-out 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.2s both;
+}
+
+.ball-spin {
+  animation: ball-spin 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.2s both;
+}
+
+@keyframes ball-out {
+  from {
+    transform: translateX(-46rem);
+  }
+}
+
+@keyframes ball-spin {
+  from {
+    transform: rotate(-1080deg);
+  }
+}
+
 /* Número da contagem regressiva: o novo desce para o lugar do anterior. */
 .tick {
   animation: tick 0.35s var(--ease-smooth) both;
@@ -584,6 +605,8 @@ body {
   .trophy path,
   .swap-in,
   .spot-in,
+  .ball-out,
+  .ball-spin,
   .tick {
     animation: none;
   }

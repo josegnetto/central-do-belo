@@ -34,11 +34,11 @@ export function SearchBox({
           name="q"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={large ? "Jogador, adversário, assunto..." : "Buscar no portal"}
+          placeholder={large ? "Jogador, time, assunto..." : "Buscar no portal"}
           enterKeyHint="search"
           // 16px no celular: com letra menor, o iPhone dá zoom na página ao tocar no campo.
           className={cn(
-            "peer w-full rounded-sm border border-line bg-paper text-ink transition-[border-color,box-shadow] duration-300 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-soft",
+            "peer w-full rounded-sm border border-line bg-paper text-ellipsis text-ink transition-[border-color,box-shadow] duration-300 placeholder:text-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-soft",
             large ? "h-14 pl-12 pr-4 text-base md:text-lg" : "py-2 pl-9 pr-3 text-base md:text-sm",
           )}
         />

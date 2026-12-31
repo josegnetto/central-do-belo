@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Check, Link2 } from "lucide-react";
 import { FacebookIcon, WhatsAppIcon, XIcon } from "@/components/icons/BrandIcons";
+import { CopyButton, useCopy } from "@/components/ui/CopyButton";
 import { cn } from "@/lib/cn";
 
 interface Shared {
@@ -15,20 +16,6 @@ const TOOL =
 
 const whatsAppUrl = ({ url, title }: Shared) =>
   `https://api.whatsapp.com/send?text=${encodeURIComponent(`${title} ${url}`)}`;
-
-function useCopy(url: string) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // navegador sem suporte à Clipboard API
-    }
-  }
-  return { copied, copy };
-}
 
 /** Quanto a letra da matéria cresce além do normal (ver `data-letra` em app/globals.css). */
 const MAX_SIZE = 2;
@@ -132,7 +119,6 @@ export function ArticleTools({ url, title, vertical = false, className }: Shared
 
 /** Fim da matéria: a hora em que quem gostou manda para alguém. */
 export function ShareInvite({ url, title }: Shared) {
-  const { copied, copy } = useCopy(url);
   return (
     <section
       aria-label="Compartilhar a matéria"
@@ -149,10 +135,13 @@ export function ShareInvite({ url, title }: Shared) {
           <WhatsAppIcon className="h-4 w-4" />
           WhatsApp
         </a>
-        <button type="button" onClick={copy} className="btn btn-line max-sm:flex-1">
-          {copied ? <Check aria-hidden className="spot-in h-4 w-4" /> : <Link2 aria-hidden className="h-4 w-4" />}
-          <span role="status">{copied ? "Link copiado" : "Copiar link"}</span>
-        </button>
+        <CopyButton
+          text={url}
+          label="Copiar link"
+          done="Link copiado"
+          icon={Link2}
+          className="btn btn-line max-sm:flex-1"
+        />
       </div>
     </section>
   );
