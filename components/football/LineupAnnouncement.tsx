@@ -83,7 +83,7 @@ export function LineupAnnouncement({ fixtureId, matchup, when, formation, lines,
       <div aria-hidden className="h-1 bg-accent" />
       <div className="px-4 pb-4 pt-3 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="flex items-center gap-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent">
+          <p className="flex items-center gap-2 font-display text-sm font-bold text-accent">
             <span aria-hidden className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
@@ -114,7 +114,7 @@ export function LineupAnnouncement({ fixtureId, matchup, when, formation, lines,
         <dl className="mt-4 hidden grid-cols-[2.25rem_1fr] gap-x-2 gap-y-1.5 text-[0.82rem] leading-snug sm:grid">
           {lines.map((group) => (
             <div key={group.line} className="contents">
-              <dt className="pt-px font-display text-[0.65rem] font-bold uppercase tracking-[0.12em] text-muted">
+              <dt className="pt-px font-display text-xs font-bold text-muted">
                 {group.label}
               </dt>
               <dd className="text-ink-soft">{joinNames(group.names)}</dd>
@@ -132,10 +132,10 @@ export function LineupAnnouncement({ fixtureId, matchup, when, formation, lines,
         <Link
           href={href}
           onClick={() => markSeen(fixtureId)}
-          className="group mt-3 flex items-center justify-center gap-2 bg-accent-deep px-4 py-2.5 sm:mt-4 font-display text-sm font-bold text-white transition-colors hover:bg-accent"
+          className="btn btn-solid mt-3 w-full sm:mt-4"
         >
           Ver escalação no campo
-          <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight aria-hidden className="btn-arrow h-4 w-4" />
         </Link>
       </div>
     </aside>

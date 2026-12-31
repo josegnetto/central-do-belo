@@ -5,27 +5,17 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { UpcomingRow } from "@/components/football/calendar/FixtureRow";
 import { NextMatchPanel, NoNextMatch } from "@/components/football/calendar/NextMatchPanel";
 import { SeasonResults } from "@/components/football/calendar/SeasonResults";
-import type { CompetitionOption, FixtureView } from "@/components/football/calendar/types";
+import type { CompetitionOption } from "@/components/football/calendar/types";
 import { UndatedRounds } from "@/components/football/calendar/UndatedRounds";
-import { toLiveFixture } from "@/components/football/live/types";
+import { toView } from "@/components/football/calendar/view";
 import { SampleDataNotice } from "@/components/football/Notices";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import {
-  dateParts,
-  formatFullDay,
-  formatKickoffTime,
-  formatMatchDay,
   getFixtures,
   getNextFixture,
   getPast,
   getUndatedMatches,
   getUpcoming,
-  isSampleData,
-  isTodayInBrasilia,
-  resultForBelo,
-  shootoutLine,
-  statusNote,
-  venueLine,
   type Fixture,
 } from "@/lib/football";
 import { googleCalendarUrl } from "@/lib/football/agenda";
@@ -48,31 +38,6 @@ function competitionOptions(fixtures: Fixture[]): CompetitionOption[] {
   return [...new Map(fixtures.map(({ competition: c }) => [c.id, { id: c.id, label: c.shortName }])).values()].sort(
     (a, b) => place(a) - place(b),
   );
-}
-
-function toView(fixture: Fixture): FixtureView {
-  const { day, weekday, monthLong } = dateParts(fixture.kickoff);
-  const [month, year = ""] = monthLong.split(" de ");
-  const postponed = fixture.status === "postponed";
-  const { competition, homeGoals, awayGoals } = fixture;
-  return {
-    fixture: toLiveFixture(fixture, isSampleData()),
-    competitionId: competition.id,
-    competition: competition.shortName,
-    round: fixture.round,
-    venue: venueLine(fixture),
-    day,
-    weekday,
-    month,
-    year,
-    date: formatFullDay(fixture.kickoff),
-    shortDate: formatMatchDay(fixture.kickoff),
-    time: fixture.timeTbd || postponed ? null : formatKickoffTime(fixture.kickoff),
-    isToday: isTodayInBrasilia(fixture.kickoff) && !postponed,
-    score: homeGoals !== null && awayGoals !== null ? [homeGoals, awayGoals] : null,
-    result: resultForBelo(fixture),
-    note: statusNote(fixture) ?? shootoutLine(fixture) ?? (fixture.timeTbd ? "horário a definir" : null),
-  };
 }
 
 export default async function CalendarioPage() {

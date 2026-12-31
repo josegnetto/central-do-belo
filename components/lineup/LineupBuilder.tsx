@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Eraser, Loader2, Send, Share2, Star, X } from "lucide-react";
+import { ArrowRight, Check, Eraser, Loader2, Send, Share2, Star, X } from "lucide-react";
 import {
   DEFAULT_FORMATION,
   FORMATIONS,
@@ -18,6 +18,8 @@ import {
 import { Pitch } from "@/components/lineup/Pitch";
 import { PlayerFace } from "@/components/lineup/PlayerFace";
 import { ShareSheet } from "@/components/lineup/ShareSheet";
+import { Segmented } from "@/components/ui/Segmented";
+import Link from "@/components/ui/SiteLink";
 import { cn } from "@/lib/cn";
 
 export interface BuilderMatch {
@@ -351,31 +353,41 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="mx-auto w-full max-w-[34rem] lg:max-w-none xl:max-w-[34rem]">
-        <div role="group" aria-label="Formação" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-          {FORMATION_IDS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={formation === id}
-              onClick={() => chooseFormation(id)}
-              className={cn(
-                "kicker shrink-0 border px-4 py-2.5 tabular-nums transition-colors",
-                formation === id
-                  ? "border-accent-deep bg-accent-deep text-white"
-                  : "border-line text-ink-soft hover:border-accent hover:text-accent",
-              )}
-            >
-              {id}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Formação"
+          options={FORMATION_IDS.map((id) => ({ value: id, label: id }))}
+          value={formation}
+          onChange={chooseFormation}
+          className="no-scrollbar -mx-4 gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+          buttonClassName="tabular-nums"
+        />
 
         <div className="mt-5">
           <Pitch spots={spots} selectedSlot={selectedSlot} onSlotClick={tapSlot} />
 
-          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+          {/* Um tracinho por jogador: enche a cada escolha. */}
+          <div aria-hidden className="mt-3 flex gap-1">
+            {slots.map((slot, index) => (
+              <span key={slot.id} className="h-1.5 flex-1 bg-line">
+                <span
+                  className={cn(
+                    "block h-full origin-left bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                    index < filled ? "scale-x-100" : "scale-x-0",
+                  )}
+                />
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-3 flex min-h-8 items-center justify-between gap-3 text-sm">
             <p className="text-muted">
-              <span className="font-display font-bold text-ink tabular-nums">{filled}/11</span> escalados
+              {complete ? (
+                <span className="font-display font-bold text-ink">Time completo</span>
+              ) : (
+                <>
+                  <span className="font-display font-bold text-ink tabular-nums">{filled}/11</span> escalados
+                </>
+              )}
               {selected ? (
                 <>
                   {" · "}
@@ -391,7 +403,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
                   aria-pressed={captain === picks[selected.id]}
                   className={cn(
                     "flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold hover:text-accent",
-                    captain === picks[selected.id] ? "text-yellow-400" : "text-ink-soft",
+                    captain === picks[selected.id] ? "text-ink" : "text-ink-soft",
                   )}
                 >
                   <Star aria-hidden className={cn("h-3.5 w-3.5", captain === picks[selected.id] && "fill-current")} />
@@ -431,7 +443,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
               type="button"
               onClick={() => setShareOpen(true)}
               disabled={!complete || busy !== null}
-              className="kicker inline-flex items-center justify-center gap-2 border border-line px-4 py-3.5 text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-line min-h-12 px-3"
             >
               <Share2 aria-hidden className="h-4 w-4" />
               Compartilhar
@@ -440,7 +452,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
               type="button"
               onClick={send}
               disabled={!complete || busy !== null}
-              className="kicker inline-flex items-center justify-center gap-2 bg-accent-deep px-4 py-3.5 text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn btn-solid min-h-12 px-3"
             >
               {busy === "send" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
@@ -453,7 +465,9 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
             </button>
           </div>
           {!complete ? (
-            <p className="mt-2 text-center text-xs text-muted">Complete os 11 para compartilhar e enviar.</p>
+            <p className="mt-2 text-center text-xs text-muted">
+              {filled === 10 ? "Falta 1 jogador" : `Faltam ${11 - filled} jogadores`} para compartilhar e enviar.
+            </p>
           ) : null}
 
           <p
@@ -466,6 +480,12 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
           >
             {message?.text}
           </p>
+          {sent ? (
+            <Link href={`/jogo/${match.fixtureId}#escalacoes`} className="swap-in btn btn-line mt-3 w-full">
+              Ver a escalação da torcida
+              <ArrowRight aria-hidden className="btn-arrow h-4 w-4" />
+            </Link>
+          ) : null}
         </div>
       </div>
 

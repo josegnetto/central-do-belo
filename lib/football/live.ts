@@ -78,6 +78,11 @@ export function eventOrder(event: Pick<MatchEvent, "minute" | "extra">): number 
   return event.minute + (event.extra ?? 0) / 100;
 }
 
+/** O jogo foi para a prorrogação? (Por aqui, quase sempre o empate vai direto para os pênaltis.) */
+export function hadExtraTime(live: LiveState): boolean {
+  return live.phase === "prorrogacao" || live.events.some((e) => e.minute > 90);
+}
+
 /* --------------------------------- Roteiro -------------------------------- */
 
 interface ScriptEvent {

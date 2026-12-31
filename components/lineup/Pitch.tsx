@@ -50,7 +50,9 @@ function PitchLines() {
 
 /**
  * Campo com as vagas da formação. Com `onSlotClick`, cada vaga vira um botão
- * (montador do torcedor); sem ele, é só leitura (escalação da torcida).
+ * (montador do torcedor); sem ele, é só leitura (escalação da torcida). Ao mudar
+ * de formação, cada vaga desliza até o lugar novo: a chave é a ordem dela no
+ * time (do gol ao ataque), que não muda, e não a posição.
  */
 export function Pitch({
   spots,
@@ -73,7 +75,7 @@ export function Pitch({
     >
       <PitchLines />
 
-      {spots.map(({ slot, player, note, captain }) => {
+      {spots.map(({ slot, player, note, captain }, index) => {
         const selected = selectedSlot === slot.id;
         // Com a foto no círculo, a camisa vem para junto do nome.
         const shirt = player?.photo && player.number > 0 ? `${player.number} ` : "";
@@ -82,10 +84,11 @@ export function Pitch({
         const content = (
           <>
             <span
+              key={player?.name ?? "vaga"}
               className={cn(
                 "relative flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-black transition-all duration-200 sm:h-12 sm:w-12 sm:text-base",
                 player
-                  ? "bg-accent-deep text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.9)] ring-2 ring-white/80"
+                  ? "spot-in bg-accent-deep text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.9)] ring-2 ring-white/80"
                   : "border-2 border-dashed border-white/45 bg-black/35 text-white/70",
                 selected && "scale-110 ring-4 ring-white",
               )}
@@ -94,7 +97,7 @@ export function Pitch({
               {captain ? (
                 <span
                   aria-label="Capitão"
-                  className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-400 font-display text-[0.65rem] font-black text-black ring-2 ring-black/60"
+                  className="spot-in absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white font-display text-[0.65rem] font-black text-black ring-2 ring-black/60"
                 >
                   C
                 </span>
@@ -124,11 +127,12 @@ export function Pitch({
         );
 
         const style = { left: `${slot.x}%`, top: `${slot.y}%` };
-        const base = "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center";
+        const base =
+          "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-[left,top] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
 
         return onSlotClick ? (
           <button
-            key={slot.id}
+            key={index}
             type="button"
             onClick={() => onSlotClick(slot.id)}
             aria-pressed={selected}
@@ -143,7 +147,7 @@ export function Pitch({
             {content}
           </button>
         ) : (
-          <div key={slot.id} className={base} style={style}>
+          <div key={index} className={base} style={style}>
             {content}
           </div>
         );

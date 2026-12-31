@@ -473,6 +473,18 @@ body {
   animation: rise-in 0.4s var(--ease-smooth) both;
 }
 
+/* Jogador que entra em campo (e a braçadeira do capitão): cresce até o lugar. */
+.spot-in {
+  animation: spot-in 0.4s var(--ease-spring) both;
+}
+
+@keyframes spot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 /* Número da contagem regressiva: o novo desce para o lugar do anterior. */
 .tick {
   animation: tick 0.35s var(--ease-smooth) both;
@@ -542,6 +554,7 @@ body {
   .grow-x,
   .trophy path,
   .swap-in,
+  .spot-in,
   .tick {
     animation: none;
   }

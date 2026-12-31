@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SampleDataNotice } from "@/components/football/Notices";
-import { MatchHub, type MatchHubProps } from "@/components/football/live/MatchHub";
-import { toLiveFixture } from "@/components/football/live/types";
+import { MatchAside, MatchMeetings } from "@/components/football/live/MatchAside";
+import { MatchHub } from "@/components/football/live/MatchHub";
+import { toLiveFixture, type MatchHubProps } from "@/components/football/live/types";
 import type { PitchSpot } from "@/components/lineup/Pitch";
 import {
+  dateParts,
+  formatFullDay,
   formatKickoffTime,
   formatMatchDay,
   getFixtureById,
@@ -14,14 +17,16 @@ import {
   getVotingFixture,
   isSampleData,
   isTodayInBrasilia,
-  kickoffTime,
   statusNote,
   venueLine,
+  type Fixture,
 } from "@/lib/football";
+import { googleCalendarUrl } from "@/lib/football/agenda";
 import { FORMATIONS, aggregateVotes, type Slot, type SquadPlayer } from "@/lib/football/lineup";
 import { getOfficialLineup, playersById } from "@/lib/football/official";
 import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { getFanVotes } from "@/lib/football/votes";
+import { getSiteUrl } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -60,6 +65,14 @@ function spotsFrom(
       note: player ? note?.(slot.id) : undefined,
     };
   });
+}
+
+/** O que vai embaixo do placar, ou da hora: sempre a parte da data que ainda não foi dita. */
+function dayLine(fixture: Fixture): string {
+  const { kickoff, status, timeTbd } = fixture;
+  if (status === "postponed") return "Nova data a definir";
+  if (status === "finished") return `${formatMatchDay(kickoff)}/${dateParts(kickoff).monthLong.split(" ").at(-1)}`;
+  return timeTbd ? "Horário a definir" : formatFullDay(kickoff);
 }
 
 export default async function JogoPage({ params }: PageProps) {
@@ -121,7 +134,6 @@ export default async function JogoPage({ params }: PageProps) {
   }
 
   const note = statusNote(fixture);
-  const day = formatMatchDay(fixture.kickoff);
   const props: MatchHubProps = {
     fixture: toLiveFixture(fixture, isSampleData()),
     details: {
@@ -129,17 +141,18 @@ export default async function JogoPage({ params }: PageProps) {
       kickoff: fixture.kickoff,
       timeTbd: Boolean(fixture.timeTbd),
       // Jogo adiado ou sem resultado: a hora marcada já não quer dizer nada.
-      headline: note ? "×" : fixture.timeTbd ? day.replace(/^.*, /, "") : formatKickoffTime(fixture.kickoff),
-      when:
-        fixture.status === "postponed"
-          ? "Nova data a definir"
-          : // Sem a hora, a data já está em letra grande logo acima.
-            `${fixture.timeTbd ? day.replace(/,.*$/, "") : day} · ${kickoffTime(fixture)}`,
+      headline: note
+        ? "×"
+        : fixture.timeTbd
+          ? formatMatchDay(fixture.kickoff).replace(/^.*, /, "")
+          : formatKickoffTime(fixture.kickoff),
+      day: dayLine(fixture),
       isToday: isTodayInBrasilia(fixture.kickoff),
       note,
       finished,
       score: homeGoals !== null && awayGoals !== null ? [homeGoals, awayGoals] : null,
       shootout: fixture.shootout ?? null,
+      agenda: fixture.status === "scheduled" && !note ? googleCalendarUrl(fixture, getSiteUrl()) : null,
     },
     // Encerrado sem lances nem estatísticas (a API não cobre todo jogo): basta o placar final.
     initial: state && (state.phase !== "fim" || state.events.length > 0 || state.stats) ? state : null,
@@ -162,7 +175,9 @@ export default async function JogoPage({ params }: PageProps) {
           ]}
         />
       }
-      notice={<SampleDataNotice />}
+      notice={<SampleDataNotice className="mb-10" />}
+      below={<MatchMeetings fixture={fixture} fixtures={fixtures} />}
+      aside={<MatchAside fixture={fixture} fixtures={fixtures} />}
     />
   );
 }

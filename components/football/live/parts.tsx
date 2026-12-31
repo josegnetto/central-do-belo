@@ -25,7 +25,7 @@ export function LiveSwap({
   return useLiveState(fixture) ? live : children;
 }
 
-/** "● AO VIVO 67'" — vira "INTERVALO" e "ENCERRADO" nas pausas e no fim. */
+/** "● Ao vivo 67'"; vira "Intervalo" e "Encerrado" nas pausas e no fim. */
 export function LivePill({
   state,
   tone = "dark",
@@ -42,7 +42,7 @@ export function LivePill({
     <span className={cn("inline-flex shrink-0 items-center gap-2", className)}>
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 px-2 py-1 font-display text-[0.7rem] font-bold uppercase leading-none tracking-[0.08em]",
+          "inline-flex items-center gap-1.5 px-2 py-1 font-display text-xs font-bold leading-none",
           tone === "onRed" ? "bg-white text-accent-deep" : "bg-accent-deep text-white",
         )}
       >

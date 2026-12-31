@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { ArrowRight, Shirt } from "lucide-react";
 import { Pitch } from "@/components/lineup/Pitch";
+import { PageHeader } from "@/components/public/PageHeader";
 import { isVotingOpen } from "@/lib/football";
 import { resolveSharedLineup } from "@/lib/football/shared-lineup";
 
@@ -63,28 +64,44 @@ export default async function SharedLineupPage({ params }: PageProps) {
   if (!shared) notFound();
 
   const open = isVotingOpen(shared.fixture);
+  const { sintonia, boldPick, profile } = shared.insights;
   const stats = [
-    { label: "Formação", value: shared.lineup.formation, sub: `Perfil ${shared.insights.profile.toLowerCase()}` },
-    shared.insights.sintonia !== null
+    { label: "Formação", value: shared.lineup.formation, sub: `Perfil ${profile.toLowerCase()}` },
+    { label: "Capitão", value: shared.captain?.name ?? "Sem capitão" },
+    sintonia !== null
       ? {
           label: "Sintonia com a torcida",
-          value: pct(shared.insights.sintonia),
-          sub: `${Math.round(shared.insights.sintonia * 11)} de 11 iguais à torcida`,
+          value: pct(sintonia),
+          sub: `${Math.round(sintonia * 11)} de 11 iguais à torcida`,
         }
       : null,
-    { label: "Capitão", value: shared.captain?.name ?? "Sem capitão" },
-    shared.boldPick && shared.insights.boldPick
-      ? { label: "Escolha ousada", value: shared.boldPick.name, sub: `Só ${pct(shared.insights.boldPick.rate)} escalaram` }
+    shared.boldPick && boldPick
+      ? {
+          label: "Escolha ousada",
+          value: shared.boldPick.name,
+          sub: boldPick.rate > 0 ? `Só ${pct(boldPick.rate)} escalaram` : "Ninguém mais escalou",
+        }
       : null,
   ].filter((stat): stat is { label: string; value: string; sub?: string } => stat !== null);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 md:px-6">
-      <p className="kicker text-accent">Escalação de um torcedor</p>
-      <h1 className="display-title mt-2 text-3xl text-ink md:text-5xl">{shared.matchLine}</h1>
-      <p className="mt-2 text-sm text-muted">{shared.details}</p>
+    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
+      <PageHeader
+        crumbs={[
+          { label: "Início", href: "/" },
+          { label: "Monte sua escalação", href: "/escalacao" },
+          { label: "Escalação de um torcedor" },
+        ]}
+        label="Escalação de um torcedor"
+        description={
+          <>
+            <span className="block font-semibold text-ink">{shared.matchLine}</span>
+            {shared.details}
+          </>
+        }
+      />
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="mt-8 grid gap-8 md:mt-10 md:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-14">
         <Pitch
           spots={shared.spots.map(({ slot, player }) => ({
             slot,
@@ -93,35 +110,36 @@ export default async function SharedLineupPage({ params }: PageProps) {
           }))}
         />
 
-        <div className="flex flex-col">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-7">
+        <div className="flex flex-col justify-between gap-8">
+          <dl className="divide-y divide-line border-y border-line">
             {stats.map((stat) => (
-              <div key={stat.label} className="border-l-2 border-accent pl-4">
-                <dt className="text-xs font-semibold text-muted">{stat.label}</dt>
-                <dd className="mt-1 font-display text-2xl font-black text-ink md:text-3xl">{stat.value}</dd>
-                {stat.sub ? <dd className="mt-0.5 text-xs text-muted">{stat.sub}</dd> : null}
+              <div key={stat.label} className="flex items-center justify-between gap-6 py-4 md:py-5">
+                <dt className="text-sm text-muted">{stat.label}</dt>
+                <dd className="text-right">
+                  <span className="block font-display text-xl font-black leading-tight text-ink md:text-2xl">
+                    {stat.value}
+                  </span>
+                  {stat.sub ? <span className="mt-0.5 block text-xs text-muted">{stat.sub}</span> : null}
+                </dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-10 border border-accent-deep bg-accent-deep/15 p-5">
-            <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
-              <Shirt aria-hidden className="h-5 w-5 text-accent" />
+          <section className="stripes border border-line px-5 py-6 md:px-7 md:py-8">
+            <h2 className="display-title text-2xl text-ink md:text-3xl">
               {open ? "E você, quem colocaria em campo?" : "A votação deste jogo já fechou"}
-            </p>
-            <p className="mt-1 text-sm text-ink-soft">
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
               {open
                 ? "Monte a sua escalação, compare com a da torcida e compartilhe."
                 : "Monte a escalação para o próximo jogo do Belo."}
             </p>
-            <Link
-              href="/escalacao"
-              className="kicker group mt-4 inline-flex items-center gap-2 bg-accent-deep px-5 py-3 text-white transition-colors hover:bg-accent"
-            >
-              Monte a sua
-              <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <Link href="/escalacao" className="btn btn-solid mt-5 max-sm:w-full">
+              <Shirt aria-hidden className="h-4 w-4" />
+              Montar a minha
+              <ArrowRight aria-hidden className="btn-arrow h-4 w-4" />
             </Link>
-          </div>
+          </section>
         </div>
       </div>
     </div>
