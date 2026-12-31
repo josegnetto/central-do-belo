@@ -97,7 +97,7 @@ deploy para ter efeito.
 
 | Segredo | Para que serve |
 | --- | --- |
-| `API_FOOTBALL_KEY` | Chave da API-Football: liga jogos, tabelas, escalação do técnico e placar ao vivo. Sem ela, o site mostra dados de exemplo, com aviso. Passo a passo em [`docs/ligar-a-api.md`](docs/ligar-a-api.md) |
+| `API_FOOTBALL_KEY` | Chave da API-Football: liga jogos, tabelas, escalação do técnico e placar ao vivo. Sem ela, essas telas ficam vazias no site publicado. Passo a passo em [`docs/ligar-a-api.md`](docs/ligar-a-api.md) |
 | `VOTE_SALT` | Texto aleatório que protege a identificação de quem vota na escalação da torcida |
 
 ## Deploy

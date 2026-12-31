@@ -1,6 +1,6 @@
 # Ligar a API-Football
 
-O site já está pronto para ela. Falta a chave no servidor; o resto acontece sozinho: os dados de exemplo, os avisos e o botão "Simular jogo ao vivo" somem, e entram os jogos, as tabelas, a escalação do técnico e o placar ao vivo de verdade.
+Ligada em 31/12/2026, com a chave em produção e nas prévias. Este é o passo a passo, para o dia em que a chave mudar. Com ela no servidor, o resto acontece sozinho: entram os jogos, as tabelas, a escalação do técnico e o placar ao vivo.
 
 A chave só fica em dois lugares: no painel da API-Football e no segredo do servidor. Nunca em mensagem, no código, no aplicativo ou em variável que comece com `NEXT_PUBLIC_`.
 
@@ -51,9 +51,9 @@ Tudo num arquivo só, `lib/football/api/ajustes.ts`:
 - **Campeões e datas.** A API não diz quem foi campeão nem quando a próxima edição começa. `CHAMPIONS` e `SEASON_START` guardam as duas coisas; no fim de cada campeonato, uma linha nova em cada um.
 - **Nomes e posições.** O elenco do site é o da página **Elenco** do painel, não o da API, que costuma atrasar. As correções deste arquivo só servem para um titular que o técnico escale e ainda não esteja lá; entram pelo número do jogador, que está no relatório.
 
-## 6. Desligar o exemplo de vez
+## 6. Dados de exemplo
 
-Com as telas conferidas, mude `SAMPLE_DATA_ALLOWED` para `false` em `lib/football/mode.ts`. A partir daí, se a chave sumir um dia, o site mostra telas vazias em vez de jogos inventados.
+Estão desligados de vez (`SAMPLE_DATA_ALLOWED`, em `lib/football/mode.ts`): se a chave sumir um dia, o site mostra telas vazias em vez de jogos inventados. No computador de quem desenvolve, sem a chave, o exemplo continua valendo.
 
 ## No primeiro jogo de verdade
 
@@ -82,4 +82,4 @@ Ele também garante só **10 ms de processamento por visita**, e montar uma pág
 
 ## Para voltar atrás
 
-Apague o segredo `API_FOOTBALL_KEY` no mesmo lugar em que ele foi criado. Enquanto `SAMPLE_DATA_ALLOWED` for `true`, o site volta aos dados de exemplo.
+Apague o segredo `API_FOOTBALL_KEY` no mesmo lugar em que ele foi criado: calendário, tabelas e jogo ficam vazios, e as notícias seguem normais.

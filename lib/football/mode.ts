@@ -5,21 +5,20 @@ import "server-only";
  *
  * Basta a chave da API-Football existir no servidor (segredo `API_FOOTBALL_KEY`
  * do Worker) para jogos, tabela, elenco, escalação do técnico e jogo ao vivo
- * passarem a vir dela. Sem a chave, o site usa os dados de exemplo e avisa o
- * leitor disso em cada tela.
+ * passarem a vir dela. Sem a chave, o site publicado fica com as telas vazias; no
+ * computador de quem desenvolve, usa os dados de exemplo e avisa isso em cada tela.
  *
  * A decisão é do servidor, a cada visita. O navegador nunca vê a chave: o placar
  * ao vivo só recebe de onde vem ("api" ou "simulacao").
  */
 
 /**
- * Deixa o site publicado usar dados de exemplo enquanto a chave não chega.
+ * Deixa o site publicado usar dados de exemplo quando não há chave.
  *
- * Depois de ligar a API e conferir as telas, mude para `false`. Aí, se um dia a
- * chave sumir ou for apagada, o site mostra as telas vazias em vez de jogos
- * inventados. No computador de quem desenvolve o exemplo continua valendo.
+ * Desligado desde que a API entrou: se um dia a chave sumir, melhor uma tela vazia
+ * do que um jogo inventado.
  */
-export const SAMPLE_DATA_ALLOWED = true;
+export const SAMPLE_DATA_ALLOWED: boolean = false;
 
 /**
  * A chave, lida a cada uso: no Worker os segredos só existem durante uma visita.
