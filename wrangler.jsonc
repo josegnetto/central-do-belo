@@ -1,7 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "central-do-belo",
-  "main": ".open-next/worker.js",
+  // Põe as páginas prontas (lib/page-cache.ts) na frente do que o OpenNext gera.
+  // Não ligue a opção "cache" deste arquivo no lugar disso: com ela, os arquivos
+  // estáticos, que são de graça, passam a contar no limite de acessos.
+  "main": "worker.mjs",
   "compatibility_date": "2026-07-15",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

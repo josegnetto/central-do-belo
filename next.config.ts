@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   // Remove o header "X-Powered-By: Next.js" (higiene básica de segurança/SEO,
   // não expõe detalhe de stack desnecessário).
   poweredByHeader: false,
+  // Título, descrição e endereço canônico vão sempre na cabeça da página. Por
+  // padrão, nas páginas que esperam o banco, o Next os manda depois, no corpo,
+  // onde o Google não aceita o endereço canônico; e a página pronta que o site
+  // reaproveita (lib/page-cache.ts) tem que servir para leitor e para robô.
+  htmlLimitedBots: /.*/,
   images: {
     // O Cloudflare Workers não tem o otimizador de imagem da Vercel. Quem
     // redimensiona é a rota /covers (com o redimensionamento da Cloudflare);

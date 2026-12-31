@@ -8,9 +8,9 @@ import { apiKey } from "../mode";
  *
  * A chave fica no segredo `API_FOOTBALL_KEY` do Worker e nunca sai daqui.
  *
- * O plano contratado tem um limite de consultas por dia, e o site não tem cache
- * de páginas compartilhado (ver open-next.config.ts): sem cuidado, cada visita
- * viraria uma consulta. Por isso toda chamada passa por três camadas:
+ * O plano contratado tem um limite de consultas por dia, e uma página só pede
+ * várias: sem cuidado, elas acabariam no meio da tarde. Por isso toda chamada
+ * passa por três camadas:
  *
  * 1. Memória do Worker: respostas recentes ficam guardadas enquanto a
  *    instância vive, e consultas iguais ao mesmo tempo viram uma só.
