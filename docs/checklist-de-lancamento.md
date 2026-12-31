@@ -4,7 +4,7 @@ Troca da `repaginacao` para o `main` (produção). Marque cada item quando estiv
 feito. **Quem**: *você* = quem administra o projeto; *cliente* = quem decide e
 paga; *código* = precisa de uma mudança no repositório.
 
-Última verificação técnica: 23/12/2026, depois da integração com a API, do jogo ao vivo, do aviso de escalação e da abertura animada.
+Última verificação técnica: 31/12/2026, na revisão geral antes de receber a chave da API-Football.
 
 ---
 
@@ -12,20 +12,23 @@ paga; *código* = precisa de uma mudança no repositório.
 
 | Verificação | Resultado |
 |---|---|
-| Lighthouse (celular), 7 páginas, **com a abertura animada** | Acessibilidade **100**, Boas práticas **100**, SEO **100** (a página de jogo fica fora do Google enquanto os dados forem de exemplo, de propósito); desempenho **83 a 95** |
-| axe-core (WCAG 2.1 AA), 20 páginas, computador e celular, mais o jogo ao vivo | **0 violações** |
-| Links internos | **0 quebrados** |
+| Lighthouse (celular), 6 páginas, com a API de teste e **com a abertura animada** | Acessibilidade **100**, Boas práticas **100**, SEO **100**; desempenho **83 a 94** (a página de jogo fica fora do Google enquanto os dados forem de exemplo, de propósito) |
+| axe-core (WCAG 2.1 AA), todas as páginas públicas e o painel, computador e celular, com dados de exemplo e com a API de teste | **0 violações** |
+| Links internos, percorrendo o site inteiro | **0 quebrados** |
 | Erros de console | Nenhum, com e sem jogo ao vivo |
-| Estouro de largura | Nenhum, de **320 px** a 1440 px (320, 340, 360, 375, 390, 414, 768, 820, 1024, 1440) |
-| SEO: título, descrição, canonical, Open Graph, `lang`, um único `h1` | Ok em todas as páginas indexáveis |
+| Estouro de largura | Nenhum, de **320 px** a 1920 px (320, 360, 390, 768, 820, 1024, 1366, 1440, 1920) |
+| SEO: título, descrição, canonical, Open Graph, `lang`, um único `h1` | Ok em todas as páginas indexáveis, e igual para o leitor, o Google, o WhatsApp e o AdSense |
 | Dados estruturados | `WebSite`, `NewsMediaOrganization`, `NewsArticle` e `BreadcrumbList` válidos |
 | `robots.txt`, `sitemap.xml`, `ads.txt` | Ok (o sitemap inclui `/mercado`, `/calendario`, `/tabela`, `/escalacao`) |
 | Cabeçalhos de segurança | `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` em todas as respostas |
-| Integração com a API-Football | Testada contra uma API falsa no mesmo formato: todas as telas com os dados dela, placar ao vivo, e **nenhuma consulta extra** ao navegar por mais 7 páginas; com a API fora do ar, nenhuma página quebra |
-| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **~2,4 MB comprimidos** (limite do plano gratuito: 3 MB) |
+| Integração com a API-Football | Testada contra uma API falsa no mesmo formato, em 10 situações: jogo rolando (gol e apito final), 40 minutos antes com a escalação divulgada, virada do ano sem jogos novos, dados incompletos, chave errada, conta suspensa, plano gratuito, limite do dia estourado, API com erro e API fora do ar. Nenhuma página quebra, e em nenhuma delas volta jogo inventado |
+| Banco fora do ar | O jogo ao vivo, o calendário e a escalação seguem funcionando; as páginas de notícias abertas na última hora continuam no ar |
+| Pedidos ao servidor | **1 por visita** (eram umas 50) e 1 por clique; com jogo rolando, mais 1 a cada 45 segundos |
+| Processamento por visita | De 20 a 45 ms para montar uma página, e de 2 a 7 ms para entregar a que já está pronta (medido neste computador; o plano gratuito garante 10 ms) |
+| Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **11,8 MiB** (o limite é 64 MiB, nos dois planos) |
 
-O desempenho de 83 a 95 vem da simulação de rede lenta do Lighthouse. Sem a
-abertura animada, a mesma medição dá 88 a 95.
+O desempenho de 83 a 94 vem da simulação de rede lenta do Lighthouse, e uma
+parte dele é a abertura animada.
 
 ---
 
@@ -38,7 +41,7 @@ abertura animada, a mesma medição dá 88 a 95.
 - [ ] **Ajustes finos com o relatório dessa página:** datas do Paraibano, nomes abreviados, laterais e volantes (`lib/football/api/ajustes.ts`). *código*
 - [ ] **Desligar os dados de exemplo de vez:** `SAMPLE_DATA_ALLOWED = false` em `lib/football/mode.ts`, com as telas conferidas. *código*
 - [ ] **Primeiro jogo real:** conferir a lista no fim de `docs/ligar-a-api.md` (laterais do lado certo, placar andando, resultado guardado). *você*
-- [ ] **Plano pago dos Workers** (US$ 5 por mês) antes do primeiro jogo grande: o gratuito atende 100 mil acessos por dia, o que dá umas 600 pessoas acompanhando uma partida inteira; acima disso o site sai do ar até as 21h. *cliente*
+- [ ] **Plano pago dos Workers** (US$ 5 por mês) antes do primeiro jogo grande: o gratuito atende 100 mil acessos por dia, o que dá umas 600 pessoas acompanhando uma partida inteira; acima disso o site sai do ar até as 21h. Ele também garante só 10 ms de processamento por visita. *cliente*
 - [ ] **Decisão, se a API atrasar:** esperar, ou lançar só com as notícias e esconder Calendário, Tabela, Escalação e Mercado. *você + cliente*
 
 ## 2. Banco de dados (Supabase)
@@ -99,7 +102,8 @@ No **computador** e no **celular**:
 - [ ] **Escalação:** montar o time, marcar capitão, **Enviar para o CDB** (deve gravar), compartilhar.
 - [ ] **Adesivo no story do Instagram**, no iPhone e no Android (copiar e colar; se falhar, salvar e usar o adesivo de Foto). *só dá para testar no aparelho*
 - [ ] Colar um link `/e/...` no WhatsApp: a prévia mostra a arte "Monte o seu Botafogo-PB" e, no texto, o esquema, o capitão e os 11 do torcedor.
-- [ ] `/contratacoes` redireciona para `/publicacoes`; uma página inexistente mostra o 404 do site.
+- [ ] `/contratacoes` redireciona para `/publicacoes`; um endereço inexistente (`/noticias/teste`, `/a/b/c`) mostra o 404 do site.
+- [ ] Publicar uma alteração pequena numa matéria: quem está no painel vê na hora, e uma janela anônima vê em até um minuto.
 - [ ] `/robots.txt`, `/sitemap.xml` e `/ads.txt` com o domínio certo.
 - [ ] Cabeçalhos: `curl -sI https://SEU-DOMINIO/ | grep -iE "x-content|x-frame|referrer|permissions"` mostra os quatro.
 
@@ -124,7 +128,7 @@ No **computador** e no **celular**:
 - [ ] **HSTS** ligado na Cloudflare (SSL/TLS → Edge Certificates) e *Always Use HTTPS*. *você*
 - [ ] **Cota de imagens:** o redimensionamento das capas usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
 - [ ] **Consumo da API-Football** contra o limite de 7.500 por dia: aparece em `/admin/dados`. *você*
-- [ ] **Acessos ao Worker** contra os 100 mil por dia do plano gratuito (Workers & Pages → este projeto → Metrics). *você*
+- [ ] **Acessos ao Worker** contra os 100 mil por dia do plano gratuito, e o **tempo de CPU** contra os 10 ms por visita (Workers & Pages → este projeto → Metrics). Visitas recusadas por excesso de processamento aparecem como *Exceeded resources*. *você*
 - [ ] **Imagem personalizada na prévia dos links de escalação** (com o time desenhado, no lugar da arte fixa): só com o plano pago dos Workers. O gratuito dá 10 ms de processamento por visita, e desenhar a imagem leva bem mais que isso. *código, se o cliente quiser*
 - [ ] **CSP (política de segurança de conteúdo):** de propósito ficou de fora, porque AdSense e Analytics carregam scripts de vários domínios. Fazer numa etapa própria, primeiro em modo de relatório. *código*
 
