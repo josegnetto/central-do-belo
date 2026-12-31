@@ -11,6 +11,7 @@ import Link from "@/components/ui/SiteLink";
 import { getFixtures, getNextFixture, getVotingFixture, type Fixture } from "@/lib/football";
 import { getSquad } from "@/lib/football/squad";
 import { getHomePosts } from "@/lib/posts";
+import type { PostListItem } from "@/lib/supabase/types";
 import { cn } from "@/lib/cn";
 
 /** Quantas publicações a abertura mostra; as seções de baixo começam na seguinte. */
@@ -26,8 +27,10 @@ function PartTitle({ id, children, className }: { id: string; children: string; 
   );
 }
 
-async function News() {
-  return <HomeNews posts={(await getHomePosts()).slice(0, OPENING_POSTS)} />;
+/** Repete a falha dentro do ErrorShield: a página fica marcada como incompleta, e a cópia guardada não é trocada por ela. */
+async function FailedNews({ query }: { query: Promise<PostListItem[]> }) {
+  await query;
+  return null;
 }
 
 /** O que o campo diz enquanto não dá para montar o time: a votação fecha quando a bola rola. */
@@ -59,7 +62,8 @@ function whyClosed(voting?: Fixture, next?: Fixture) {
  * começam na primeira tela, com o próximo jogo em cima.
  */
 export async function Opening() {
-  const [fixtures, squad] = await Promise.all([getFixtures(), getSquad()]);
+  const query = getHomePosts();
+  const [fixtures, squad, posts] = await Promise.all([getFixtures(), getSquad(), query.catch(() => null)]);
   const next = getNextFixture(fixtures);
   const voting = getVotingFixture(fixtures);
   const closed = whyClosed(voting, next);
@@ -80,17 +84,21 @@ export async function Opening() {
           <PartTitle id="abertura-noticias" className="mb-3 lg:mb-4">
             Notícias
           </PartTitle>
-          <ErrorShield
-            fallback={
-              <p className="border-y border-line py-6 text-sm text-muted">
-                As notícias não carregaram. Atualize a página para tentar de novo.
-              </p>
-            }
-          >
-            <Suspense fallback={null}>
-              <News />
-            </Suspense>
-          </ErrorShield>
+          {posts ? (
+            <HomeNews posts={posts.slice(0, OPENING_POSTS)} />
+          ) : (
+            <ErrorShield
+              fallback={
+                <p className="border-y border-line py-6 text-sm text-muted">
+                  As notícias não carregaram. Atualize a página para tentar de novo.
+                </p>
+              }
+            >
+              <Suspense fallback={null}>
+                <FailedNews query={query} />
+              </Suspense>
+            </ErrorShield>
+          )}
         </section>
 
         <section

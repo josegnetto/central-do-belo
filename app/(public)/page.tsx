@@ -9,7 +9,6 @@ import { MORE_NEWS, MoreNews } from "@/components/home/MoreNews";
 import { OPENING_POSTS, Opening } from "@/components/home/Opening";
 import { MercadoHome } from "@/components/mercado/MercadoHome";
 import { AdSlot } from "@/components/public/AdSlot";
-import { HomeSkeleton } from "@/components/public/Skeletons";
 import Link from "@/components/ui/SiteLink";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { getFixtures, getStandings, isBotafogo } from "@/lib/football";
@@ -89,9 +88,8 @@ export default function HomePage() {
       <WebSiteJsonLd />
       <h1 className="sr-only">{SITE_NAME}: notícias, jogos e escalação do Botafogo-PB</h1>
 
-      <Suspense fallback={<HomeSkeleton />}>
-        <Opening />
-      </Suspense>
+      {/* Sem esqueleto: a página sai pronta da cópia guardada (ver lib/page-cache.ts), e a troca só atrasaria a abertura. */}
+      <Opening />
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <ErrorShield fallback={null}>
           <Suspense fallback={null}>

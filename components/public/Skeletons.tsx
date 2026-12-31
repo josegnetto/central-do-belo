@@ -114,33 +114,3 @@ export function ArticleSkeleton() {
     </div>
   );
 }
-
-/** Abertura da página inicial: notícias, escalação e jogos, nas mesmas três partes. */
-export function HomeSkeleton() {
-  return (
-    <div role="status" aria-label="Carregando a página inicial" className="mx-auto max-w-6xl px-4 md:px-6">
-      <div className="grid gap-x-8 gap-y-6 border-b border-line py-3 md:grid-cols-2 lg:min-h-[min(calc(100svh-4.5rem),47rem)] lg:grid-cols-3 lg:gap-0 lg:py-0">
-        <Block className="h-[7.25rem] rounded-none md:col-span-2 lg:hidden" />
-        <div className="flex flex-col lg:order-2 lg:border-x lg:border-line lg:px-6 lg:py-5">
-          <Block className="h-6 w-56 max-w-full" />
-          <Block className="mt-4 h-[clamp(13.5rem,34svh,19rem)] rounded-none lg:h-auto lg:min-h-72 lg:flex-1" />
-          <Block className="mt-3 h-[4.75rem] rounded-none lg:h-[10.5rem]" />
-        </div>
-        <div className="flex flex-col lg:order-1 lg:py-5 lg:pr-6">
-          <Block className="h-6 w-32" />
-          <Block className="mt-4 rounded-none max-lg:hidden lg:min-h-40 lg:flex-1" />
-          <div className="mt-4 space-y-6">
-            {Array.from({ length: 3 }, (_, index) => (
-              <RowSkeleton key={index} />
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col max-lg:hidden lg:order-3 lg:py-5 lg:pl-6">
-          <Block className="h-6 w-44" />
-          <Block className="mt-4 h-56 rounded-none" />
-          <Block className="mt-4 flex-1 rounded-none" />
-        </div>
-      </div>
-    </div>
-  );
-}
