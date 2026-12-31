@@ -147,7 +147,11 @@ export function HomeLineup({
               data-slot={slot.id}
               onClick={() => setChosen(slot.id)}
               aria-pressed={active}
-              aria-label={player ? `${player.name}, ${slot.label}. Trocar` : `Escolher ${slot.label.toLowerCase()}`}
+              aria-label={
+                player
+                  ? `${player.name}, ${slot.label}${player.id === captain ? ", capitão" : ""}. Trocar`
+                  : `${slot.role}: escolher ${slot.label.toLowerCase()}`
+              }
               style={{ left: `${at.x}%`, top: `${at.y}%`, scale: String(at.scale), zIndex: active ? 2 : undefined }}
               className="absolute h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top,scale] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:-inset-2 before:content-[''] after:absolute after:inset-x-1 after:-bottom-1 after:-z-10 after:h-2 after:rounded-[50%] after:bg-black/45 after:content-[''] motion-reduce:transition-none lg:h-11 lg:w-11"
             >
@@ -169,10 +173,16 @@ export function HomeLineup({
                   player && active && "ring-4 ring-white",
                 )}
               >
-                {player ? <PlayerFace player={player} px={44} /> : <span className="text-[0.65rem]">{slot.role}</span>}
+                {player ? (
+                  <span aria-hidden className="contents">
+                    <PlayerFace player={player} px={44} />
+                  </span>
+                ) : (
+                  <span className="text-[0.65rem]">{slot.role}</span>
+                )}
                 {player && player.id === captain ? (
                   <span
-                    aria-label="Capitão"
+                    aria-hidden
                     className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[0.6rem] font-black text-black"
                   >
                     C
