@@ -57,7 +57,7 @@ export default function ContatoPage() {
             {...(href.startsWith("mailto:")
               ? {}
               : { target: "_blank", rel: "noopener noreferrer" })}
-            className="card-glow group flex flex-col gap-2 rounded-md border border-line bg-paper-muted/40 p-5 sm:first:col-span-2"
+            className="card-lift group flex flex-col gap-2 rounded-md border border-line bg-paper-muted/40 p-5 sm:first:col-span-2"
           >
             <span className="flex items-center gap-2 font-semibold text-ink">
               <Icon className="h-5 w-5 text-accent" />

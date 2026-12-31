@@ -75,7 +75,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={handleAccept}
-          className="min-h-11 shrink-0 cursor-pointer rounded-sm bg-accent px-5 text-sm font-semibold text-paper transition-colors hover:bg-accent-dark md:min-h-0 md:py-2.5"
+          className="btn btn-solid shrink-0"
         >
           Entendi
         </button>

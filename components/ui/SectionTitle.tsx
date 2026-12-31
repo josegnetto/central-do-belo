@@ -34,9 +34,9 @@ export function AccentedLabel({ label, period = false }: { label: string; period
 }
 
 /**
- * Abertura de seção no padrão do site: filete vermelho à esquerda e título em
- * caixa-alta. `as` define o nível do título — `h1` no topo de uma página, `h2`
- * numa seção da home.
+ * Abertura de seção no padrão do site: filete vermelho à esquerda, que se
+ * desenha ao aparecer, e título em caixa-alta. `as` define o nível do título —
+ * `h1` no topo de uma página (cresce com a largura da tela), `h2` numa seção.
  */
 export function SectionTitle({
   label,
@@ -46,18 +46,27 @@ export function SectionTitle({
   className,
 }: {
   label: string;
-  description?: string;
+  description?: React.ReactNode;
   as?: "h1" | "h2";
   /** Ponto final vermelho depois do título (títulos de página). */
   period?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn("border-l-2 border-accent pl-5 md:pl-7", className)}>
-      <Tag className="display-title text-4xl text-ink md:text-5xl">
+    <div className={cn("title-rule pl-5 md:pl-7", className)}>
+      <Tag
+        className={cn(
+          "display-title text-ink",
+          Tag === "h1" ? "text-[clamp(1.9rem,9.4vw,4.25rem)]" : "text-4xl md:text-5xl",
+        )}
+      >
         <AccentedLabel label={label} period={period} />
       </Tag>
-      {description ? <p className="mt-3 max-w-md text-sm text-muted">{description}</p> : null}
+      {description ? (
+        <p className={cn("text-sm text-muted", Tag === "h1" ? "mt-4 max-w-lg md:text-base" : "mt-3 max-w-md")}>
+          {description}
+        </p>
+      ) : null}
     </div>
   );
 }

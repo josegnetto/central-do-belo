@@ -47,10 +47,10 @@ export function LiveNavLink({
       <Link
         href={`/jogo/${fixture.id}`}
         onClick={onNavigate}
-        className="flex items-center gap-2.5 rounded-sm border border-accent-deep/60 bg-accent-deep/15 px-2 py-2.5 transition-colors hover:bg-accent-deep/25"
+        className="my-1 flex items-center gap-2.5 border border-accent-deep/60 bg-accent-deep/15 px-3 py-2.5 transition-colors hover:bg-accent-deep/25"
       >
         {dot}
-        <span className="block text-sm font-bold uppercase tracking-[0.08em] text-ink">Ao vivo</span>
+        <span className="block font-display text-base font-bold text-ink">Ao vivo</span>
         <span className="text-xs text-muted">Acompanhe o jogo do Belo</span>
       </Link>
     );
@@ -60,7 +60,7 @@ export function LiveNavLink({
     <Link
       href={`/jogo/${fixture.id}`}
       className={cn(
-        "nav-underline flex shrink-0 items-center gap-2 whitespace-nowrap py-1 font-display text-[0.95rem] font-bold uppercase tracking-[0.06em] text-ink",
+        "nav-underline flex shrink-0 items-center gap-2 whitespace-nowrap py-1 font-display text-[0.95rem] font-bold text-ink",
       )}
     >
       {dot}

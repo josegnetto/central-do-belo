@@ -18,8 +18,8 @@ export function PostCard({ post, headingLevel: Heading = "h3" }: { post: PostLis
   const publishedAt = post.published_at ?? post.created_at;
 
   return (
-    <article className="card-glow group relative flex h-full flex-col overflow-hidden border border-line border-t-2 border-t-accent bg-paper-muted/50">
-      <div className="shine-sweep relative aspect-[16/10] w-full overflow-hidden bg-paper-muted">
+    <article className="card-lift group flex h-full flex-col overflow-hidden border border-line bg-paper-muted/50">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-paper-muted">
         {post.cover_image_url ? (
           <Image
             src={proxiedCoverPath(post.cover_image_url)}
@@ -30,7 +30,6 @@ export function PostCard({ post, headingLevel: Heading = "h3" }: { post: PostLis
             style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
           />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" aria-hidden />
       </div>
 
       <div className="flex flex-1 flex-col p-5">

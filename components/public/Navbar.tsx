@@ -2,18 +2,30 @@
 
 import Link from "@/components/ui/SiteLink";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Menu, Shirt, X } from "lucide-react";
 import { CATEGORIES, INSTITUTIONAL_LINKS, MATCH_LINKS } from "@/lib/constants";
 import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
-import { NewPill } from "@/components/ui/NewPill";
 import { LiveNavLink, useMatchIsLive } from "@/components/football/live/LiveNavLink";
 import type { LiveTarget } from "@/components/football/live/types";
 import { cn } from "@/lib/cn";
 
+/** A página aberta é esta do menu, ou está dentro dela (uma matéria dentro da editoria)? */
+function isCurrent(pathname: string, href: string): boolean {
+  // A página de um jogo faz parte do calendário.
+  const path = pathname.startsWith("/jogo/") ? "/calendario" : pathname;
+  return path === href || path.startsWith(`${href}/`);
+}
+
+const DESKTOP_LINK =
+  "nav-underline shrink-0 whitespace-nowrap py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink aria-[current=page]:text-ink";
+
 export function Navbar({ live }: { live?: LiveTarget | null }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const current = (href: string) => (isCurrent(pathname, href) ? ("page" as const) : undefined);
   // Com jogo rolando, "● AO VIVO" entra no menu no lugar de "Calendário" (que
   // segue na barra vermelha logo abaixo): os dois juntos não cabiam na linha.
   const matchIsLive = useMatchIsLive(live);
@@ -59,7 +71,8 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
             <Link
               key={category.value}
               href={`/${category.slug}`}
-              className="nav-underline shrink-0 whitespace-nowrap py-1 font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+              aria-current={current(`/${category.slug}`)}
+              className={DESKTOP_LINK}
             >
               {category.label}
             </Link>
@@ -73,7 +86,8 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
             <Link
               key={item.href}
               href={item.href}
-              className="nav-underline hidden shrink-0 whitespace-nowrap py-1 xl:inline font-display text-[0.95rem] font-semibold text-ink-soft transition-colors duration-300 hover:text-ink"
+              aria-current={current(item.href)}
+              className={cn(DESKTOP_LINK, "hidden xl:inline")}
             >
               {item.label}
             </Link>
@@ -150,56 +164,73 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
             <SearchBox />
 
-            <nav className="mt-5 flex flex-col gap-1">
+            {/* O convite principal do site vem primeiro, no alcance do polegar. */}
+            <Link
+              href="/escalacao"
+              onClick={() => setOpen(false)}
+              aria-current={current("/escalacao")}
+              className="stripes group mt-4 flex items-center gap-3 border border-line px-4 py-3.5 transition-colors active:border-accent"
+            >
+              <Shirt aria-hidden className="h-6 w-6 shrink-0 text-accent" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-sm font-black text-ink">Monte sua escalação</span>
+                <span className="block text-xs text-ink-soft">Para o próximo jogo do Belo</span>
+              </span>
+              <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-ink-soft" />
+            </Link>
+
+            <nav aria-label="Editorias" className="mt-5 flex flex-col">
               {CATEGORIES.map((category) => (
                 <Link
                   key={category.value}
                   href={`/${category.slug}`}
                   onClick={() => setOpen(false)}
-                  className="rounded-sm px-2 py-2.5 text-sm font-medium text-ink-soft transition-all duration-300 hover:translate-x-1 hover:bg-paper-muted hover:text-accent active:translate-x-1 active:bg-paper-muted active:text-accent active:scale-[0.98]"
+                  aria-current={current(`/${category.slug}`)}
+                  className="drawer-link py-2.5 font-display text-xl font-black text-ink"
                 >
                   {category.label}
                 </Link>
               ))}
             </nav>
 
-            <div className="mt-6 border-t border-line pt-4">
-              <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-ink-soft">
+            <div className="mt-5 border-t border-line pt-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-ink-soft">
                 <StarMark className="h-3 w-3" />
                 Belo em campo
-                <NewPill />
               </h2>
-              <nav className="mt-2 flex flex-col gap-1">
+              <nav aria-label="Belo em campo" className="mt-2 flex flex-col">
                 {live ? <LiveNavLink fixture={live} variant="mobile" onNavigate={() => setOpen(false)} /> : null}
-                {MATCH_LINKS.map((item) => (
+                {MATCH_LINKS.filter((item) => item.href !== "/escalacao").map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-sm px-2 py-2.5 transition-all duration-300 hover:translate-x-1 hover:bg-paper-muted active:translate-x-1 active:bg-paper-muted active:scale-[0.98]"
+                    aria-current={current(item.href)}
+                    className="drawer-link py-2.5"
                   >
-                    <span className="block text-sm font-medium text-ink-soft">{item.label}</span>
+                    <span className="block font-display text-base font-bold text-ink">{item.label}</span>
                     <span className="block text-xs text-muted">{item.description}</span>
                   </Link>
                 ))}
               </nav>
             </div>
 
-            <div className="mt-6 border-t border-line pt-4">
-              <h2 className="flex items-center gap-2 px-2 text-sm font-bold text-ink-soft">
+            <div className="mt-5 border-t border-line pt-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-ink-soft">
                 <StarMark className="h-3 w-3" />
                 Institucional
               </h2>
-              <nav className="mt-2 flex flex-col gap-1">
+              <nav aria-label="Institucional" className="mt-2 grid grid-cols-2 gap-x-3">
                 {INSTITUTIONAL_LINKS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-sm px-2 py-2 text-sm text-muted transition-all duration-300 hover:translate-x-1 hover:bg-paper-muted hover:text-accent active:translate-x-1 active:bg-paper-muted active:text-accent"
+                    aria-current={current(item.href)}
+                    className="drawer-link py-2.5 text-sm text-muted"
                   >
                     {item.label}
                   </Link>

@@ -15,7 +15,7 @@ import { MatchCard, NoNextMatchCard } from "@/components/football/MatchCard";
 import { LiveSwap } from "@/components/football/live/parts";
 import { LiveMatchCard } from "@/components/football/live/LiveMatchCard";
 import { toLiveFixture } from "@/components/football/live/types";
-import { MiniStandings } from "@/components/football/StandingsTable";
+import { MiniStandings } from "@/components/football/MiniStandings";
 import { NewPill, SeasonOverTag } from "@/components/football/Notices";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CardRail } from "@/components/ui/CardRail";
