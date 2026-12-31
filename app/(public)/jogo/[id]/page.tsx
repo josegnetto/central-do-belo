@@ -56,7 +56,7 @@ function spotsFrom(
     const player = playerFor(slot.id);
     return {
       slot,
-      player: player ? { name: player.name, number: player.number } : null,
+      player: player ? { name: player.name, number: player.number, photo: player.photo } : null,
       note: player ? note?.(slot.id) : undefined,
     };
   });

@@ -100,7 +100,7 @@ export interface ApiStandingsItem {
 
 export interface ApiSquadItem {
   team: { id: number };
-  players: { id: number; name: string; number?: number | null; position?: string | null; photo?: string | null }[];
+  players: { id: number; name: string; number?: number | null; position?: string | null }[];
 }
 
 /* ---------------------------------- Textos ---------------------------------- */
@@ -350,25 +350,13 @@ function positionOf(id: number, raw: string | null | undefined): PlayerPosition 
   return PLAYER_OVERRIDES[id]?.position ?? POSITION[raw ?? ""] ?? "MEI";
 }
 
-/** Elenco da API. Quem vem sem número ganha um livre a partir do 22 (só para o desenho). */
+/** Elenco da API, para a conferência em /admin/dados: o do site é o do painel. Sem número = 0. */
 export function mapSquad(item: ApiSquadItem | undefined): SquadPlayer[] {
-  const players = (item?.players ?? []).map((p) => {
-    const fix = PLAYER_OVERRIDES[p.id];
-    return { ...p, name: fix?.name ?? p.name, number: fix?.number ?? p.number };
-  });
-  const taken = new Set(players.map((p) => p.number).filter((n): n is number => typeof n === "number"));
-  let next = 22;
-  const free = () => {
-    while (taken.has(next)) next++;
-    taken.add(next);
-    return next;
-  };
-  return players.map((p) => ({
+  return (item?.players ?? []).map((p) => ({
     id: p.id,
-    name: p.name,
-    number: typeof p.number === "number" ? p.number : free(),
+    name: PLAYER_OVERRIDES[p.id]?.name ?? p.name,
+    number: PLAYER_OVERRIDES[p.id]?.number ?? p.number ?? 0,
     position: positionOf(p.id, p.position),
-    photo: p.photo ?? undefined,
   }));
 }
 
@@ -381,7 +369,7 @@ export interface MappedLineup {
   slots: Slot[];
   /** Vaga → id do jogador. */
   picks: Record<string, number>;
-  /** Os onze, para mostrar o nome mesmo de quem ainda não está no elenco da API. */
+  /** Os onze, para mostrar o nome mesmo de quem ainda não está no elenco do site. */
   players: SquadPlayer[];
 }
 

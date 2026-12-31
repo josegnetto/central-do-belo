@@ -70,7 +70,7 @@ export default async function EscalacaoPage() {
       ) : (
         <p className="mt-10 text-muted">
           Nenhum jogo marcado por enquanto. Assim que a próxima partida for confirmada, a escalação abre aqui.{" "}
-          <Link href="/calendario" className="text-accent hover:underline">
+          <Link href="/calendario" className="text-accent underline">
             Ver o calendário
           </Link>
           .

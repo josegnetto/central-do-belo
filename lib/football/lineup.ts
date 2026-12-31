@@ -16,12 +16,26 @@ export const POSITION_LABEL: Record<PlayerPosition, string> = {
   ATA: "Atacante",
 };
 
+export const POSITION_PLURAL: Record<PlayerPosition, string> = {
+  GOL: "Goleiros",
+  LAT: "Laterais",
+  ZAG: "Zagueiros",
+  VOL: "Volantes",
+  MEI: "Meias",
+  ATA: "Atacantes",
+};
+
+/** A ordem das listas de jogadores, do gol ao ataque. */
+export const POSITION_ORDER: PlayerPosition[] = ["GOL", "LAT", "ZAG", "VOL", "MEI", "ATA"];
+
 export interface SquadPlayer {
   id: number;
   /** Nome como aparece no campo e na arte (o apelido do jogador). */
   name: string;
+  /** 0 = ainda sem camisa: aparecem as iniciais. */
   number: number;
   position: PlayerPosition;
+  /** Endereço da foto no próprio site (ver lib/elenco/shared.ts). */
   photo?: string;
   /** Saiu do elenco pelo mercado. Só aparece em votos e links antigos, nunca no montador. */
   departed?: boolean;
@@ -32,6 +46,19 @@ export function shirtText({ name, number }: { name: string; number: number }): s
   if (number > 0) return String(number);
   const words = name.trim().split(/\s+/);
   return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
+/** Só o sobrenome, como nas transmissões: "Matheus Nunes" → "Nunes", "Daniel Cruz Jr" → "Cruz Jr". */
+export function compactName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2 || name.length <= 9) return name;
+  return words.slice(words[words.length - 1].length <= 3 ? -2 : -1).join(" ");
+}
+
+/** Espaço para o nome no campo, em % da largura dele, sem encostar no vizinho de linha. */
+export function nameRoom(spot: { x: number; y: number }, all: { x: number; y: number }[]): number {
+  const gaps = all.filter((o) => o !== spot && Math.abs(o.y - spot.y) < 6).map((o) => Math.abs(o.x - spot.x));
+  return Math.min(30, ...gaps) - 1.5;
 }
 
 export type Line = "gol" | "defesa" | "meio" | "ataque";

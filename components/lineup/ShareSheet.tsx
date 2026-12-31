@@ -175,7 +175,8 @@ export function ShareSheet({
       profile: insights.profile,
       players: slots.map((slot) => {
         const player = byId.get(picks[slot.id])!;
-        return { x: slot.x, y: slot.y, name: player.name, number: player.number, captain: player.id === captain };
+        const { name, number, photo } = player;
+        return { x: slot.x, y: slot.y, name, number, photo, captain: player.id === captain };
       }),
       lines,
       stats,
@@ -315,7 +316,8 @@ export function ShareSheet({
         className={cn(
           "absolute inset-x-0 bottom-0 flex max-h-[94dvh] flex-col overflow-hidden border-t border-line bg-paper transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
           "md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[92dvh] md:w-[min(60rem,94vw)] md:-translate-x-1/2 md:border",
-          open ? "translate-y-0 md:-translate-y-1/2" : "translate-y-full md:translate-y-[60%]",
+          // Fechada, desce meia tela: contada pela altura dela mesma, sobrava um pedaço em monitor alto.
+          open ? "translate-y-0 md:-translate-y-1/2" : "translate-y-full md:translate-y-[50dvh]",
         )}
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3 md:px-5">

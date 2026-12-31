@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
-import { shirtText, type Slot } from "@/lib/football/lineup";
+import { PlayerFace } from "@/components/lineup/PlayerFace";
+import { compactName, nameRoom, type Slot } from "@/lib/football/lineup";
 import { cn } from "@/lib/cn";
 
 export interface PitchSpot {
   slot: Slot;
-  player?: { name: string; number: number } | null;
+  player?: { name: string; number: number; photo?: string } | null;
   captain?: boolean;
   /** Texto pequeno abaixo do nome, como "62%" na escalação da torcida. */
   note?: string;
@@ -23,15 +24,6 @@ const ROLE_SHORT: Record<string, string> = {
   PE: "PE",
   ATA: "ATA",
 };
-
-/**
- * No celular o espaço de cada vaga é curto: nomes compostos longos viram só o
- * sobrenome ("Matheus Nunes" → "Nunes"), como nas transmissões.
- */
-function compactName(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return words.length > 1 && name.length > 9 ? words[words.length - 1] : name;
-}
 
 /** Linhas do campo, em SVG, desenhadas por cima do gramado. */
 function PitchLines() {
@@ -74,7 +66,7 @@ export function Pitch({
   return (
     <div
       className={cn(
-        "relative aspect-[68/90] w-full overflow-hidden border border-line",
+        "@container relative aspect-[68/90] w-full overflow-hidden border border-line",
         "bg-[repeating-linear-gradient(180deg,#0f2116_0,#0f2116_10%,#11261a_10%,#11261a_20%)]",
         className,
       )}
@@ -83,6 +75,10 @@ export function Pitch({
 
       {spots.map(({ slot, player, note, captain }) => {
         const selected = selectedSlot === slot.id;
+        // Com a foto no círculo, a camisa vem para junto do nome.
+        const shirt = player?.photo && player.number > 0 ? `${player.number} ` : "";
+        const long = player && (shirt + player.name).length > 17;
+        const room = nameRoom(slot, spots.map((spot) => spot.slot));
         const content = (
           <>
             <span
@@ -94,7 +90,7 @@ export function Pitch({
                 selected && "scale-110 ring-4 ring-white",
               )}
             >
-              {player ? shirtText(player) : <Plus aria-hidden className="h-4 w-4" />}
+              {player ? <PlayerFace player={player} px={48} /> : <Plus aria-hidden className="h-4 w-4" />}
               {captain ? (
                 <span
                   aria-label="Capitão"
@@ -104,16 +100,20 @@ export function Pitch({
                 </span>
               ) : null}
             </span>
+            {/* Num navegador antigo, sem a medida cqw, vale a largura da classe. */}
             <span
+              style={{ maxWidth: `${room}cqw` }}
               className={cn(
-                "mt-1 max-w-[4.75rem] truncate rounded-sm px-1.5 py-0.5 text-center font-display text-[0.65rem] font-bold leading-tight sm:max-w-[6.5rem] sm:text-xs",
+                "mt-1 max-w-[4.75rem] truncate rounded-sm px-1.5 py-0.5 text-center font-display text-[0.65rem] font-bold leading-tight sm:text-xs",
                 player ? "bg-black/70 text-white" : "text-white/70",
               )}
             >
               {player ? (
                 <>
-                  <span className="sm:hidden">{compactName(player.name)}</span>
-                  <span className="hidden sm:inline">{player.name}</span>
+                  {shirt ? <span className="text-white/70">{shirt}</span> : null}
+                  {/* Num campo estreito, ou com nome comprido, fica só o sobrenome. */}
+                  <span className={cn(!long && "@lg:hidden")}>{compactName(player.name)}</span>
+                  {long ? null : <span className="hidden @lg:inline">{player.name}</span>}
                 </>
               ) : (
                 ROLE_SHORT[slot.role]

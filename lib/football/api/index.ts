@@ -5,7 +5,7 @@ import { COMPETITIONS } from "../competitions";
 import type { SquadPlayer } from "../lineup";
 import type { LiveState } from "../live";
 import type { CompetitionId, Fixture, FormResult, Standings } from "../types";
-import { CHAMPIONS, withManualFixtures } from "./ajustes";
+import { CHAMPIONS, SEASON_START, withManualFixtures } from "./ajustes";
 import { apiGet } from "./client";
 import {
   BELO_API_ID,
@@ -111,8 +111,9 @@ function beloResults(fixtures: Fixture[], id: CompetitionId, season: number): Fo
 }
 
 /**
- * Classificação de uma competição no ano. Enquanto a tabela nova não sai, fica
- * a última, marcada como encerrada.
+ * Classificação de uma competição no ano. A edição que acabou continua no ar,
+ * marcada como encerrada, até a nova ter a primeira rodada jogada: a tabela que
+ * a API publica antes disso vem toda zerada.
  */
 export async function apiStandings(id: CompetitionId, fixtures: Fixture[], now = Date.now()): Promise<Standings> {
   const { year } = today(now);
@@ -121,18 +122,23 @@ export async function apiStandings(id: CompetitionId, fixtures: Fixture[], now =
     const params = { league: COMPETITIONS[id].apiId, season };
     const items = await apiGet<ApiStandingsItem>("/standings", params, validity).catch(empty);
     const standings = mapStandings(items[0], id, season, beloResults(fixtures, id, season));
-    const champion = CHAMPIONS[`${id}-${season}`];
-    return champion ? { ...standings, champion } : standings;
+    return { ...standings, champion: CHAMPIONS[`${id}-${season}`] };
+  };
+  const close = (standings: Standings): Standings => {
+    const season = standings.competition.season + 1;
+    const startsOn = SEASON_START[`${id}-${season}`];
+    return { ...standings, closed: true, next: startsOn ? { season, startsOn } : undefined };
   };
   const current = await load(year, near ? 30 * MIN : 2 * HOUR);
-  if (current.rows.length > 0) return current;
+  if (current.champion && current.rows.length > 0) return close(current);
+  if (current.round > 0) return current;
   const previous = await load(year - 1, DAY);
-  return previous.rows.length > 0 ? { ...previous, closed: true } : current;
+  return previous.rows.length > 0 ? close(previous) : current;
 }
 
 /* --------------------------------- Elenco --------------------------------- */
 
-/** Elenco do Belo segundo a API (vazio se a API estiver fora e não houver cópia). */
+/** Elenco do Belo segundo a API: só para a conferência em /admin/dados (o do site é o do painel). */
 export async function apiSquad(): Promise<SquadPlayer[]> {
   const items = await apiGet<ApiSquadItem>("/players/squads", { team: BELO_API_ID }, 12 * HOUR).catch(empty);
   return mapSquad(items.find((item) => item.team.id === BELO_API_ID));

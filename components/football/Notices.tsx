@@ -4,6 +4,20 @@ import { cn } from "@/lib/cn";
 
 export { NewPill } from "@/components/ui/NewPill";
 
+/** Etiqueta da tabela de um campeonato que já acabou. */
+export function SeasonOverTag({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border border-line bg-paper-muted px-3 py-1.5 font-display text-xs font-bold leading-none text-ink",
+        className,
+      )}
+    >
+      Temporada encerrada
+    </span>
+  );
+}
+
 /**
  * Aviso de que os jogos e a classificação são de exemplo. Some sozinho com a
  * API-Football ligada (ver lib/football/mode.ts).

@@ -71,10 +71,10 @@ function sampleTransfers(): Transfer[] {
   sampleId = 0;
   return [
     sample("Leandro Viana", "ATA", 27, "chegada", "Náutico", "contratacao", "confirmado", 1, "Contrato até dezembro de 2027.", 22),
-    sample("Douglas Ferraz", "ZAG", 29, "chegada", "CRB", "contratacao", "confirmado", 3),
-    sample("Paulinho Sá", "MEI", 24, "chegada", "Fortaleza", "emprestimo", "confirmado", 4, "Empréstimo até o fim da Série C."),
-    sample("Yuri Bastos", "LAT", 25, "chegada", "Treze", "contratacao", "confirmado", 6),
-    sample("Cássio Moura", "GOL", 31, "chegada", NO_CLUB, "contratacao", "confirmado", 8),
+    sample("Douglas Ferraz", "ZAG", 29, "chegada", "CRB", "contratacao", "confirmado", 3, null, 26),
+    sample("Paulinho Sá", "MEI", 24, "chegada", "Fortaleza", "emprestimo", "confirmado", 4, "Empréstimo até o fim da Série C.", 25),
+    sample("Yuri Bastos", "LAT", 25, "chegada", "Treze", "contratacao", "confirmado", 6, null, 24),
+    sample("Cássio Moura", "GOL", 31, "chegada", NO_CLUB, "contratacao", "confirmado", 8, null, 23),
     sample("Rodrigo Leal", "VOL", 26, "chegada", "Sampaio Corrêa", "contratacao", "negociando", 0, "Diretoria confirma conversas."),
     sample("Neto Barbosa", "ATA", 22, "chegada", "Bahia", "emprestimo", "negociando", 2),
     sample("Kauã", "ATA", 20, "saida", "Campinense", "emprestimo", "confirmado", 2),

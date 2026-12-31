@@ -100,6 +100,7 @@ const dayMonth = formatter({ day: "2-digit", month: "2-digit" });
 const day = formatter({ day: "2-digit" });
 const month = formatter({ month: "short" });
 const monthYear = formatter({ month: "long", year: "numeric" });
+const longDay = formatter({ day: "numeric", month: "long" });
 
 /** "sáb" em vez de "sáb." */
 const noDot = (text: string) => text.replace(".", "");
@@ -182,10 +183,31 @@ export function statusNote(fixture: Fixture, now = Date.now()): string | null {
   return over && !isLive(fixture, now) ? "Aguardando resultado" : null;
 }
 
-/** "Após a 4ª rodada", "Classificação final"...: em que pé está a tabela. */
-export function standingsNote({ rows, round, closed, champion }: Standings): string {
-  if (champion) return "Competição encerrada";
-  if (closed) return "Classificação final";
+/** "Após a 4ª rodada", "Temporada encerrada"...: em que pé está a tabela. */
+export function standingsNote({ rows, round, closed }: Standings): string {
+  if (closed) return "Temporada encerrada";
   if (round > 0) return `Após a ${round}ª rodada`;
   return rows.length > 0 ? "O campeonato ainda não começou" : "";
+}
+
+export interface NextEdition {
+  season: number;
+  /** Em duas partes, para a tela dar peso à data: "começa em" e "16 de janeiro". */
+  verb: string;
+  day: string;
+  /** Numa frase curta: "Volta em 16/01/2027". */
+  short: string;
+}
+
+/** Quando a próxima edição começa. Null sem data conhecida. */
+export function nextEdition({ next }: Standings, now = Date.now()): NextEdition | null {
+  if (!next) return null;
+  const { season, startsOn } = next;
+  const today = isoDay.format(now);
+  if (today === startsOn) return { season, verb: "começa", day: "hoje", short: "Volta hoje" };
+  const day = longDay.format(new Date(`${startsOn}T12:00:00Z`)).replace(/^1 /, "1º ");
+  const date = startsOn.split("-").reverse().join("/");
+  return today < startsOn
+    ? { season, verb: "começa em", day, short: `Volta em ${date}` }
+    : { season, verb: "começou em", day, short: `Voltou em ${date}` };
 }

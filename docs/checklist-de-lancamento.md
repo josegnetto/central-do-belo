@@ -22,7 +22,7 @@ paga; *código* = precisa de uma mudança no repositório.
 | `robots.txt`, `sitemap.xml`, `ads.txt` | Ok (o sitemap inclui `/mercado`, `/calendario`, `/tabela`, `/escalacao`) |
 | Cabeçalhos de segurança | `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` em todas as respostas |
 | Integração com a API-Football | Testada contra uma API falsa no mesmo formato, em 10 situações: jogo rolando (gol e apito final), 40 minutos antes com a escalação divulgada, virada do ano sem jogos novos, dados incompletos, chave errada, conta suspensa, plano gratuito, limite do dia estourado, API com erro e API fora do ar. Nenhuma página quebra, e em nenhuma delas volta jogo inventado |
-| Banco fora do ar | O jogo ao vivo, o calendário e a escalação seguem funcionando; as páginas de notícias abertas na última hora continuam no ar |
+| Banco fora do ar | O jogo ao vivo, o calendário e a escalação seguem funcionando, com o último elenco e as fotos; as páginas de notícias abertas na última hora continuam no ar |
 | Pedidos ao servidor | **1 por visita** (eram umas 50) e 1 por clique; com jogo rolando, mais 1 a cada 45 segundos |
 | Processamento por visita | De 20 a 45 ms para montar uma página, e de 2 a 7 ms para entregar a que já está pronta (medido neste computador; o plano gratuito garante 10 ms). Na prévia da Cloudflare, depois das primeiras visitas, 20 de 20 vieram prontas, em 0,17 s |
 | Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **11,8 MiB** (o limite é 64 MiB, nos dois planos) |
@@ -36,7 +36,7 @@ parte dele é a abertura animada.
 
 - [ ] **Cliente aprova o preview** inteiro (home, mercado, calendário, tabela, escalação, painel). *cliente*
 - [ ] **API-Football contratada** (plano Pro, 7.500 consultas por dia). *cliente*
-- [x] **Integração com a API feita** (`lib/football/api/`): jogos, tabelas, elenco, escalação do técnico e jogo ao vivo; Paraibano, Série C, Copa do Brasil e Copa do Nordeste. Testada contra uma API falsa com o mesmo formato de resposta; falta só a chave de verdade. *código*
+- [x] **Integração com a API feita** (`lib/football/api/`): jogos, tabelas, escalação do técnico e jogo ao vivo; Paraibano, Série C, Copa do Brasil e Copa do Nordeste. Testada contra uma API falsa com o mesmo formato de resposta; falta só a chave de verdade. *código*
 - [ ] **Ligar a API:** seguir **`docs/ligar-a-api.md`**. É um segredo só no servidor (`API_FOOTBALL_KEY`); a página **Dados da API** do painel (`/admin/dados`) confere o resto. *você*
 - [ ] **Ajustes finos com o relatório dessa página:** datas do Paraibano, nomes abreviados, laterais e volantes (`lib/football/api/ajustes.ts`). *código*
 - [ ] **Desligar os dados de exemplo de vez:** `SAMPLE_DATA_ALLOWED = false` em `lib/football/mode.ts`, com as telas conferidas. *código*
@@ -50,12 +50,14 @@ parte dele é a abertura animada.
   O `0001` e o `0002` já rodaram (o site no ar usa os dois); só rode-os de novo num projeto Supabase novo.
   Todos os arquivos podem rodar mais de uma vez, inclusive por cima da primeira versão do 0003 (antes, o 0003 atual falhava nesse caso com `column "captain" does not exist`). Testado em Postgres 16 nos três cenários.
 - [x] **Conferir:** rodar `supabase/conferir-repaginacao.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. *você* Feito em 23/12/2026: tudo `ok`.
-- [x] RLS ligada nas três tabelas (última linha da conferência). *você*
+- [ ] **Elenco do Belo:** colar e rodar **`supabase/migrations/0005_squad.sql`**. Cria a tabela da página **Elenco** do painel, já com os 21 nomes de 31/12/2026. Enquanto não rodar, a página fica só para ver e o site usa esses mesmos nomes. Pode rodar mais de uma vez: não desfaz o que o painel mudou. *você*
+- [ ] **Elenco completo:** na página **Elenco** (`/admin/elenco`), pôr as fotos e as camisas, separar os volantes dos meias e adicionar quem falta. Ninguém dali aparece como contratação; quem chegar ou sair depois entra pelo Mercado da Bola. *cliente*
+- [ ] RLS ligada nas quatro tabelas (última linha da conferência, depois do `0005`). *você*
   ```sql
   select tablename, rowsecurity from pg_tables
-  where schemaname = 'public' and tablename in ('posts', 'fan_lineups', 'transfers');
+  where schemaname = 'public' and tablename in ('posts', 'fan_lineups', 'transfers', 'squad_players');
   ```
-  Esperado: `true` nas três.
+  Esperado: `true` nas quatro.
 - [ ] **Segurança dos votos e das capas:** rodar `supabase/conferir-seguranca.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. Confere que nenhuma regra deixa visitante ler ou gravar a tabela de votos, que a soma pública não mostra aparelho nem IP, e que o bucket `covers` existe, é público para leitura e só o painel envia arquivos. *você*
 - [ ] **Cadastro de contas desligado:** no Supabase, *Authentication → Sign In / Providers*, deixar **Allow new users to sign up** desmarcado, e em *Authentication → Users* ver se só aparecem as contas de quem publica. Para o banco toda conta é administradora: com o cadastro aberto, qualquer pessoa cria uma e mexe nas matérias. Vale para o site que já está no ar. *você*
 - [ ] **Backups:** o plano gratuito do Supabase não tem (conferido em 23/12/2026). Cópia diária criptografada pelo GitHub Actions: seguir **`docs/backup-do-banco.md`** (dois segredos no GitHub e o workflow no `main`) e conferir a primeira execução. *você*
@@ -97,7 +99,7 @@ No **computador** e no **celular**:
 - [ ] Home: manchetes passam, fotos nítidas, nenhum texto de teste ("Espaço reservado", "exemplo"), e **sem** o botão "Simular jogo ao vivo".
 - [ ] Abrir uma matéria, rolar até o fim, compartilhar.
 - [ ] `/noticias`, `/raio-x-pre-jogo`, `/analise-pos-jogo`, `/publicacoes` e a busca.
-- [ ] `/calendario`, `/tabela` e `/tabela/serie-c` com dados reais, sem aviso de exemplo.
+- [ ] `/calendario`, `/tabela` e `/tabela/serie-c` com dados reais, sem aviso de exemplo. Até a primeira rodada de 2027, as tabelas dizem **Temporada encerrada**, o campeão e o dia em que a próxima começa.
 - [ ] `/mercado`: filtros, etiquetas CHEGA e SAI.
 - [ ] **Escalação:** montar o time, marcar capitão, **Enviar para o CDB** (deve gravar), compartilhar.
 - [ ] **Adesivo no story do Instagram**, no iPhone e no Android (copiar e colar; se falhar, salvar e usar o adesivo de Foto). *só dá para testar no aparelho*
@@ -111,6 +113,7 @@ No **computador** e no **celular**:
 
 - [ ] Login e sair.
 - [ ] Criar uma matéria de teste (rascunho → agendada → publicada), com capa; depois apagar.
+- [ ] **Elenco:** pôr uma foto e uma camisa, adicionar um jogador de teste, tirá-lo do elenco e apagá-lo. As mudanças aparecem no "Monte sua escalação" em até um minuto.
 - [ ] Cadastrar uma **chegada confirmada** no Mercado: o jogador aparece em `/mercado` **e** no "Monte sua escalação". Mudar para "Em negociação": some do montador. Apagar o teste.
 - [ ] `/admin/escalacao` mostra a escalação da torcida depois de um voto de teste.
 - [ ] `/admin/dados` sem nenhum item em erro.
@@ -126,7 +129,7 @@ No **computador** e no **celular**:
 ## 7. Primeira semana
 
 - [ ] **HSTS** ligado na Cloudflare (SSL/TLS → Edge Certificates) e *Always Use HTTPS*. *você*
-- [ ] **Cota de imagens:** o redimensionamento das capas usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
+- [ ] **Cota de imagens:** o redimensionamento das capas e das fotos do elenco usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
 - [ ] **Consumo da API-Football** contra o limite de 7.500 por dia: aparece em `/admin/dados`. *você*
 - [ ] **Acessos ao Worker** contra os 100 mil por dia do plano gratuito, e o **tempo de CPU** contra os 10 ms por visita (Workers & Pages → este projeto → Metrics). Visitas recusadas por excesso de processamento aparecem como *Exceeded resources*. *você*
 - [ ] **Imagem personalizada na prévia dos links de escalação** (com o time desenhado, no lugar da arte fixa): só com o plano pago dos Workers. O gratuito dá 10 ms de processamento por visita, e desenhar a imagem leva bem mais que isso. *código, se o cliente quiser*

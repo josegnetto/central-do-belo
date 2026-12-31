@@ -47,7 +47,7 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
     const player = playerId !== null ? players.get(playerId) : undefined;
     return {
       slot,
-      player: player ? { name: player.name, number: player.number } : null,
+      player: player ?? null,
       note: player ? pct(share) : undefined,
     };
   });
@@ -145,6 +145,7 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
                       y: spot.slot.y,
                       name: spot.player!.name,
                       number: spot.player!.number,
+                      photo: spot.player!.photo,
                       note: spot.note,
                     })),
                   footer: "Monte a sua em {site}/escalacao",

@@ -20,6 +20,9 @@ union all
 select 'votos: a soma pública não mostra aparelho nem IP',
   coalesce((select pg_get_function_result(oid) !~ '(voter_hash|ip_hash)' from pg_proc where proname = 'fan_lineup_votes' limit 1), false)
 union all
+select 'mercado e elenco: visitante só lê',
+  not exists (select 1 from liberadas where schemaname = 'public' and tablename in ('transfers', 'squad_players') and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL'))
+union all
 select 'capas: bucket "covers" existe', exists (select 1 from storage.buckets where id = 'covers')
 union all
 select 'capas: bucket "covers" é público (as fotos abrem no site)', coalesce((select public from storage.buckets where id = 'covers'), false)

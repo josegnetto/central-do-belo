@@ -50,6 +50,8 @@ motivo comum de reprovação no AdSense, e painel aberto sem autenticação é f
      Mercado da Bola (as migrações 0003 e 0004 juntas). Depois, confira com
      [`conferir-repaginacao.sql`](supabase/conferir-repaginacao.sql) e
      [`conferir-seguranca.sql`](supabase/conferir-seguranca.sql).
+   - [`supabase/migrations/0005_squad.sql`](supabase/migrations/0005_squad.sql) — elenco do
+     Belo, cadastrado na página **Elenco** do painel (nome, posição, camisa e foto).
 3. Em **Project Settings → API**, copie a **Project URL** e a **anon public key**.
 
 ### 2. Usuário administrador
@@ -95,7 +97,7 @@ deploy para ter efeito.
 
 | Segredo | Para que serve |
 | --- | --- |
-| `API_FOOTBALL_KEY` | Chave da API-Football: liga jogos, tabelas, elenco, escalação do técnico e placar ao vivo. Sem ela, o site mostra dados de exemplo, com aviso. Passo a passo em [`docs/ligar-a-api.md`](docs/ligar-a-api.md) |
+| `API_FOOTBALL_KEY` | Chave da API-Football: liga jogos, tabelas, escalação do técnico e placar ao vivo. Sem ela, o site mostra dados de exemplo, com aviso. Passo a passo em [`docs/ligar-a-api.md`](docs/ligar-a-api.md) |
 | `VOTE_SALT` | Texto aleatório que protege a identificação de quem vota na escalação da torcida |
 
 ## Deploy
@@ -218,7 +220,8 @@ components/public/    componentes do site
 components/admin/     componentes do painel
 components/ui/        componentes compartilhados
 lib/                  dados, SEO, autenticação, formatação e utilitários
-lib/football/         jogos, tabelas, elenco e placar ao vivo (a API-Football fica em lib/football/api/)
+lib/football/         jogos, tabelas, escalação e placar ao vivo (a API-Football fica em lib/football/api/)
+lib/elenco/           elenco cadastrado no painel e as fotos dos jogadores
 lib/page-cache.ts     páginas prontas, divididas entre os visitantes
 worker.mjs            entrada do Worker: põe as páginas prontas na frente do OpenNext
 docs/                 passo a passo: lançamento, API de futebol e backup do banco

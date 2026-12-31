@@ -27,6 +27,7 @@ import {
   type TransferStatus,
 } from "@/lib/mercado/shared";
 import type { PlayerPosition } from "@/lib/football/lineup";
+import { normalize } from "@/lib/football/text";
 import { cn } from "@/lib/cn";
 
 export interface PlayerOption {
@@ -100,6 +101,8 @@ export function TransferForm({
   const [articleUrl, setArticleUrl] = useState(transfer?.article_url ?? "");
   const [notes, setNotes] = useState(transfer?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
+  /** Saída com um nome que não é de ninguém do elenco: o jogador continuaria aparecendo no site. */
+  const [unknownName, setUnknownName] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const clubOptions = [...new Set([NO_CLUB, ...usedClubs, ...CLUB_NAMES])].filter(
@@ -114,8 +117,15 @@ export function TransferForm({
     if (!KINDS[next].some((k) => k.value === kind)) setKind(KINDS[next][0].value);
   }
 
+  function checkName() {
+    const name = playerName.trim();
+    const known = players.some((p) => normalize(p.name) === normalize(name));
+    setUnknownName(name && !known ? name : null);
+  }
+
   function changePlayer(name: string) {
     setPlayerName(name);
+    setUnknownName(null);
     // Escolheu alguém do elenco: já preenche a posição.
     const known = players.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
     if (known) setPosition(known.position);
@@ -226,6 +236,7 @@ export function TransferForm({
             list={playerList}
             value={playerName}
             onChange={(e) => changePlayer(e.target.value)}
+            onBlur={checkName}
             placeholder={direction === "saida" ? "Escolha do elenco ou digite" : "Nome do jogador"}
             autoComplete="off"
             required
@@ -273,9 +284,18 @@ export function TransferForm({
           </Field>
         ) : null}
       </fieldset>
+      {direction === "saida" && unknownName ? (
+        <p className="-mt-5 text-xs text-accent">
+          Ninguém no elenco se chama &ldquo;{unknownName}&rdquo;. Escreva o nome como está na página{" "}
+          <Link href="/admin/elenco" target="_blank" className="underline">
+            Elenco
+          </Link>
+          , senão o jogador continua aparecendo no site.
+        </p>
+      ) : null}
       {direction === "chegada" ? (
         <p className="-mt-5 text-xs text-muted">
-          A camisa aparece no &ldquo;Monte sua escalação&rdquo;. Vazio: o site escolhe um número livre.
+          A camisa aparece no &ldquo;Monte sua escalação&rdquo;. Sem número, aparecem as iniciais do jogador.
         </p>
       ) : null}
 
@@ -321,7 +341,7 @@ export function TransferForm({
 
       <p className="-mt-5 text-xs text-muted">
         Ao marcar <strong className="text-ink-soft">Confirmado</strong>, {direction === "chegada" ? "o jogador entra no" : "o jogador sai do"}{" "}
-        elenco do &ldquo;Monte sua escalação&rdquo;. Em negociação não mexe no elenco.
+        elenco sozinho. Em negociação não mexe no elenco.
       </p>
 
       <fieldset className="grid gap-4 sm:grid-cols-3">

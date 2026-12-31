@@ -146,6 +146,8 @@ export function StandingsTable({ standings, caption }: { standings: Standings; c
  * aparecer mesmo quando estiver no meio da classificação.
  */
 export function MiniStandings({ standings }: { standings: Standings }) {
+  // Nos celulares mais estreitos só com os pontos: com jogos e saldo, os nomes viravam "Bo…".
+  const wide = "max-[359px]:hidden";
   const { rows } = standings;
   const index = Math.max(0, rows.findIndex((row) => isBotafogo(row.team)));
   const start = Math.min(Math.max(0, index - 2), Math.max(0, rows.length - 5));
@@ -161,10 +163,10 @@ export function MiniStandings({ standings }: { standings: Standings }) {
           <th scope="col" className="pb-2 text-left font-semibold">
             Time
           </th>
-          <th scope="col" className="w-8 pb-2 text-center font-semibold" title="Jogos">
+          <th scope="col" className={cn("w-8 pb-2 text-center font-semibold", wide)} title="Jogos">
             J
           </th>
-          <th scope="col" className="w-9 pb-2 text-center font-semibold" title="Saldo de gols">
+          <th scope="col" className={cn("w-9 pb-2 text-center font-semibold", wide)} title="Saldo de gols">
             SG
           </th>
           <th scope="col" className="w-8 pb-2 text-center font-bold text-ink" title="Pontos">
@@ -184,8 +186,8 @@ export function MiniStandings({ standings }: { standings: Standings }) {
                   <span className={cn("truncate", belo ? "font-bold text-ink" : "text-ink-soft")}>{row.team.name}</span>
                 </span>
               </th>
-              <td className="py-2.5 text-center text-ink-soft">{row.played}</td>
-              <td className="py-2.5 text-center text-ink-soft">{goalDiff(row)}</td>
+              <td className={cn("py-2.5 text-center text-ink-soft", wide)}>{row.played}</td>
+              <td className={cn("py-2.5 text-center text-ink-soft", wide)}>{goalDiff(row)}</td>
               <td className="py-2.5 text-center font-display font-bold text-ink">{row.points}</td>
             </tr>
           );

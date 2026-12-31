@@ -4,7 +4,7 @@
  * Feita no aparelho de quem compartilha: não pesa no servidor e não depende
  * de serviço externo. Dois formatos: story (1080×1920) e feed (1080×1350).
  */
-import { shirtText } from "@/lib/football/lineup";
+import { compactName, nameRoom, shirtText } from "@/lib/football/lineup";
 
 export interface ArtPlayer {
   /** Posição no campo, em %, igual à do componente Pitch. */
@@ -12,6 +12,7 @@ export interface ArtPlayer {
   y: number;
   name: string;
   number: number;
+  photo?: string;
   note?: string;
 }
 
@@ -61,6 +62,69 @@ export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+type Photos = Map<string, HTMLImageElement>;
+
+/** As fotos dos jogadores, abertas antes de desenhar. A que não abrir fica de fora: vale a camisa. */
+export async function loadPhotos(players: { photo?: string }[]): Promise<Photos> {
+  const found = await Promise.all(
+    players.map(async ({ photo }) => {
+      const image = photo ? await loadImage(photo) : null;
+      return photo && image ? ([photo, image] as const) : null;
+    }),
+  );
+  return new Map(found.filter((entry) => entry !== null));
+}
+
+/**
+ * O círculo do jogador, com borda branca: a foto recortada ou, sem ela, a camisa.
+ * Devolve a camisa que a foto cobriu ("10 "), para ir na etiqueta com o nome.
+ */
+export function drawPlayer(
+  ctx: CanvasRenderingContext2D,
+  player: { name: string; number: number; photo?: string },
+  photos: Photos,
+  circle: { cx: number; cy: number; r: number; border: number; font: string },
+): string {
+  const { cx, cy, r, border, font } = circle;
+  const photo = player.photo ? photos.get(player.photo) : undefined;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = RED;
+  ctx.fill();
+  // A sombra, se houver, é só do círculo.
+  ctx.shadowColor = "transparent";
+  if (photo) {
+    const side = Math.min(photo.width, photo.height);
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+  }
+  ctx.lineWidth = border;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.stroke();
+  if (photo) return player.number > 0 ? `${player.number} ` : "";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+  ctx.fillText(shirtText(player), cx, cy + 2);
+  return "";
+}
+
+/** O texto da etiqueta: o nome inteiro ou, se ele fosse encostar no do vizinho, só o sobrenome. */
+export function fitName(
+  ctx: CanvasRenderingContext2D,
+  shirt: string,
+  player: { name: string; x: number; y: number },
+  all: { x: number; y: number }[],
+  pitch: { width: number; padding: number },
+): string {
+  const max = (nameRoom(player, all) / 100) * pitch.width - pitch.padding;
+  if (ctx.measureText(shirt + player.name).width <= max) return shirt + player.name;
+  return fitText(ctx, shirt + compactName(player.name), max);
 }
 
 /**
@@ -154,25 +218,15 @@ export async function renderLineupArt(options: ArtOptions): Promise<Blob> {
 
   // Jogadores.
   const r = story ? 44 : 38;
+  const photos = await loadPhotos(options.players);
   for (const player of options.players) {
     const cx = pitchX + (player.x / 100) * pitchW;
     const cy = pitchTop + (player.y / 100) * pitchH;
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = RED;
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `900 ${story ? 36 : 31}px ${font}`;
+    const shirt = drawPlayer(ctx, player, photos, { cx, cy, r, border: 5, font: `900 ${story ? 36 : 31}px ${font}` });
     ctx.textBaseline = "middle";
-    ctx.fillText(shirtText(player), cx, cy + 2);
-
     ctx.font = `800 ${story ? 27 : 24}px ${font}`;
-    const name = fitText(ctx, player.name, story ? 250 : 215);
+    const name = fitName(ctx, shirt, player, options.players, { width: pitchW, padding: 22 });
     const nameW = ctx.measureText(name).width + 22;
     const nameY = cy + r + (story ? 26 : 22);
     ctx.fillStyle = "rgba(0,0,0,0.75)";

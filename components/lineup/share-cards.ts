@@ -1,5 +1,13 @@
-import { shirtText } from "@/lib/football/lineup";
-import { displayFont, fitText, loadImage, roundRect, withHost } from "@/components/lineup/lineup-art";
+import {
+  displayFont,
+  drawPlayer,
+  fitName,
+  fitText,
+  loadImage,
+  loadPhotos,
+  roundRect,
+  withHost,
+} from "@/components/lineup/lineup-art";
 
 /**
  * Cartões de compartilhar do "Monte sua escalação", no espírito dos resumos de
@@ -23,6 +31,7 @@ export interface CardPlayer {
   y: number;
   name: string;
   number: number;
+  photo?: string;
   captain: boolean;
 }
 
@@ -85,7 +94,7 @@ async function drawLogo(ctx: Ctx, x: number, y: number, height: number) {
 }
 
 /** Gramado, linhas e jogadores. */
-function drawPitch(
+async function drawPitch(
   ctx: Ctx,
   font: string,
   box: { x: number; y: number; w: number; h: number },
@@ -120,25 +129,16 @@ function drawPitch(
   ctx.stroke();
 
   const r = 40 * k;
+  const photos = await loadPhotos(players);
   ctx.textAlign = "center";
   for (const player of players) {
     const cx = x + (player.x / 100) * w;
     const cy = y + (player.y / 100) * h;
 
     shadow(ctx, true);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = RED;
-    ctx.fill();
+    const shirt = drawPlayer(ctx, player, photos, { cx, cy, r, border: 5 * k, font: `900 ${34 * k}px ${font}` });
     shadow(ctx, false);
-    ctx.lineWidth = 5 * k;
-    ctx.strokeStyle = "rgba(255,255,255,0.92)";
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
     ctx.textBaseline = "middle";
-    setFont(ctx, font, 900, 34 * k);
-    ctx.fillText(shirtText(player), cx, cy + 2 * k);
 
     if (player.captain) {
       const bx = cx + r * 0.78;
@@ -153,7 +153,7 @@ function drawPitch(
     }
 
     setFont(ctx, font, 800, 26 * k);
-    const name = fitText(ctx, player.name, 230 * k);
+    const name = fitName(ctx, shirt, player, players, { width: w, padding: 22 * k });
     const nameW = ctx.measureText(name).width + 22 * k;
     const nameY = cy + r + 25 * k;
     ctx.fillStyle = "rgba(0,0,0,0.78)";
@@ -230,7 +230,7 @@ async function campo(ctx: Ctx, font: string, data: CardData) {
 
   const pitchH = 1060;
   const pitchW = pitchH * (68 / 90);
-  drawPitch(ctx, font, { x: (W - pitchW) / 2, y: 290, w: pitchW, h: pitchH }, data.players, { scale: 0.92 });
+  await drawPitch(ctx, font, { x: (W - pitchW) / 2, y: 290, w: pitchW, h: pitchH }, data.players, { scale: 0.92 });
 
   // Formação sobre o canto do gramado.
   ctx.fillStyle = "rgba(0,0,0,0.65)";

@@ -30,7 +30,7 @@ export interface Transfer {
   source_url: string | null;
   article_url: string | null;
   notes: string | null;
-  /** Número da camisa de quem chega; nulo = o site escolhe um livre. */
+  /** Número da camisa de quem chega; nulo = ainda sem número (aparecem as iniciais). */
   shirt_number: number | null;
   /** Identificador numérico estável, usado como id do jogador no elenco. */
   seq: number;

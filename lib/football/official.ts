@@ -1,6 +1,7 @@
 import { apiLineup } from "./api";
 import { getFixtures, getNextFixture, isSampleData, isVotingOpen, kickoffLine } from "./index";
 import { FORMATIONS, aggregateVotes, type Line, type Slot, type SquadPlayer } from "./lineup";
+import { withSiteIds } from "./roster";
 import { SAMPLE_OFFICIAL_XI } from "./sample";
 import { getKnownPlayers, getSquad } from "./squad";
 import { getFanVotes } from "./votes";
@@ -27,14 +28,25 @@ export interface OfficialLineup {
  * o time de exemplo não aparece em hipótese alguma.
  */
 export async function getOfficialLineup(fixture: Fixture, fixtures: Fixture[]): Promise<OfficialLineup | null> {
-  if (!isSampleData()) return apiLineup(fixture);
+  if (!isSampleData()) {
+    const lineup = await apiLineup(fixture);
+    return lineup && withSiteIds(lineup, await getKnownPlayers());
+  }
   if (getNextFixture(fixtures)?.id !== fixture.id) return null;
   return { ...SAMPLE_OFFICIAL_XI, slots: FORMATIONS[SAMPLE_OFFICIAL_XI.formation].slots, players: [] };
 }
 
-/** Jogadores pelo id: o elenco do site e, por baixo, os onze da escalação oficial. */
+/**
+ * Jogadores pelo id: o elenco do site mais os onze da escalação oficial, que também
+ * emprestam a camisa do jogo a quem ainda não tem número no painel.
+ */
 export function playersById(known: SquadPlayer[], official: OfficialLineup | null): Map<number, SquadPlayer> {
-  return new Map([...(official?.players ?? []), ...known].map((player) => [player.id, player]));
+  const players = new Map(known.map((player) => [player.id, player]));
+  for (const starter of official?.players ?? []) {
+    const ours = players.get(starter.id);
+    players.set(starter.id, ours ? { ...ours, number: ours.number || starter.number } : starter);
+  }
+  return players;
 }
 
 export interface LineupAnnouncement {

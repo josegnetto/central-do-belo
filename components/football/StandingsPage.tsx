@@ -1,21 +1,62 @@
 import Link from "@/components/ui/SiteLink";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { StandingsTable } from "@/components/football/StandingsTable";
-import { SampleDataNotice } from "@/components/football/Notices";
+import { SampleDataNotice, SeasonOverTag } from "@/components/football/Notices";
 import { TeamCrest } from "@/components/football/TeamCrest";
-import { COMPETITION_LIST, getStandings, standingsNote, type CompetitionId } from "@/lib/football";
+import {
+  COMPETITION_LIST,
+  getStandings,
+  nextEdition,
+  standingsNote,
+  type CompetitionId,
+  type Standings,
+} from "@/lib/football";
 import { cn } from "@/lib/cn";
+
+/** Entre uma temporada e outra: quem levou o título e o dia em que a próxima edição começa. */
+function BetweenSeasons({ standings }: { standings: Standings }) {
+  const { competition } = standings;
+  const champion = [...standings.rows, ...(standings.stages ?? []).flatMap((stage) => stage.rows)].find(
+    (row) => row.team.name === standings.champion,
+  )?.team;
+  const next = nextEdition(standings);
+  if (!champion && !next) return null;
+
+  return (
+    <div className="mt-4 flex flex-col divide-y divide-line border border-line bg-paper-muted sm:flex-row sm:divide-x sm:divide-y-0">
+      {champion ? (
+        <div className="flex flex-1 items-center gap-4 p-4 md:p-5">
+          <TeamCrest team={champion} size="md" />
+          <div>
+            <p className="text-sm text-muted">Campeão de {competition.season}</p>
+            <p className="font-display text-xl font-black text-ink">{champion.name}</p>
+          </div>
+        </div>
+      ) : null}
+      {next ? (
+        <div className="flex flex-1 items-center gap-4 p-4 md:p-5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-deep text-white">
+            <CalendarDays aria-hidden className="h-4.5 w-4.5" />
+          </span>
+          <div>
+            <p className="text-sm text-muted">
+              {competition.shortName} {next.season} {next.verb}
+            </p>
+            <p className="font-display text-xl font-black text-ink">{next.day}</p>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** Conteúdo comum de /tabela (Paraibano) e /tabela/serie-c. */
 export async function StandingsPage({ competitionId }: { competitionId: CompetitionId }) {
   const standings = await getStandings(competitionId);
   const { competition } = standings;
   const title = `${competition.name} ${competition.season}`;
-  const champion = [...standings.rows, ...(standings.stages ?? []).flatMap((stage) => stage.rows)].find(
-    (row) => row.team.name === standings.champion,
-  )?.team;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-6">
@@ -50,19 +91,16 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
         })}
       </nav>
 
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-        <p className="text-sm text-muted">{standingsNote(standings)}</p>
+        {standings.closed ? (
+          <SeasonOverTag />
+        ) : (
+          <p className="text-sm text-muted">{standingsNote(standings)}</p>
+        )}
       </div>
 
-      {champion ? (
-        <p className="mt-4 flex items-center gap-3 border border-line bg-paper-muted px-4 py-3">
-          <TeamCrest team={champion} size="sm" />
-          <span className="text-sm text-muted">
-            Campeão de {competition.season}: <strong className="font-bold text-ink">{champion.name}</strong>
-          </span>
-        </p>
-      ) : null}
+      {standings.closed ? <BetweenSeasons standings={standings} /> : null}
 
       {standings.stages?.map((stage) => (
         <section key={stage.name} className="mt-8">
@@ -85,7 +123,7 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
           </div>
           <p className="mt-6 max-w-2xl text-sm text-muted">
             {standings.closed
-              ? `A nova edição ainda não começou: enquanto a tabela dela não sai, fica a de ${competition.season}.`
+              ? `A tabela de ${competition.season + 1} entra aqui depois da primeira rodada.`
               : competition.formatNote}
           </p>
         </>

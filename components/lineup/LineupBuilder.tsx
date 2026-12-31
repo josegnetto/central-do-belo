@@ -7,14 +7,16 @@ import {
   FORMATIONS,
   FORMATION_IDS,
   POSITION_LABEL,
+  POSITION_ORDER,
+  POSITION_PLURAL,
   isComplete,
   remapPicks,
   type Picks,
   type PlayerPosition,
   type SquadPlayer,
-  shirtText,
 } from "@/lib/football/lineup";
 import { Pitch } from "@/components/lineup/Pitch";
+import { PlayerFace } from "@/components/lineup/PlayerFace";
 import { ShareSheet } from "@/components/lineup/ShareSheet";
 import { cn } from "@/lib/cn";
 
@@ -30,16 +32,6 @@ interface SavedDraft {
   captain?: number | null;
   sent: boolean;
 }
-
-const POSITION_ORDER: PlayerPosition[] = ["GOL", "LAT", "ZAG", "VOL", "MEI", "ATA"];
-const POSITION_PLURAL: Record<PlayerPosition, string> = {
-  GOL: "Goleiros",
-  LAT: "Laterais",
-  ZAG: "Zagueiros",
-  VOL: "Volantes",
-  MEI: "Meias",
-  ATA: "Atacantes",
-};
 
 function storageKey(fixtureId: number) {
   return `cdb:escalacao:${fixtureId}`;
@@ -117,15 +109,20 @@ function PlayerList({
                     >
                       <span
                         className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-black",
+                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-black",
                           used ? "bg-line text-muted" : "bg-accent-deep text-white",
+                          used && player.photo && "opacity-50",
                         )}
                       >
-                        {shirtText(player)}
+                        <PlayerFace player={player} px={36} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-sm font-bold">{player.name}</span>
-                        <span className="block text-xs text-muted">{POSITION_LABEL[player.position]}</span>
+                        <span className="block text-xs text-muted">
+                          {/* A foto ocupa o lugar da camisa no círculo: o número vem para cá. */}
+                          {player.photo && player.number > 0 ? `${player.number} · ` : null}
+                          {POSITION_LABEL[player.position]}
+                        </span>
                       </span>
                       {used ? (
                         <span className="shrink-0 text-muted" title="Já está em campo">
@@ -291,7 +288,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
     const player = picks[slot.id] !== undefined ? byId.get(picks[slot.id]) : undefined;
     return {
       slot,
-      player: player ? { name: player.name, number: player.number } : null,
+      player: player ?? null,
       captain: player !== undefined && player.id === captain,
     };
   });

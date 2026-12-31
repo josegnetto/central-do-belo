@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getBaseSquad } from "@/lib/elenco/data";
 import { findClub } from "../clubs";
 import { COMPETITION_LIST, LEAGUES } from "../competitions";
 import {
@@ -8,6 +9,7 @@ import {
   getNextFixture,
   isBotafogo,
   kickoffLine,
+  nextEdition,
   standingsNote,
   statusNote,
 } from "../fixture";
@@ -15,7 +17,6 @@ import type { SquadPlayer } from "../lineup";
 import { SAMPLE_DATA_ALLOWED } from "../mode";
 import type { Fixture } from "../types";
 import { apiGet, apiStatus } from "./client";
-import { MANUAL_SQUAD } from "./ajustes";
 import { apiFixtures, apiLineup, apiLive, apiSquad, apiStandings, loadSeason, today } from "./index";
 
 /**
@@ -191,38 +192,43 @@ async function checkTables(fixtures: Fixture[]): Promise<Check[]> {
       }
       const groups = standings.stages ? ` Mais ${count(standings.stages.length, "grupo", "grupos")} da fase seguinte.` : "";
       const detail = `${count(rows.length, "clube", "clubes")} em ${competition.season}. ${standingsNote(standings)}.${groups}`;
-      return closed
-        ? { level: "aviso", title, detail, help: "Troca sozinha quando a API publicar a tabela da nova edição." }
-        : { level: "ok", title, detail };
+      if (!closed) return { level: "ok", title, detail };
+      const next = nextEdition(standings);
+      return next
+        ? {
+            level: "ok",
+            title,
+            detail: `${detail} A de ${next.season} ${next.verb} ${next.day}.`,
+            help: `A tabela de ${next.season} entra sozinha depois da primeira rodada.`,
+          }
+        : {
+            level: "aviso",
+            title,
+            detail,
+            help: "Troca sozinha depois da primeira rodada da nova edição. A data de início entra em SEASON_START, em lib/football/api/ajustes.ts.",
+          };
     }),
   );
 }
 
-function checkSquad(squad: SquadPlayer[]): Check {
+/** O elenco do site é o da página "Elenco" do painel; o da API fica só no relatório. */
+async function checkSquad(fromApi: SquadPlayer[]): Promise<Check> {
   const title = "Elenco";
-  if (MANUAL_SQUAD.length > 0) {
-    return {
-      level: "ok",
-      title,
-      detail: `O site usa a lista feita à mão (${count(MANUAL_SQUAD.length, "jogador", "jogadores")}), e não a da API, que mandou ${squad.length.toLocaleString("pt-BR")}.`,
-      help: "A lista fica em lib/football/api/ajustes.ts. O que for confirmado no Mercado da Bola continua valendo por cima.",
-    };
-  }
-  if (squad.length < 11) {
+  const { players, source } = await getBaseSquad();
+  const listed = players.filter((p) => !p.departed);
+  const detail = `O site usa a lista ${source === "painel" ? "da página Elenco do painel" : "de partida"} (${count(listed.length, "jogador", "jogadores")}), e não a da API, que mandou ${fromApi.length.toLocaleString("pt-BR")}.`;
+  if (source === "partida") {
     return {
       level: "aviso",
       title,
-      detail: `A API mandou ${count(squad.length, "jogador", "jogadores")}: o “Monte sua escalação” fica fechado até ter onze.`,
-      help: "Os reforços confirmados no Mercado da Bola também entram na conta.",
+      detail,
+      help: "Para mudar o elenco pelo painel, rode supabase/migrations/0005_squad.sql no SQL Editor do Supabase.",
     };
   }
-  const short = squad.filter((p) => /^\p{L}\.\s/u.test(p.name)).length;
-  return {
-    level: "ok",
-    title,
-    detail: `${count(squad.length, "jogador", "jogadores")}${short > 0 ? `, ${short} com o primeiro nome abreviado` : ""}.`,
-    help: "Nome completo, lateral e volante se acertam em lib/football/api/ajustes.ts: mande o relatório abaixo.",
-  };
+  if (listed.length < 11) {
+    return { level: "aviso", title, detail, help: "O “Monte sua escalação” fica fechado até a lista ter onze jogadores." };
+  }
+  return { level: "ok", title, detail, help: "O que for confirmado no Mercado da Bola continua valendo por cima." };
 }
 
 /** O último jogo mostra, na prática, o que esperar dos próximos. */
@@ -277,10 +283,11 @@ export async function inspectApi(now = Date.now()): Promise<ApiReport> {
   if (loaded.failure) return { checks: [account, loaded.failure], fixtures: [], squad: [] };
 
   const fixtures = await apiFixtures(now);
-  const [coverage, tables, squad, last] = await Promise.all([
+  const squad = await apiSquad();
+  const [coverage, tables, roster, last] = await Promise.all([
     Promise.all(LEAGUES.map(([apiId, c]) => checkCoverage(c.name, apiId, c.table !== null, year))),
     checkTables(fixtures),
-    apiSquad(),
+    checkSquad(squad),
     checkLastMatch(fixtures),
   ]);
   const opponents = fixtures.flatMap((f) => [f.home, f.away]).filter((team) => !isBotafogo(team));
@@ -292,7 +299,7 @@ export async function inspectApi(now = Date.now()): Promise<ApiReport> {
       ...(month >= 11 ? [checkFixtures(fixtures, year + 1)] : []),
       ...coverage,
       ...tables,
-      checkSquad(squad),
+      roster,
       last,
       checkClubs(opponents.map((team) => team.name)),
       SAMPLE_CHECK,
@@ -325,7 +332,7 @@ export function reportText({ checks, fixtures, squad }: ApiReport, now = Date.no
       ].join(" | "),
     ),
     "",
-    `Elenco (${squad.length}): id | camisa | nome | posição`,
+    `Elenco na API (${squad.length}): id | camisa | nome | posição`,
     ...squad.map((p) => [p.id, p.number, p.name, p.position].join(" | ")),
   ].join("\n");
 }

@@ -109,8 +109,10 @@ export interface Standings {
   /** Rodada mais recente já computada; 0 antes do campeonato começar. */
   round: number;
   rows: StandingRow[];
-  /** Edição já encerrada: aparece enquanto a tabela da nova temporada não sai. */
+  /** Edição já encerrada: fica no ar até a nova ter a primeira rodada jogada. */
   closed?: boolean;
+  /** A próxima edição e o dia em que ela começa ("2027-01-16"), quando a data já saiu. */
+  next?: { season: number; startsOn: string };
   /** Grupos das fases seguintes (os quadrangulares da Série C): `rows` é a primeira fase. */
   stages?: StandingStage[];
   /** Quem ficou com o título, quando a edição já acabou. */

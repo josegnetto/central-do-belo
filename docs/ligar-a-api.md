@@ -1,6 +1,6 @@
 # Ligar a API-Football
 
-O site já está pronto para ela. Falta a chave no servidor; o resto acontece sozinho: os dados de exemplo, os avisos e o botão "Simular jogo ao vivo" somem, e entram os jogos, as tabelas, o elenco, a escalação do técnico e o placar ao vivo de verdade.
+O site já está pronto para ela. Falta a chave no servidor; o resto acontece sozinho: os dados de exemplo, os avisos e o botão "Simular jogo ao vivo" somem, e entram os jogos, as tabelas, a escalação do técnico e o placar ao vivo de verdade.
 
 A chave só fica em dois lugares: no painel da API-Football e no segredo do servidor. Nunca em mensagem, no código, no aplicativo ou em variável que comece com `NEXT_PUBLIC_`.
 
@@ -38,7 +38,7 @@ Depois passe pelas telas: início, `/calendario`, `/tabela`, `/tabela/serie-c`, 
 | O que você vê | Por quê |
 | --- | --- |
 | "Próximo jogo a definir" | A API ainda não publicou os jogos do ano |
-| "Classificação final" de 2026 | A tabela nova ainda não saiu; troca sozinha |
+| "Temporada encerrada" na tabela de 2026, com o dia em que a de 2027 começa | A tabela nova entra sozinha depois da primeira rodada |
 | Sem estatísticas ou sem lance a lance | Em estaduais a API nem sempre tem; a aba some |
 | "Ainda sem votos" na escalação da torcida | Os votos de exemplo saíram junto com o resto |
 | O bloco do Mercado some do início | As movimentações de exemplo também saíram; ele volta com a primeira cadastrada no painel |
@@ -48,7 +48,8 @@ Depois passe pelas telas: início, `/calendario`, `/tabela`, `/tabela/serie-c`, 
 Tudo num arquivo só, `lib/football/api/ajustes.ts`:
 
 - **Jogos antes da API.** O Paraibano de 2027 já está cadastrado, as nove rodadas do Belo. Falta a data de cada uma: com ela, o jogo aparece no site. Quando a API publicar o mesmo jogo, vale o que vier dela, e os votos e os links continuam.
-- **Nomes e posições.** A API abrevia nomes ("R. Leal") e não separa lateral de zagueiro nem volante de meia. As correções entram pelo número do jogador, que está no relatório.
+- **Campeões e datas.** A API não diz quem foi campeão nem quando a próxima edição começa. `CHAMPIONS` e `SEASON_START` guardam as duas coisas; no fim de cada campeonato, uma linha nova em cada um.
+- **Nomes e posições.** O elenco do site é o da página **Elenco** do painel, não o da API, que costuma atrasar. As correções deste arquivo só servem para um titular que o técnico escale e ainda não esteja lá; entram pelo número do jogador, que está no relatório.
 
 ## 6. Desligar o exemplo de vez
 
@@ -69,7 +70,7 @@ Quem consulta a API é o servidor, nunca o celular do torcedor, e cada resposta 
 | Jogos | 5 min durante a partida, 15 min no dia | 2 h |
 | Tabela | 30 min | 2 h |
 | Jogo ao vivo | 30 s | não consulta |
-| Elenco | 12 h | 12 h |
+| Elenco (só para o relatório do painel) | 12 h | 12 h |
 
 Se o limite do dia estiver acabando, o site espaça as consultas sozinho. Se ele acabar ou a API cair, a última resposta boa continua no ar por até uma semana. Quando algo falha, o motivo aparece em **Workers & Pages** → o projeto → **Logs**, com `[api-football]` na frente.
 

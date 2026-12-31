@@ -3,18 +3,32 @@ import { normalize } from "./text";
 import type { Transfer } from "@/lib/mercado/shared";
 
 /**
- * Regra do elenco: aplica as movimentações confirmadas do Mercado da Bola
- * sobre o elenco base. Função pura, sem banco, para ser testada à parte.
+ * Regra do elenco: aplica as movimentações confirmadas do Mercado da Bola sobre
+ * o elenco do painel e reconhece, nele, os jogadores que a API escala. Funções
+ * puras, sem banco, para serem testadas à parte.
  */
 
 /**
  * Quem chega pelo mercado ganha o id `BASE + seq` da movimentação. O número é
- * alto para nunca esbarrar nos ids da API (a de exemplo usa 101 a 121).
+ * alto para nunca esbarrar nos ids da API nem nos do painel (a partir de 800
+ * milhões; os de exemplo vão de 101 a 121).
  */
 export const TRANSFER_PLAYER_ID_BASE = 900_000_000;
 
-/** Por quanto tempo uma movimentação corrige o elenco da API. Depois, vale o que ela disser. */
-const VALID_FOR_DAYS = 365;
+/** Um jogador da lista de base. `departed` = o painel já o tirou do elenco. */
+export interface BasePlayer extends SquadPlayer {
+  /** Quando o painel o pôs na lista, ou o tirou dela, pela última vez. */
+  listedAt?: string;
+}
+
+export interface Roster {
+  /** Quem está no elenco agora: o que o montador oferece e o voto aceita. */
+  current: SquadPlayer[];
+  /** Quem já esteve no elenco e saiu. */
+  gone: SquadPlayer[];
+  /** Todos eles, por qualquer número que já tenham tido: para ler votos e links antigos. */
+  known: SquadPlayer[];
+}
 
 /** "R. Leal" é o Rodrigo Leal? A API abrevia o primeiro nome; o resto precisa bater por inteiro. */
 function isShortFor(short: string, full: string): boolean {
@@ -31,89 +45,100 @@ function findByName(players: Iterable<SquadPlayer>, name: string): SquadPlayer |
   return similar.length === 1 ? similar[0] : undefined;
 }
 
-/** O primeiro número livre a partir do 22 (e, por último, abaixo dele). */
-function freeNumber(taken: Set<number>): number {
-  for (let n = 22; n <= 99; n++) if (!taken.has(n)) return n;
-  for (let n = 1; n < 22; n++) if (!taken.has(n)) return n;
-  return 99;
-}
-
-export interface Roster {
-  /** Quem está no elenco agora: o que o montador oferece e o voto aceita. */
-  current: SquadPlayer[];
-  /** O elenco atual mais quem já saiu (marcado com `departed`). Serve para ler votos e links antigos. */
-  known: SquadPlayer[];
-}
-
 /**
- * Aplica as movimentações confirmadas, da mais antiga para a mais nova, sobre
- * o elenco base. Se o jogador já está na base (a API já o trouxe), a chegada não
- * duplica: fica o id dela com o nome, a posição e a camisa que a redação
- * informou. A saída o tira pelo nome.
+ * Aplica as movimentações confirmadas, da mais antiga para a mais nova, sobre o
+ * elenco de base. Entre o painel e o mercado vale o que foi feito por último: uma
+ * saída registrada antes de o painel pôr o jogador de volta não o tira de novo.
+ *
+ * Quem está na base fica com o nome, a posição e a camisa de lá; quem só existe no
+ * mercado, com os da movimentação. Ninguém ganha camisa inventada: sem número (0),
+ * o site mostra as iniciais.
  */
-export function applyTransfers(base: SquadPlayer[], transfers: Transfer[], now = Date.now()): Roster {
+export function applyTransfers(base: BasePlayer[], transfers: Transfer[]): Roster {
   const confirmed = transfers
     .filter((t) => t.status === "confirmado")
     .sort((a, b) => a.happened_on.localeCompare(b.happened_on) || a.created_at.localeCompare(b.created_at));
-  const oldest = new Date(now - VALID_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);
 
   // Todo jogador já visto, pelo id. Quem volta (chega, sai, chega de novo)
   // reaproveita o id da primeira vez, para os votos antigos continuarem dele.
-  const known = new Map<number, SquadPlayer>(base.map((p) => [p.id, p]));
-  /** Os ids de quem está no elenco agora. */
-  const here = new Set(known.keys());
-  /** Camisa pedida pela redação, de quem chegou pelo mercado. */
-  const wanted = new Map<number, number | null>();
-  /** Outro número pelo qual um jogador já foi conhecido (chegou pelo mercado e depois entrou na API). */
+  const known = new Map<number, SquadPlayer>();
+  const here = new Set<number>();
+  const listedAt = new Map<number, number>();
+  for (const { listedAt: listed, departed, ...player } of base) {
+    known.set(player.id, player);
+    if (!departed) here.add(player.id);
+    if (listed) listedAt.set(player.id, Date.parse(listed));
+  }
+  const inBase = new Set(known.keys());
+  /** Outro número pelo qual um jogador já foi conhecido (chegou pelo mercado e depois entrou na base). */
   const aliases = new Map<number, number>();
 
   for (const t of confirmed) {
-    const recent = t.happened_on >= oldest;
-    const player = findByName(known.values(), t.player_name);
+    const ownId = TRANSFER_PLAYER_ID_BASE + t.seq;
+    const player = known.get(ownId) ?? findByName(known.values(), t.player_name);
+    const settledByPanel = player !== undefined && Date.parse(t.updated_at) <= (listedAt.get(player.id) ?? 0);
 
     if (t.direction === "saida") {
-      if (player && recent) here.delete(player.id);
+      if (player && !settledByPanel) here.delete(player.id);
       continue;
     }
-    const ownId = TRANSFER_PLAYER_ID_BASE + t.seq;
     const id = player?.id ?? ownId;
     if (id !== ownId) aliases.set(ownId, id);
-    // Nome completo e posição a redação sabe melhor que a API, sem prazo.
-    known.set(id, { ...player, id, name: t.player_name, position: t.position, number: player?.number ?? t.shirt_number ?? 0 });
-    if (!recent) continue;
+    if (settledByPanel) continue;
     here.add(id);
-    // Sem camisa pedida, quem já está na base fica com a de lá.
-    if (!player || t.shirt_number !== null) wanted.set(id, t.shirt_number ?? wanted.get(id) ?? null);
+    known.set(
+      id,
+      player && inBase.has(id)
+        ? { ...player, number: player.number || (t.shirt_number ?? 0) }
+        : { id, name: t.player_name, position: t.position, number: t.shirt_number ?? player?.number ?? 0 },
+    );
   }
 
-  // Camisas de quem chegou: primeiro os números pedidos que estão livres (o
-  // pedido da redação vale mais que o automático), depois um livre para o resto.
-  const taken = new Set([...here].filter((id) => !wanted.has(id)).map((id) => known.get(id)!.number));
-  // Elenco ainda sem numeração: não se inventa camisa para ninguém.
-  const numbered = base.some((p) => p.number > 0);
-  const nextNumber = () => (numbered ? freeNumber(taken) : 0);
-  const number = new Map<number, number>();
-  const arrivals = [...here].filter((id) => wanted.has(id));
-  for (const id of arrivals) {
-    const asked = wanted.get(id);
-    if (!asked || taken.has(asked)) continue;
-    number.set(id, asked);
-    taken.add(asked);
-  }
-  for (const id of arrivals) {
-    if (number.has(id)) continue;
-    number.set(id, nextNumber());
-    taken.add(number.get(id)!);
-  }
+  const current = [...known.values()].filter((p) => here.has(p.id));
+  const gone = [...known.values()].filter((p) => !here.has(p.id)).map((p) => ({ ...p, departed: true }));
+  const byId = new Map([...current, ...gone].map((p) => [p.id, p]));
+  const others = [...aliases].map(([id, real]) => ({ ...byId.get(real)!, id, departed: true }));
+  return { current, gone, known: [...current, ...gone, ...others] };
+}
 
-  const players = [...known.values()].map((p): SquadPlayer => {
-    if (here.has(p.id)) return { ...p, number: number.get(p.id) ?? p.number };
-    // Quem já saiu só aparece em votos e links antigos; sem número pedido, vale um qualquer.
-    return { ...p, number: p.number || nextNumber(), departed: true };
-  });
-  const byId = new Map(players.map((p) => [p.id, p]));
+/**
+ * A API tem o próprio número para cada jogador, e o elenco do painel nem sempre o
+ * conhece. Quem ela escala é reconhecido pelo número ou pelo nome e passa a usar o
+ * número do site: é o que deixa comparar o time do técnico com o da torcida.
+ */
+export function withSiteIds<T extends { picks: Record<string, number>; players: SquadPlayer[] }>(
+  lineup: T,
+  known: SquadPlayer[],
+): T {
+  const free = new Map(known.map((p) => [p.id, p]));
+  const unknown = lineup.players.filter((p) => !free.delete(p.id));
+  if (unknown.length === 0) return lineup;
+
+  const siteId = new Map<number, number>();
+  for (const player of unknown) {
+    // Primeiro quem ainda está no elenco; um xará que já saiu, só na falta dele.
+    const [here, gone] = [false, true].map((departed) => [...free.values()].filter((p) => Boolean(p.departed) === departed));
+    const words = new Set(normalize(player.name).split(" "));
+    // A API costuma mandar o nome mais comprido: "Gabriel França" é o França do painel.
+    const nicknames = here.filter(
+      (p) =>
+        (p.position === "GOL") === (player.position === "GOL") &&
+        normalize(p.name)
+          .split(" ")
+          .every((word) => words.has(word)),
+    );
+    const same =
+      findByName(here, player.name) ??
+      (nicknames.length === 1 ? nicknames[0] : undefined) ??
+      findByName(gone, player.name);
+    if (!same) continue;
+    siteId.set(player.id, same.id);
+    free.delete(same.id);
+  }
+  const idFor = (id: number) => siteId.get(id) ?? id;
   return {
-    current: players.filter((p) => !p.departed),
-    known: [...players, ...[...aliases].map(([id, real]) => ({ ...byId.get(real)!, id, departed: true }))],
+    ...lineup,
+    picks: Object.fromEntries(Object.entries(lineup.picks).map(([slot, id]) => [slot, idFor(id)])),
+    players: lineup.players.map((p) => ({ ...p, id: idFor(p.id) })),
   };
 }

@@ -9,13 +9,14 @@ import {
   getUpcoming,
   getVotingFixture,
   isSampleData,
+  nextEdition,
 } from "@/lib/football";
 import { MatchCard, NoNextMatchCard } from "@/components/football/MatchCard";
 import { LiveSwap } from "@/components/football/live/parts";
 import { LiveMatchCard } from "@/components/football/live/LiveMatchCard";
 import { toLiveFixture } from "@/components/football/live/types";
 import { MiniStandings } from "@/components/football/StandingsTable";
-import { NewPill } from "@/components/football/Notices";
+import { NewPill, SeasonOverTag } from "@/components/football/Notices";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CardRail } from "@/components/ui/CardRail";
 
@@ -37,6 +38,7 @@ export async function MatchCenter() {
   const standings = await getStandings(nearest?.competition.table ?? "paraibano");
   const { competition } = standings;
   const hasTable = standings.rows.length > 0;
+  const nextSeason = nextEdition(standings);
   // Sem nada para mostrar (a API fora do ar logo na primeira visita), a seção não aparece.
   if (!next && !last && !hasTable) return null;
   const live = next && toLiveFixture(next, isSampleData());
@@ -88,9 +90,15 @@ export async function MatchCenter() {
               <h3 className="kicker text-accent">Classificação</h3>
               <p className="text-right text-xs text-muted">
                 {competition.shortName} {competition.season}
-                {standings.champion ? " · 1ª fase" : standings.closed ? " · final" : standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
+                {standings.closed ? " · 1ª fase" : standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
               </p>
             </div>
+            {standings.closed ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <SeasonOverTag />
+                {nextSeason ? <p className="text-xs text-ink-soft">{nextSeason.short}</p> : null}
+              </div>
+            ) : null}
             <div className="mt-4">
               <MiniStandings standings={standings} />
             </div>

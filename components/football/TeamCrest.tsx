@@ -1,4 +1,4 @@
-import { CrestImage } from "@/components/football/CrestImage";
+import { FallbackImage } from "@/components/ui/FallbackImage";
 import type { Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
@@ -61,7 +61,12 @@ export function TeamCrest({
   if (!team.crest) return initials(cn(s.box, className));
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", s.box, className)}>
-      <CrestImage src={team.crest} px={s.px} fallback={initials("h-full w-full")} />
+      <FallbackImage
+        src={team.crest}
+        px={s.px}
+        className="crest-relief-sm h-full w-full object-contain"
+        fallback={initials("h-full w-full")}
+      />
     </span>
   );
 }

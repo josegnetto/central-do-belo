@@ -88,7 +88,7 @@ export default async function SharedLineupPage({ params }: PageProps) {
         <Pitch
           spots={shared.spots.map(({ slot, player }) => ({
             slot,
-            player: { name: player.name, number: player.number },
+            player,
             captain: shared.captain?.id === player.id,
           }))}
         />

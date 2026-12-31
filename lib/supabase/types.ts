@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import type { PostCategory, PostStatus } from "@/lib/constants";
+import type { SquadRow } from "@/lib/elenco/shared";
 import type { Transfer } from "@/lib/mercado/shared";
 
 export type PostRow = {
@@ -50,8 +51,9 @@ export type FanLineupRow = {
 };
 
 // O Supabase exige tipos sem "interface" (precisa de assinatura de índice);
-// o tipo mapeado copia os campos de Transfer para um tipo comum.
+// o tipo mapeado copia os campos para um tipo comum.
 type TransferRow = { [K in keyof Transfer]: Transfer[K] };
+type SquadPlayerRow = { [K in keyof SquadRow]: SquadRow[K] };
 
 export type Database = {
   public: {
@@ -76,6 +78,12 @@ export type Database = {
         Row: TransferRow;
         Insert: Omit<TransferRow, "id" | "seq" | "created_at" | "updated_at">;
         Update: Partial<Omit<TransferRow, "id" | "seq" | "created_at" | "updated_at">>;
+        Relationships: [];
+      };
+      squad_players: {
+        Row: SquadPlayerRow;
+        Insert: Partial<SquadPlayerRow> & Pick<SquadPlayerRow, "name" | "position">;
+        Update: Partial<Omit<SquadPlayerRow, "id" | "created_at" | "updated_at">>;
         Relationships: [];
       };
     };
