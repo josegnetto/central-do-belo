@@ -1,5 +1,4 @@
 import { cn } from "@/lib/cn";
-import { CardRail } from "@/components/ui/CardRail";
 
 /**
  * Esqueletos de carregamento das páginas que dependem do banco.
@@ -12,19 +11,6 @@ import { CardRail } from "@/components/ui/CardRail";
  */
 function Block({ className }: { className?: string }) {
   return <div className={cn("skeleton rounded-sm", className)} aria-hidden />;
-}
-
-/** Destaque numerado da faixa abaixo da manchete. */
-function HeadlineSkeleton() {
-  return (
-    <div className="border-t-2 border-line pt-4">
-      <Block className="aspect-[16/9] w-full rounded-none" />
-      <Block className="mt-4 h-3 w-24" />
-      <Block className="mt-3 h-4 w-full" />
-      <Block className="mt-2 h-4 w-4/5" />
-      <Block className="mt-4 h-3 w-16" />
-    </div>
-  );
 }
 
 /** Card de publicação, como o usado nas grades de listagem. */
@@ -129,41 +115,30 @@ export function ArticleSkeleton() {
   );
 }
 
-/** Home: manchete da largura da tela, faixa de destaques e primeira editoria. */
+/** Abertura da página inicial: notícias, escalação e jogos, nas mesmas três partes. */
 export function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Carregando publicações">
-      <div className="border-b border-line bg-paper-muted/40">
-        <div className="mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-10 pt-20 md:min-h-[560px] md:px-6 md:pb-14 lg:min-h-[580px]">
-          <div className="max-w-4xl border-l-2 border-accent pl-5 md:pl-8">
-            <Block className="h-8 w-24 rounded-none" />
-            <Block className="mt-5 h-10 w-full md:h-14" />
-            <Block className="mt-3 h-10 w-4/5 md:h-14" />
-            <Block className="mt-3 h-10 w-3/5 md:h-14" />
-            <Block className="mt-7 h-12 w-44 rounded-none" />
-          </div>
+    <div role="status" aria-label="Carregando a página inicial" className="mx-auto max-w-6xl px-4 md:px-6">
+      <div className="grid gap-x-8 gap-y-6 border-b border-line py-3 md:grid-cols-2 lg:min-h-[min(calc(100svh-4.5rem),47rem)] lg:grid-cols-3 lg:gap-0 lg:py-0">
+        <Block className="h-[7.25rem] rounded-none md:col-span-2 lg:hidden" />
+        <div className="flex flex-col lg:order-2 lg:border-x lg:border-line lg:px-6 lg:py-5">
+          <Block className="h-6 w-56 max-w-full" />
+          <Block className="mt-4 h-[clamp(13.5rem,34svh,19rem)] rounded-none lg:h-auto lg:min-h-72 lg:flex-1" />
+          <Block className="mt-3 h-[4.75rem] rounded-none lg:h-[10.5rem]" />
         </div>
-      </div>
-
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <div className="py-10 md:py-12">
-          <CardRail columns={4}>
-            {Array.from({ length: 4 }, (_, index) => (
-              <HeadlineSkeleton key={index} />
-            ))}
-          </CardRail>
-        </div>
-
-        <div className="border-t border-line py-12 md:py-16">
-          <div className="border-l-2 border-accent pl-5 md:pl-7">
-            <Block className="h-10 w-64 max-w-full md:h-12" />
-            <Block className="mt-4 h-3 w-72 max-w-full" />
-          </div>
-          <CardRail className="mt-8">
+        <div className="flex flex-col lg:order-1 lg:py-5 lg:pr-6">
+          <Block className="h-6 w-32" />
+          <Block className="mt-4 rounded-none max-lg:hidden lg:min-h-40 lg:flex-1" />
+          <div className="mt-4 space-y-6">
             {Array.from({ length: 3 }, (_, index) => (
-              <PostCardSkeleton key={index} />
+              <RowSkeleton key={index} />
             ))}
-          </CardRail>
+          </div>
+        </div>
+        <div className="flex flex-col max-lg:hidden lg:order-3 lg:py-5 lg:pl-6">
+          <Block className="h-6 w-44" />
+          <Block className="mt-4 h-56 rounded-none" />
+          <Block className="mt-4 flex-1 rounded-none" />
         </div>
       </div>
     </div>

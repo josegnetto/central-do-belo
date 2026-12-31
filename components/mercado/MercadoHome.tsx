@@ -1,7 +1,4 @@
-import Link from "@/components/ui/SiteLink";
-import { ArrowRight } from "lucide-react";
-import { SectionTitle } from "@/components/ui/SectionTitle";
-import { NewPill } from "@/components/ui/NewPill";
+import { SectionHead } from "@/components/home/SectionHead";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { DirectionMark, StatusTag } from "@/components/mercado/TransferRow";
 import { getMercado } from "@/lib/mercado/data";
@@ -15,19 +12,12 @@ export async function MercadoHome() {
   if (latest.length === 0) return null;
 
   return (
-    <section aria-label="Mercado da Bola" className="border-t border-line py-12 md:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
-        <div>
-          <SectionTitle label="Mercado da Bola" />
-          <p className="mt-3 flex max-w-xl items-start gap-2 pl-5 text-sm text-muted md:pl-7">
-            <NewPill className="mt-0.5 shrink-0" />
-            <span>
-              Quem chega, quem sai e o que está em negociação no Belo para {season}.
-              {isSample ? " (Prévia com dados de exemplo.)" : null}
-            </span>
-          </p>
-        </div>
-      </div>
+    <section aria-label="Mercado da Bola" className="border-t border-line py-10 md:py-14">
+      <SectionHead label="Mercado da Bola" href="/mercado" action="Ver o mercado" />
+      <p className="mt-4 max-w-xl text-sm text-ink-soft">
+        Quem chega, quem sai e o que está em negociação no Belo para {season}.
+        {isSample ? " (Prévia com dados de exemplo.)" : null}
+      </p>
 
       <ul className="mt-8 grid grid-cols-1 border-t border-line md:grid-cols-2 md:gap-x-10">
         {latest.map((t) => {
@@ -54,14 +44,6 @@ export async function MercadoHome() {
           );
         })}
       </ul>
-
-      <Link
-        href="/mercado"
-        className="kicker mt-6 inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-accent"
-      >
-        Ver o mercado completo
-        <ArrowRight aria-hidden className="h-4 w-4" />
-      </Link>
     </section>
   );
 }

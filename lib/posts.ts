@@ -56,7 +56,7 @@ export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
   return data ?? [];
 }
 
-/** Publicações da home: uma consulta só, que a página reparte entre manchete, destaques e editorias. */
+/** Publicações da home: uma consulta só, que a página reparte entre a abertura e as seções. */
 export async function getHomePosts(limit = 40): Promise<PostListItem[]> {
   const nowIso = new Date().toISOString();
 

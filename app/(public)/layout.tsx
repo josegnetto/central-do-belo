@@ -13,7 +13,10 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <Navbar live={spotlight && toLiveFixture(spotlight.fixture, sample)} />
-      <MatchdayBar />
+      {/* A página inicial já abre com o próximo jogo e a esconde (ver .match-bar no globals.css). */}
+      <div className="match-bar">
+        <MatchdayBar />
+      </div>
       <main className="flex-1">{children}</main>
       <Footer />
       {/* A simulação do jogo ao vivo só é oferecida enquanto o site usa dados de exemplo. */}

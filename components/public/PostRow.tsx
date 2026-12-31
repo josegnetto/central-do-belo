@@ -11,23 +11,32 @@ import { cn } from "@/lib/cn";
 
 /**
  * Publicação numa linha: título à esquerda, foto pequena à direita. `small` é a
- * da coluna lateral, só com título e data; `query` marca as palavras procuradas.
+ * da coluna lateral, só com título e data; `plain` é a `small` sem o fundo que
+ * acende ao passar o mouse, rente às bordas; `query` marca as palavras procuradas.
  */
 export function PostRow({
   post,
   headingLevel: Heading = "h3",
   small = false,
+  plain = false,
   query = "",
 }: {
   post: PostListItem;
   headingLevel?: "h2" | "h3";
   small?: boolean;
+  plain?: boolean;
   query?: string;
 }) {
   const publishedAt = post.published_at ?? post.created_at;
 
   return (
-    <article className={cn("row-link group relative flex", small ? "gap-3 py-3.5 lg:px-3" : "gap-4 py-5 sm:gap-6 sm:px-4")}>
+    <article
+      className={cn(
+        "group relative flex",
+        !plain && "row-link",
+        small ? cn("gap-3", plain ? "py-3" : "py-3.5 lg:px-3") : "gap-4 py-5 sm:gap-6 sm:px-4",
+      )}
+    >
       <div className="min-w-0 flex-1">
         {small ? null : (
           <p className="kicker mb-1.5 text-accent">{getCategoryByValue(post.category).label}</p>

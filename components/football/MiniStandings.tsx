@@ -41,16 +41,17 @@ export function MiniStandings({ standings }: { standings: Standings }) {
           const belo = isBotafogo(row.team);
           return (
             <tr key={row.team.id} className={cn("border-b border-line last:border-b-0", belo && "bg-accent/10")}>
-              <td className="py-2.5 pl-1 font-display font-bold text-ink">{row.position}</td>
-              <th scope="row" className="py-2.5 text-left font-normal">
-                <span className="flex min-w-0 items-center gap-2">
+              <td className="py-1.5 pl-1 font-display font-bold text-ink">{row.position}</td>
+              <th scope="row" className="py-1.5 text-left font-normal">
+                {/* Com algarismos alinhados, o hífen de "Botafogo-PB" ganhava espaço dos lados. */}
+                <span className="flex min-w-0 items-center gap-2 normal-nums">
                   <TeamCrest team={row.team} size="xs" />
                   <span className={cn("truncate", belo ? "font-bold text-ink" : "text-ink-soft")}>{row.team.name}</span>
                 </span>
               </th>
-              <td className={cn("py-2.5 text-center text-ink-soft", wide)}>{row.played}</td>
-              <td className={cn("py-2.5 text-center text-ink-soft", wide)}>{goalDiff(row)}</td>
-              <td className="py-2.5 text-center font-display font-bold text-ink">{row.points}</td>
+              <td className={cn("py-1.5 text-center text-ink-soft", wide)}>{row.played}</td>
+              <td className={cn("py-1.5 text-center text-ink-soft", wide)}>{goalDiff(row)}</td>
+              <td className="py-1.5 text-center font-display font-bold text-ink">{row.points}</td>
             </tr>
           );
         })}

@@ -2,8 +2,6 @@ import { Info } from "lucide-react";
 import { isSampleData } from "@/lib/football";
 import { cn } from "@/lib/cn";
 
-export { NewPill } from "@/components/ui/NewPill";
-
 /** Etiqueta da tabela de um campeonato que já acabou. */
 export function SeasonOverTag({ className }: { className?: string }) {
   return (

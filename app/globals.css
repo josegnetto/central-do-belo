@@ -75,127 +75,16 @@
   letter-spacing: -0.01em;
 }
 
-/* Numeral só com contorno, usado na lista de destaques. */
-.numeral-outline {
-  font-family: var(--font-display);
-  font-weight: 900;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 242, 239, 0.28);
-  transition: -webkit-text-stroke-color 0.35s var(--ease-smooth);
-}
-
-.group:hover .numeral-outline,
-.group:focus-within .numeral-outline {
-  -webkit-text-stroke-color: var(--color-accent);
-}
-
-/* Granulação de filme por cima das fotos, como nas peças do clube. É um ruído
-   em SVG embutido: não baixa arquivo nenhum e não pesa na página. */
-.grain {
-  position: relative;
-  isolation: isolate;
-}
-
-/* Só do tablet para cima: no celular a camada com mix-blend-mode obriga a
-   recompor a foto a cada quadro da rolagem, e numa tela pequena a granulação
-   mal aparece. */
-@media (max-width: 767px) {
-  .grain::after {
-    display: none;
-  }
-}
-
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Carrossel de manchetes. As animações valem só para o slide ativo
-   ([data-active="true"]): quando ele volta a ficar ativo, o atributo muda e
-   todas recomeçam do zero. */
-
-/* A foto se aproxima devagar durante todo o tempo em que a manchete está no ar. */
-[data-active="true"] .hero-zoom {
-  animation: hero-zoom 9s linear both;
-}
-
-@keyframes hero-zoom {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.12);
-  }
-}
-
-/* O título sobe palavra por palavra de dentro de uma máscara. */
-[data-active="true"] .hero-word {
-  animation: hero-word 0.8s var(--ease-smooth) both;
-}
-
-@keyframes hero-word {
-  from {
-    transform: translateY(115%);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* O filete vermelho se desenha de cima para baixo. */
-[data-active="true"] .hero-rule {
-  animation: hero-rule 0.9s var(--ease-smooth) both;
-}
-
-@keyframes hero-rule {
+/* Traço que se desenha: de cima para baixo (.title-rule) e da esquerda para a direita (.grow-x). */
+@keyframes draw-y {
   from {
     transform: scaleY(0);
   }
-  to {
-    transform: scaleY(1);
-  }
 }
 
-[data-active="true"] .hero-rise {
-  animation: rise-in 0.7s var(--ease-smooth) both;
-}
-
-/* Barrinha de progresso: a duração vem do componente, e o fim da animação é
-   o que dispara a troca de manchete. */
-.hero-progress {
-  animation-name: hero-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-
-@keyframes hero-progress {
+@keyframes draw-x {
   from {
     transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-active="true"] .hero-zoom,
-  [data-active="true"] .hero-word,
-  [data-active="true"] .hero-rule,
-  [data-active="true"] .hero-rise {
-    animation: none;
-  }
-
-  /* Sem animação a barra não termina, então não há troca automática; ela
-     fica cheia só para indicar qual manchete está na tela. */
-  .hero-progress {
-    animation: none;
-    transform: scaleX(1);
   }
 }
 
@@ -327,33 +216,6 @@ body {
   border-left-color: var(--color-accent);
 }
 
-.star-divider {
-  color: var(--color-accent);
-}
-
-.star-pulse {
-  display: inline-block;
-  animation: star-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes star-pulse {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25) rotate(12deg);
-    opacity: 0.75;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .star-pulse {
-    animation: none;
-  }
-}
-
 /* Entrada das notícias: sobem alguns pixels ganhando opacidade assim que
    chegam na tela.
 
@@ -407,19 +269,10 @@ body {
    bloco parado, no lugar. Só para o que fica abaixo da primeira tela. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .reveal,
-    .reveal-stagger > * {
+    .reveal {
       animation: rise-in linear both;
       animation-timeline: view();
       animation-range: cover 0px cover 170px;
-    }
-
-    /* Em grade, cada item começa um pouco depois do vizinho. */
-    .reveal-stagger > *:nth-child(3n + 2) {
-      animation-range: cover 40px cover 210px;
-    }
-    .reveal-stagger > *:nth-child(3n) {
-      animation-range: cover 80px cover 250px;
     }
   }
 }
@@ -436,7 +289,7 @@ body {
   width: 2px;
   background: var(--color-accent);
   transform-origin: top;
-  animation: hero-rule 0.9s var(--ease-smooth) both;
+  animation: draw-y 0.9s var(--ease-smooth) both;
 }
 
 /* Número que sobe de zero até o valor quando a página abre (components/ui/Count).
@@ -467,7 +320,7 @@ body {
 /* Barra que cresce da esquerda (resumo da temporada, estatísticas). */
 .grow-x {
   transform-origin: left;
-  animation: hero-progress 0.9s var(--ease-smooth) both;
+  animation: draw-x 0.9s var(--ease-smooth) both;
 }
 
 /* Fora da tela, a animação espera o bloco aparecer (components/ui/PlayOnView). */
@@ -512,6 +365,11 @@ body {
     opacity: 0;
     transform: scale(0.4);
   }
+}
+
+/* Faixa do próximo jogo, embaixo do cabeçalho: na página inicial repetiria a abertura. */
+body:has(.home-page) .match-bar {
+  display: none;
 }
 
 /* A bola que sai pela lateral no 404 (components/public/BallOut): rola e para do lado de fora. */
@@ -587,6 +445,13 @@ body {
 
 .unfold[data-open="true"] {
   grid-template-rows: 1fr;
+}
+
+/* Só dobra no celular; no computador fica sempre aberto. */
+@media (min-width: 1024px) {
+  .unfold-mobile {
+    grid-template-rows: 1fr;
+  }
 }
 
 .unfold > * {
@@ -774,19 +639,6 @@ body {
   }
 }
 
-/* Crescimento suave tipo "mola" ao passar o mouse */
-.hover-pop {
-  transition: transform 0.4s var(--ease-spring);
-}
-
-.hover-pop:hover {
-  transform: scale(1.06);
-}
-
-.hover-pop:active {
-  transform: scale(0.97);
-}
-
 /* Sublinhado que desliza da esquerda ao passar o mouse — links de navegação */
 .nav-underline {
   position: relative;
@@ -914,51 +766,6 @@ body {
 .group:focus-visible .partner-logo,
 .group:active .partner-logo {
   opacity: 1;
-}
-
-/* Flutuação suave e contínua — usada no escudo do banner da home */
-.float-slow {
-  animation: float-slow 5s ease-in-out infinite;
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .float-slow {
-    animation: none;
-  }
-}
-
-
-/* Foto emoldurada da manchete (fotos pequenas ou em pé): entra subindo de
-   leve, sem o zoom contínuo, que esticaria a foto além do tamanho real. */
-[data-active="true"] .hero-frame {
-  animation: hero-frame 0.9s var(--ease-smooth) both;
-}
-
-@keyframes hero-frame {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-active="true"] .hero-frame {
-    animation: none;
-  }
 }
 
 /* Placar do jogo ao vivo: um brilho rápido a cada gol. */

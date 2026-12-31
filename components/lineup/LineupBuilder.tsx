@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, Eraser, Loader2, Send, Share2, Star, X } from "lucide-react";
 import {
-  DEFAULT_FORMATION,
   FORMATIONS,
   FORMATION_IDS,
   POSITION_LABEL,
@@ -12,9 +11,9 @@ import {
   isComplete,
   remapPicks,
   type Picks,
-  type PlayerPosition,
   type SquadPlayer,
 } from "@/lib/football/lineup";
+import { firstEmpty, loadDraft, placePlayer, saveDraft, type Draft } from "@/components/lineup/draft";
 import { Pitch } from "@/components/lineup/Pitch";
 import { PlayerFace } from "@/components/lineup/PlayerFace";
 import { ShareSheet } from "@/components/lineup/ShareSheet";
@@ -28,66 +27,23 @@ export interface BuilderMatch {
   details: string;
 }
 
-interface SavedDraft {
-  formation: string;
-  picks: Picks;
-  captain?: number | null;
-  sent: boolean;
-}
-
-function storageKey(fixtureId: number) {
-  return `cdb:escalacao:${fixtureId}`;
-}
-
-// Rascunho salvo no aparelho: quem sai da página e volta encontra o time como
-// deixou. O componente só roda no navegador (ver LineupBuilderLoader), então
-// dá para ler direto no estado inicial.
-function loadDraft(fixtureId: number): SavedDraft | null {
-  try {
-    const raw = localStorage.getItem(storageKey(fixtureId));
-    if (!raw) return null;
-    const draft = JSON.parse(raw) as SavedDraft;
-    return FORMATIONS[draft.formation] ? draft : null;
-  } catch {
-    return null;
-  }
-}
-
 /** O jogador que a pessoa tocou na página do Mercado: "/escalacao#escalar-123". */
 function calledPlayer(squad: SquadPlayer[]): SquadPlayer | undefined {
   const [, id] = window.location.hash.match(/^#escalar-(\d+)$/) ?? [];
   return id ? squad.find((player) => player.id === Number(id)) : undefined;
 }
 
-function firstEmpty(picks: Picks, formation: string, preferFor?: PlayerPosition): string | null {
-  const slots = FORMATIONS[formation].slots.filter((slot) => picks[slot.id] === undefined);
-  if (preferFor) {
-    const fit = slots.find((slot) => slot.fits.includes(preferFor));
-    if (fit) return fit.id;
-  }
-  return slots[0]?.id ?? null;
-}
-
-interface Start {
-  formation: string;
-  picks: Picks;
-  captain: number | null;
-  sent: boolean;
+interface Start extends Draft {
   message: { tone: "ok" | "error"; text: string } | null;
 }
 
-/** Como o montador abre: o rascunho do aparelho, mais o jogador que a pessoa trouxe do Mercado. */
+/**
+ * Como o montador abre: o rascunho do aparelho, mais o jogador que a pessoa trouxe
+ * do Mercado. O componente só roda no navegador (ver LineupBuilderLoader), então dá
+ * para ler o rascunho direto no estado inicial.
+ */
 function startingLineup(fixtureId: number, squad: SquadPlayer[]): Start {
-  const saved = loadDraft(fixtureId);
-  // Rascunho de antes de uma saída no elenco: tira quem não está mais nele.
-  const ids = new Set(squad.map((p) => p.id));
-  const start: Start = {
-    formation: saved?.formation ?? DEFAULT_FORMATION,
-    picks: Object.fromEntries(Object.entries(saved?.picks ?? {}).filter(([, id]) => ids.has(id))),
-    captain: saved?.captain != null && ids.has(saved.captain) ? saved.captain : null,
-    sent: saved?.sent ?? false,
-    message: null,
-  };
+  const start: Start = { ...loadDraft(fixtureId, squad), message: null };
 
   const called = calledPlayer(squad);
   if (!called) return start;
@@ -222,11 +178,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
   const selected = slots.find((slot) => slot.id === selectedSlot) ?? null;
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey(match.fixtureId), JSON.stringify({ formation, picks, captain, sent }));
-    } catch {
-      // Navegação anônima ou armazenamento bloqueado: o montador segue funcionando.
-    }
+    saveDraft(match.fixtureId, { formation, picks, captain, sent });
   }, [formation, picks, captain, sent, match.fixtureId]);
 
   function changed() {
@@ -259,15 +211,7 @@ export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: Sq
       setMessage({ tone: "error", text: "O time está completo. Toque numa posição do campo para trocar." });
       return;
     }
-    const next: Picks = { ...picks };
-    const currentSlot = Object.keys(next).find((slotId) => next[slotId] === player.id);
-    const displaced = next[target];
-    // Jogador que já estava em campo troca de lugar com quem ocupava a vaga.
-    if (currentSlot) {
-      if (displaced !== undefined) next[currentSlot] = displaced;
-      else delete next[currentSlot];
-    }
-    next[target] = player.id;
+    const next = placePlayer(picks, target, player.id);
     setPicks(next);
     const following = firstEmpty(next, formation);
     setSelectedSlot(following);

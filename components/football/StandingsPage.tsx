@@ -1,7 +1,7 @@
 import Link from "@/components/ui/SiteLink";
 import { ArrowRight, Shirt } from "lucide-react";
 import { PageHeader } from "@/components/public/PageHeader";
-import { ChampionPanel } from "@/components/football/ChampionPanel";
+import { Champion } from "@/components/football/Champion";
 import { KickoffStatus } from "@/components/football/KickoffStatus";
 import { StandingsTable } from "@/components/football/StandingsTable";
 import { SampleDataNotice, SeasonOverTag } from "@/components/football/Notices";
@@ -11,7 +11,6 @@ import {
   getFixtures,
   getNextFixture,
   getStandings,
-  isBotafogo,
   kickoffLine,
   nextEdition,
   standingsNote,
@@ -19,41 +18,8 @@ import {
   type Fixture,
   type Standings,
 } from "@/lib/football";
-import { campaignOf, campaignOfRow, versusByOpponent } from "@/lib/football/campaign";
+import { versusByOpponent } from "@/lib/football/campaign";
 import { cn } from "@/lib/cn";
-
-/** Até onde o Belo foi numa edição que outro ganhou: a colocação na última fase que ele jogou. */
-function lastStageOfBelo({ rows, stages = [] }: Standings): string | null {
-  const find = (list: Standings["rows"]) => list.find((row) => isBotafogo(row.team))?.position;
-  const stage = stages.findLast((s) => find(s.rows));
-  if (stage) return `O Belo terminou em ${find(stage.rows)}º no ${stage.name.replace(" · ", ", ")}`;
-  const position = find(rows);
-  return position ? `O Belo terminou em ${position}º lugar` : null;
-}
-
-function Champion({ standings, matches }: { standings: Standings; matches: Fixture[] }) {
-  const { competition, rows, stages = [] } = standings;
-  const champion = [...rows, ...stages.flatMap((stage) => stage.rows)].find(
-    (row) => row.team.name === standings.champion,
-  )?.team;
-  if (!champion) return null;
-
-  // Na virada do ano a lista de jogos passa a ter só a temporada nova: aí vale a linha da tabela.
-  const own = rows.find((row) => isBotafogo(row.team));
-  const campaign = matches.length > 0 ? campaignOf(matches) : own ? campaignOfRow(own) : null;
-  if (!campaign || campaign.played === 0) return null;
-
-  return (
-    <ChampionPanel
-      champion={champion}
-      competitionName={competition.name}
-      season={competition.season}
-      campaign={campaign}
-      finals={matches.filter((match) => match.round.startsWith("Final"))}
-      reached={isBotafogo(champion) ? null : lastStageOfBelo(standings)}
-    />
-  );
-}
 
 /** Quando a próxima edição começa e, se já estiver marcada, a estreia do Belo nela. */
 function NextEditionCard({ standings, opener }: { standings: Standings; opener?: Fixture }) {

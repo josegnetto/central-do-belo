@@ -94,7 +94,7 @@ São dois lugares diferentes:
 
 No **computador** e no **celular**:
 
-- [ ] Home: manchetes passam, fotos nítidas, nenhum texto de teste ("Espaço reservado", "exemplo"), e **sem** o botão "Simular jogo ao vivo".
+- [ ] Home: as três partes da abertura aparecem, o campo aceita os 11 jogadores, fotos nítidas, nenhum texto de teste ("Espaço reservado", "exemplo"), e **sem** o botão "Simular jogo ao vivo".
 - [ ] Abrir uma matéria, rolar até o fim, compartilhar.
 - [ ] `/noticias`, `/raio-x-pre-jogo`, `/analise-pos-jogo`, `/publicacoes` e a busca.
 - [ ] `/calendario`, `/tabela` e `/tabela/serie-c` com dados reais, sem aviso de exemplo. Até a primeira rodada de 2027, as tabelas dizem **Temporada encerrada**, o campeão e o dia em que a próxima começa.
