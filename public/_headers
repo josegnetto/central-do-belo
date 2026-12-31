@@ -1,2 +1,6 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+
+# Escudos dos clubes: uma semana guardados no aparelho do leitor.
+/escudos/*
+  Cache-Control: public,max-age=604800

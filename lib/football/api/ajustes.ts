@@ -1,5 +1,5 @@
 import { BOTAFOGO_PB } from "../belo";
-import { NEUTRAL_COLOR, findClub, shortFor } from "../clubs";
+import { NEUTRAL_COLOR, clubCrest, findClub, shortFor } from "../clubs";
 import { FIXTURE_COMPETITIONS } from "../competitions";
 import { normalize } from "../text";
 import { saoPauloLocalToUtcIso } from "@/lib/format";
@@ -93,7 +93,13 @@ export const MANUAL_FIXTURES: ManualFixture[] = [
 function teamNamed(name: string, id: number): Team {
   if (normalize(name) === normalize(BOTAFOGO_PB.name)) return BOTAFOGO_PB;
   const club = findClub(name);
-  return { id, name: club?.name ?? name, short: club?.short ?? shortFor(name), color: club?.color ?? NEUTRAL_COLOR };
+  return {
+    id,
+    name: club?.name ?? name,
+    short: club?.short ?? shortFor(name),
+    color: club?.color ?? NEUTRAL_COLOR,
+    crest: club && clubCrest(club),
+  };
 }
 
 function toFixture(entry: ManualFixture): Fixture | null {

@@ -6,5 +6,5 @@ export const BOTAFOGO_PB: Team = {
   name: "Botafogo-PB",
   short: "BOT",
   color: "#111111",
-  crest: "/escudo-600.png",
+  crest: "/escudos/botafogo-pb.png",
 };

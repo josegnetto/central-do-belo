@@ -1,6 +1,6 @@
 import { APP_TIME_ZONE, saoPauloLocalToUtcIso } from "@/lib/format";
 import { BOTAFOGO_PB } from "./belo";
-import { findClub } from "./clubs";
+import { clubCrest, findClub } from "./clubs";
 import { COMPETITIONS, FIXTURE_COMPETITIONS } from "./competitions";
 import type { CompetitionId, Fixture, Standings, StandingRow, Team } from "./types";
 import { FORMATIONS, type FanVote, type SquadPlayer } from "./lineup";
@@ -17,11 +17,11 @@ import { FORMATIONS, type FanVote, type SquadPlayer } from "./lineup";
 
 let nextTeamId = BOTAFOGO_PB.id + 1;
 
-/** Um time de exemplo, com a sigla e a cor do cadastro (lib/football/clubs.ts). */
+/** Um time de exemplo, com a sigla, a cor e o escudo do cadastro (lib/football/clubs.ts). */
 function team(name: string): Team {
   const club = findClub(name);
   if (!club) throw new Error(`Clube fora do cadastro: ${name}`);
-  return { id: nextTeamId++, name: club.name, short: club.short, color: club.color };
+  return { id: nextTeamId++, name: club.name, short: club.short, color: club.color, crest: clubCrest(club) };
 }
 
 const T = {

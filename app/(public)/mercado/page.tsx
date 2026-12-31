@@ -80,7 +80,7 @@ function Featured({ transfer: t }: { transfer: Transfer }) {
         </div>
 
         <div className="flex items-center justify-center border-t border-line px-6 py-8 md:border-l md:border-t-0 md:px-8">
-          <div className="grid grid-cols-[7rem_auto_7rem] items-center gap-x-3 gap-y-3 text-center">
+          <div className="grid grid-cols-[minmax(0,7rem)_auto_minmax(0,7rem)] items-center gap-x-3 gap-y-3 text-center">
             <span className="flex h-20 items-center justify-center">
               <TeamCrest team={clubTeam(t.from_club)} size="lg" />
             </span>

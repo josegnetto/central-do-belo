@@ -16,7 +16,7 @@
 
 import { APP_TIME_ZONE, saoPauloLocalToUtcIso } from "@/lib/format";
 import { BOTAFOGO_PB } from "../belo";
-import { NEUTRAL_COLOR, findClub, prettyClubName, shortFor } from "../clubs";
+import { NEUTRAL_COLOR, clubCrest, findClub, prettyClubName, shortFor } from "../clubs";
 import { COMPETITIONS, competitionForLeague, zonesFor } from "../competitions";
 import { slotsFromRows, type PlayerPosition, type Slot, type SquadPlayer } from "../lineup";
 import { eventOrder, type EventType, type LivePhase, type LiveState, type LiveStats, type MatchEvent, type Side } from "../live";
@@ -167,7 +167,10 @@ export function cityLabel(city: string | null | undefined): string {
 
 /* ----------------------------------- Times ---------------------------------- */
 
-/** Nome com acento, sigla e cor vêm do cadastro do site (a API não manda nada disso). */
+/**
+ * Nome com acento, sigla, cor e escudo vêm do cadastro do site. O escudo da API
+ * só entra para clube de fora dele: lá há escudos antigos e com fundo branco.
+ */
 export function mapTeam(team: ApiTeam): Team {
   if (team.id === BELO_API_ID) return { ...BOTAFOGO_PB, id: BELO_API_ID };
   const club = findClub(team.name);
@@ -177,7 +180,7 @@ export function mapTeam(team: ApiTeam): Team {
     name,
     short: club?.short ?? shortFor(name),
     color: club?.color ?? NEUTRAL_COLOR,
-    crest: team.logo ?? undefined,
+    crest: (club && clubCrest(club)) ?? team.logo ?? undefined,
   };
 }
 

@@ -252,12 +252,12 @@ async function checkLastMatch(fixtures: Fixture[]): Promise<Check> {
 function checkClubs(names: string[]): Check {
   const unknown = [...new Set(names)].filter((name) => !findClub(name)).sort();
   return unknown.length === 0
-    ? { level: "ok", title: "Clubes", detail: "Todos os adversários têm nome, sigla e cor no cadastro do site." }
+    ? { level: "ok", title: "Clubes", detail: "Todos os adversários têm nome, sigla, cor e escudo no cadastro do site." }
     : {
         level: "aviso",
         title: "Clubes",
         detail: `Fora do cadastro: ${unknown.join(", ")}.`,
-        help: "Aparecem com o escudo da API e uma sigla automática. Para acertar nome e cor, mande o relatório abaixo.",
+        help: "Aparecem com o escudo da API e uma sigla automática. Para acertar nome, cor e escudo, mande o relatório abaixo.",
       };
 }
 

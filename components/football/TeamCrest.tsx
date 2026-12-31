@@ -30,10 +30,10 @@ function textColorFor(hex: string): string {
   return onDark > onWhite ? "#0a0a0a" : "#ffffff";
 }
 
-/**
- * Escudo do time. Sem a imagem (os dados de exemplo só têm a do Belo), mostra
- * um círculo com a sigla na cor do clube. Com a API, os escudos vêm dela.
- */
+/** Os escudos do site têm duas versões: a de 256 px e, para as listas, a de 128 px, que carrega mais rápido. */
+const crestSrc = (crest: string, px: number) => (px <= 40 ? crest.replace(/^\/escudos\//, "/escudos/128/") : crest);
+
+/** Escudo do time. Se não houver imagem ou ela não carregar, mostra um círculo com a sigla na cor do clube. */
 export function TeamCrest({
   team,
   size = "sm",
@@ -62,9 +62,10 @@ export function TeamCrest({
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", s.box, className)}>
       <FallbackImage
-        src={team.crest}
+        src={crestSrc(team.crest, s.px)}
         px={s.px}
-        className="crest-relief-sm h-full w-full object-contain"
+        // O escudo que vem da API (clube de fora do cadastro) pode ter fundo branco: o canto redondo disfarça.
+        className={cn("crest-relief-sm h-full w-full object-contain", !team.crest.startsWith("/") && "rounded-[12%]")}
         fallback={initials("h-full w-full")}
       />
     </span>
