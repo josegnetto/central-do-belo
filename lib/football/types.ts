@@ -1,11 +1,12 @@
 /**
  * Tipos da área "Belo em campo" (barra de dia de jogo, calendário e tabela).
  *
- * Eles descrevem o que as telas precisam, não o formato da API-Football: quando
- * a integração entrar, a função que busca os dados converte a resposta da API
- * para estes tipos e nenhum componente precisa mudar.
+ * Eles descrevem o que as telas precisam, não o formato da API-Football: a
+ * conversão fica em lib/football/api/map.ts e nenhum componente vê a resposta
+ * original.
  */
 
+/** Competições que têm página de classificação no site. */
 export type CompetitionId = "paraibano" | "serie-c";
 
 export interface StandingZone {
@@ -30,6 +31,16 @@ export interface Competition {
   formatNote: string;
 }
 
+/** A competição de um jogo. Vale também para as copas, que não têm tabela no site. */
+export interface FixtureCompetition {
+  /** "paraibano", "serie-c", "copa-do-brasil"... ou "liga-123" para uma que o site não conhece. */
+  id: string;
+  name: string;
+  shortName: string;
+  /** A classificação dela no site; null nas copas. */
+  table: CompetitionId | null;
+}
+
 export interface Team {
   id: number;
   name: string;
@@ -40,16 +51,25 @@ export interface Team {
   color: string;
 }
 
-export type FixtureStatus = "scheduled" | "finished";
+export type FixtureStatus = "scheduled" | "live" | "finished" | "postponed" | "cancelled" | "abandoned";
 
 export interface Fixture {
   id: number;
-  competition: CompetitionId;
+  /**
+   * Id do jogo na API-Football. Sem ele não há placar ao vivo nem escalação do
+   * técnico: é o caso dos dados de exemplo e dos jogos cadastrados à mão
+   * (ver api/ajustes.ts).
+   */
+  apiId?: number;
+  competition: FixtureCompetition;
   /** Temporada (o ano), quando vem da API. */
   season?: number;
+  /** "4ª rodada", "Semifinal"... Vazio quando a fonte não informa. */
   round: string;
   /** Instante do início, em ISO (UTC). */
   kickoff: string;
+  /** A data está marcada, mas o horário ainda não: `kickoff` serve só para a data. */
+  timeTbd?: boolean;
   venue: string;
   city: string;
   home: Team;
@@ -57,6 +77,8 @@ export interface Fixture {
   status: FixtureStatus;
   homeGoals: number | null;
   awayGoals: number | null;
+  /** Gols da decisão por pênaltis, quando houve. */
+  shootout?: [number, number] | null;
 }
 
 export type FormResult = "V" | "E" | "D";
@@ -80,4 +102,6 @@ export interface Standings {
   /** Rodada mais recente já computada; 0 antes do campeonato começar. */
   round: number;
   rows: StandingRow[];
+  /** Edição já encerrada: aparece enquanto a tabela da nova temporada não sai. */
+  closed?: boolean;
 }

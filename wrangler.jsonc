@@ -7,11 +7,24 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  // O deploy não apaga as variáveis de texto criadas pelo painel (os segredos já
+  // ficam de qualquer jeito).
+  "keep_vars": true,
+  // Os erros do servidor ficam guardados por 7 dias em Workers & Pages > este
+  // projeto > Logs. Só as mensagens do código: o registro de cada visita (IP,
+  // navegador) fica desligado, pela privacidade do leitor e pela cota.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
   }
-  // Variáveis de ambiente (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  // NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_GSC_VERIFICATION,
-  // NEXT_PUBLIC_ADSENSE_CLIENT_ID) NÃO ficam aqui — configure-as em:
-  //   - Produção: painel da Cloudflare > Workers & Pages > este projeto > Settings > Variables
-  //   - Local (wrangler dev/preview): arquivo .dev.vars (não commitado)
-  //   - Local (next dev): .env.local (já existente, sem mudanças)
+  // Nenhuma variável de ambiente fica neste arquivo. No painel da Cloudflare, em
+  // Workers & Pages > este projeto > Settings:
+  //   - as NEXT_PUBLIC_* entram no build: Build > Build variables and secrets;
+  //   - API_FOOTBALL_KEY e VOTE_SALT são lidos a cada visita: Variables and
+  //     Secrets, com o tipo Secret (ver docs/ligar-a-api.md).
+  // Na sua máquina: .env.local (next dev) e .dev.vars (npm run preview), que não
+  // vão para o Git.
 }

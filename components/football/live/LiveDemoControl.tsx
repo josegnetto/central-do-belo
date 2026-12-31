@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useState } from "react";
 import { Pause, Play, Radio, RotateCcw, X } from "lucide-react";
 import {

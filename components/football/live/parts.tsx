@@ -2,29 +2,27 @@
 
 import { ArrowLeftRight } from "lucide-react";
 import { SoccerBall } from "@/components/icons/SoccerBall";
-import { PHASE_LABEL, type LiveState, type MatchEvent } from "@/lib/football/live";
+import { PHASE_LABEL, isRunning, type LiveState, type MatchEvent } from "@/lib/football/live";
 import { useLiveState } from "@/components/football/live/demo";
+import type { LiveTarget } from "@/components/football/live/types";
 import { cn } from "@/lib/cn";
 
 /**
- * Mostra `live` enquanto a demonstração do jogo ao vivo estiver ligada para este
- * jogo e `children` (o conteúdo de sempre) no resto do tempo. O servidor sempre
+ * Mostra `live` enquanto este jogo estiver rolando (de verdade ou na simulação)
+ * e `children` (o conteúdo de sempre) no resto do tempo. O servidor sempre
  * entrega o conteúdo de sempre: a troca acontece no navegador, depois de
  * carregar, então as páginas seguem em cache.
  */
 export function LiveSwap({
-  fixtureId,
-  kickoff,
+  fixture,
   live,
   children,
 }: {
-  fixtureId: number;
-  kickoff: string;
+  fixture: LiveTarget;
   live: React.ReactNode;
   children: React.ReactNode;
 }) {
-  // O lado do Belo não importa aqui: só se há jogo rolando (de verdade ou na simulação).
-  return useLiveState(fixtureId, "home", kickoff) ? live : children;
+  return useLiveState(fixture) ? live : children;
 }
 
 /** "● AO VIVO 67'" — vira "INTERVALO" e "ENCERRADO" nas pausas e no fim. */
@@ -38,7 +36,7 @@ export function LivePill({
   tone?: "dark" | "onRed";
   className?: string;
 }) {
-  const running = state.phase === "1T" || state.phase === "2T";
+  const running = isRunning(state);
   const label = running ? "Ao vivo" : PHASE_LABEL[state.phase];
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-2", className)}>
@@ -56,7 +54,7 @@ export function LivePill({
         ) : null}
         {label}
       </span>
-      {running ? (
+      {running && state.clock ? (
         <span className="font-display text-sm font-bold tabular-nums">{state.clock}</span>
       ) : null}
     </span>
@@ -99,9 +97,16 @@ export function EventMark({ type, className }: { type: MatchEvent["type"]; class
   );
 }
 
-/** Texto curto de um lance: "Pedrinho (assist. Gabriel Sousa)" ou "Entra Fulano, sai Beltrano". */
+/**
+ * Texto curto de um lance: "Pedrinho (assist. Gabriel Sousa)" ou "Entra Fulano,
+ * sai Beltrano". Sem o nome (há estadual em que a API só marca o lance), diz o
+ * que aconteceu.
+ */
 export function eventText(event: MatchEvent): string {
-  if (event.type === "substituicao") return `Entra ${event.player}, sai ${event.playerOut}`;
-  if (event.type === "gol" && event.assist) return `${event.player} (assist. ${event.assist})`;
-  return event.player;
+  if (!event.player) return EVENT_LABEL[event.type];
+  if (event.type === "substituicao") {
+    return event.playerOut ? `Entra ${event.player}, sai ${event.playerOut}` : `Entra ${event.player}`;
+  }
+  const detail = event.note ?? (event.assist && `assist. ${event.assist}`);
+  return detail ? `${event.player} (${detail})` : event.player;
 }

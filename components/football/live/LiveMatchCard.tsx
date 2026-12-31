@@ -1,25 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
-import { TeamCrest } from "@/components/football/TeamCrest";
+import { CardTeam } from "@/components/football/CardTeam";
 import { EventMark, LivePill, ScoreInline, eventText } from "@/components/football/live/parts";
 import { useLiveState } from "@/components/football/live/demo";
 import type { LiveFixtureProps } from "@/components/football/live/types";
-import type { Team } from "@/lib/football/types";
-
-function TeamColumn({ team }: { team: Team }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-      <TeamCrest team={team} size="lg" />
-      <span className="w-full font-display text-sm font-bold leading-tight text-ink">{team.name}</span>
-    </div>
-  );
-}
+import { PHASE_LABEL, eventClock } from "@/lib/football/live";
 
 /** O cartão "Próximo jogo" da home vira "Ao vivo": placar grande, último lance e atalho para a página do jogo. */
 export function LiveMatchCard({ fixture }: { fixture: LiveFixtureProps }) {
-  const live = useLiveState(fixture.id, fixture.beloSide, fixture.kickoff);
+  const live = useLiveState(fixture, fixture.beloSide);
   if (!live) return null;
 
   const last = live.events.at(-1);
@@ -32,24 +23,25 @@ export function LiveMatchCard({ fixture }: { fixture: LiveFixtureProps }) {
         <p className="text-right text-xs text-muted">{fixture.competition}</p>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center py-5">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <TeamColumn team={fixture.home} />
+      <div className="@container flex flex-1 flex-col justify-center py-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 @min-[215px]:gap-3">
+          <CardTeam team={fixture.home} />
           <p className="display-title whitespace-nowrap text-3xl text-ink sm:text-4xl">
             <ScoreInline score={live.score} />
           </p>
-          <TeamColumn team={fixture.away} />
+          <CardTeam team={fixture.away} />
         </div>
 
         <p className="mt-4 flex min-h-5 items-center justify-center gap-2 text-center text-xs text-muted">
           {last ? (
             <>
               <EventMark type={last.type} />
-              <span className="font-display font-bold tabular-nums text-ink-soft">{last.minute}&apos;</span>
+              <span className="font-display font-bold tabular-nums text-ink-soft">{eventClock(last)}</span>
               <span className="truncate">{eventText(last)}</span>
             </>
           ) : (
-            "A bola acabou de rolar"
+            // Há campeonato em que a API só manda o placar, sem os lances.
+            live.order < 12 ? "A bola acabou de rolar" : PHASE_LABEL[live.phase]
           )}
         </p>
       </div>

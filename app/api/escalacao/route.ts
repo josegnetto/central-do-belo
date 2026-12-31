@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getFixtureById } from "@/lib/football";
+import { getFixtureById, isVotingOpen } from "@/lib/football";
 import { getSquad } from "@/lib/football/squad";
 import { checkLineup, submissionSchema, submitFanLineup } from "@/lib/football/votes";
 
@@ -27,11 +27,12 @@ export async function POST(request: NextRequest) {
   if (!fixture) {
     return NextResponse.json({ ok: false, error: "Jogo não encontrado." }, { status: 404 });
   }
-  if (Date.parse(fixture.kickoff) <= Date.now()) {
-    return NextResponse.json(
-      { ok: false, error: "A bola já rolou: a votação deste jogo fechou no apito inicial." },
-      { status: 409 },
-    );
+  if (!isVotingOpen(fixture)) {
+    const error =
+      fixture.status === "postponed" || fixture.status === "cancelled"
+        ? "Este jogo saiu do calendário, e a votação dele foi suspensa."
+        : "A bola já rolou: a votação deste jogo fechou no apito inicial.";
+    return NextResponse.json({ ok: false, error }, { status: 409 });
   }
 
   const problem = checkLineup(parsed.data, await getSquad());

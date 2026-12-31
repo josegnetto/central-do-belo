@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
-import { KNOWN_CLUBS, clubTeam } from "@/lib/mercado/clubs";
+import { CLUB_NAMES, clubTeam } from "@/lib/mercado/clubs";
 import {
   BELO,
   KINDS,
@@ -102,7 +102,7 @@ export function TransferForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const clubOptions = [...new Set([NO_CLUB, ...usedClubs, ...KNOWN_CLUBS.map((c) => c.name)])].filter(
+  const clubOptions = [...new Set([NO_CLUB, ...usedClubs, ...CLUB_NAMES])].filter(
     (name) => name !== BELO,
   );
   const playerList = `${ids}-players`;

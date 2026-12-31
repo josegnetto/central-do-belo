@@ -32,20 +32,13 @@ abertura animada, a mesma medição dá 88 a 95.
 ## 1. Bloqueios (sem isso não vai para o `main`)
 
 - [ ] **Cliente aprova o preview** inteiro (home, mercado, calendário, tabela, escalação, painel). *cliente*
-- [ ] **API-Football contratada** (plano pago, ~7.500 consultas por dia). *cliente*
-- [x] **Integração com a API feita** (`lib/football/api/`): jogos, tabela, elenco, escalação do técnico e jogo ao vivo. Ligas Paraibano `603` e Série C `75`, Botafogo-PB `1197`. Testada contra uma API falsa com o mesmo formato de resposta; falta só a chave de verdade. *código*
-- [ ] **Ligar a API** (Cloudflare → Workers → este projeto → Settings → Variables), depois um novo deploy: *você*
-  - `API_FOOTBALL_KEY` como **Secret** (tipo "Secret", nunca "Text"; nunca com prefixo `NEXT_PUBLIC_`);
-  - `NEXT_PUBLIC_FOOTBALL_DATA` = `api` (tipo "Text").
-  Com isso somem o aviso "Dados de exemplo", a etiqueta "exemplo" da barra e o botão "Simular jogo ao vivo"; o elenco do "Monte sua escalação" passa a ser o da API.
-  Confira depois do deploy: `curl -s https://SEU-DOMINIO/calendario | grep -c "Dados de exemplo"` deve dar `0`.
-  Para voltar aos dados de exemplo: apagar `NEXT_PUBLIC_FOOTBALL_DATA` e fazer novo deploy.
-- [ ] **Primeiro jogo real, conferir na página do jogo:** *você*
-  - **Laterais no lado certo** no campo "Do técnico". Se aparecerem trocados (LE no lugar do LD), virar `GRID_COLUMN_1_IS_LEFT` para `false` em `lib/football/api/map.ts`. É o único detalhe da API que não dá para calibrar sozinho.
-  - O que a API entrega para o **Paraibano**: em estaduais ela pode não ter estatísticas, lances ou escalação. O site se adapta (sem estatísticas, a aba some; sem escalação, o campo "Do técnico" e o aviso "Saiu a escalação" não aparecem), mas é bom saber antes de prometer ao leitor.
-- [ ] **Consumo da API no primeiro dia** (painel da API-Football): cada consulta fica guardada no servidor (jogos 15 min, tabela 30 min, elenco 12 h, ao vivo 30 s) e é dividida entre todos os visitantes; o esperado é bem abaixo do limite. Se estiver alto, avisar. *você*
-- [ ] **Posições do elenco** (opcional): a API só separa goleiro, defensor, meia e atacante. Para o montador sugerir laterais e volantes nas vagas certas, preencher `POSITION_OVERRIDES` em `lib/football/api/map.ts` com o id de cada um. *código*
-- [ ] **Outras competições** (Copa do Brasil, Copa do Nordeste): hoje o site mostra só Paraibano e Série C; jogos de outras ligas são ignorados. Para incluir, é um cadastro em `COMPETITIONS` (`lib/football/sample.ts`). *código, se o cliente quiser*
+- [ ] **API-Football contratada** (plano Pro, 7.500 consultas por dia). *cliente*
+- [x] **Integração com a API feita** (`lib/football/api/`): jogos, tabelas, elenco, escalação do técnico e jogo ao vivo; Paraibano, Série C, Copa do Brasil e Copa do Nordeste. Testada contra uma API falsa com o mesmo formato de resposta; falta só a chave de verdade. *código*
+- [ ] **Ligar a API:** seguir **`docs/ligar-a-api.md`**. É um segredo só no servidor (`API_FOOTBALL_KEY`); a página **Dados da API** do painel (`/admin/dados`) confere o resto. *você*
+- [ ] **Ajustes finos com o relatório dessa página:** datas do Paraibano, nomes abreviados, laterais e volantes (`lib/football/api/ajustes.ts`). *código*
+- [ ] **Desligar os dados de exemplo de vez:** `SAMPLE_DATA_ALLOWED = false` em `lib/football/mode.ts`, com as telas conferidas. *código*
+- [ ] **Primeiro jogo real:** conferir a lista no fim de `docs/ligar-a-api.md` (laterais do lado certo, placar andando, resultado guardado). *você*
+- [ ] **Plano pago dos Workers** (US$ 5 por mês) antes do primeiro jogo grande: o gratuito atende 100 mil acessos por dia, o que dá umas 600 pessoas acompanhando uma partida inteira; acima disso o site sai do ar até as 21h. *cliente*
 - [ ] **Decisão, se a API atrasar:** esperar, ou lançar só com as notícias e esconder Calendário, Tabela, Escalação e Mercado. *você + cliente*
 
 ## 2. Banco de dados (Supabase)
@@ -63,9 +56,12 @@ abertura animada, a mesma medição dá 88 a 95.
 - [ ] **Segurança dos votos e das capas:** rodar `supabase/conferir-seguranca.sql` no SQL Editor; todas as linhas devem vir com `ok = true`. Confere que nenhuma regra deixa visitante ler ou gravar a tabela de votos, que a soma pública não mostra aparelho nem IP, e que o bucket `covers` existe, é público para leitura e só o painel envia arquivos. *você*
 - [ ] **Backups:** o plano gratuito do Supabase não tem (conferido em 23/12/2026). Cópia diária criptografada pelo GitHub Actions: seguir **`docs/backup-do-banco.md`** (dois segredos no GitHub e o workflow no `main`) e conferir a primeira execução. *você*
 
-## 3. Variáveis de ambiente (Cloudflare → Workers → este projeto → Settings → Variables)
+## 3. Variáveis de ambiente (Cloudflare → Workers & Pages → este projeto → Settings)
 
-As `NEXT_PUBLIC_*` entram **no build**: depois de mudar qualquer uma, faça um novo deploy.
+São dois lugares diferentes:
+
+- as `NEXT_PUBLIC_*` entram **no build**: **Build → Build variables and secrets**. Depois de mudar qualquer uma, faça um novo deploy;
+- `API_FOOTBALL_KEY` e `VOTE_SALT` são lidas pelo servidor a cada visita: **Variables and Secrets**, com o tipo **Secret**.
 
 | Variável | Obrigatória | Para quê |
 |---|---|---|
@@ -77,9 +73,8 @@ As `NEXT_PUBLIC_*` entram **no build**: depois de mudar qualquer uma, faça um n
 | `NEXT_PUBLIC_GA_ID` (ou `NEXT_PUBLIC_GA_MEASUREMENT_ID`) | para medir audiência | O código aceita os dois nomes: use só um |
 | `NEXT_PUBLIC_ADSENSE_CLIENT_ID` | para anúncios | `ca-pub-...` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP`, `..._ARTICLE_BOTTOM`, `..._CATEGORY_BOTTOM`, `..._PUBLICACOES_BOTTOM` | para anúncios | Um bloco de anúncio por posição |
-| `VOTE_SALT` | recomendada | Texto aleatório secreto; sem ele vale um valor padrão público |
-| `API_FOOTBALL_KEY` | **sim**, quando a API entrar | Chave da API-Football. Tipo **Secret** do Worker |
-| `NEXT_PUBLIC_FOOTBALL_DATA` | **sim**, quando a API entrar | `api` liga os dados reais; sem ela, o site usa os de exemplo |
+| `VOTE_SALT` (Secret) | recomendada | Texto aleatório; sem ele vale um valor padrão público |
+| `API_FOOTBALL_KEY` (Secret) | **sim**, quando a API entrar | Chave da API-Football. Sozinha, liga os dados reais; sem ela, o site usa os de exemplo |
 
 - [ ] Todas as obrigatórias preenchidas e um novo deploy feito. *você*
 
@@ -113,6 +108,7 @@ No **computador** e no **celular**:
 - [ ] Criar uma matéria de teste (rascunho → agendada → publicada), com capa; depois apagar.
 - [ ] Cadastrar uma **chegada confirmada** no Mercado: o jogador aparece em `/mercado` **e** no "Monte sua escalação". Mudar para "Em negociação": some do montador. Apagar o teste.
 - [ ] `/admin/escalacao` mostra a escalação da torcida depois de um voto de teste.
+- [ ] `/admin/dados` sem nenhum item em erro.
 
 ## 6. Google (depois de no ar)
 
@@ -126,8 +122,9 @@ No **computador** e no **celular**:
 
 - [ ] **HSTS** ligado na Cloudflare (SSL/TLS → Edge Certificates) e *Always Use HTTPS*. *você*
 - [ ] **Cota de imagens:** o redimensionamento das capas usa a cota de transformações da Cloudflare (5.000 por mês no plano gratuito). Olhar o consumo depois de uma semana. *você*
-- [ ] **Tamanho do Worker:** ~2,4 MB comprimidos; o plano gratuito da Cloudflare aceita até 3 MB e o deploy **falha** acima disso. Para caber, a prévia dos links de escalação usa uma arte fixa (a imagem com o time desenhado era gerada no servidor e sozinha somava ~0,8 MB). Conferir a cada recurso novo com `npx opennextjs-cloudflare build && npx wrangler deploy --dry-run --outdir /tmp/w` (linha "gzip"). Com o plano pago (US$ 5/mês, limite de 10 MB), a imagem personalizada pode voltar. *você*
-- [ ] **Consumo da API-Football** contra o limite de 7.500 por dia. *você*
+- [ ] **Consumo da API-Football** contra o limite de 7.500 por dia: aparece em `/admin/dados`. *você*
+- [ ] **Acessos ao Worker** contra os 100 mil por dia do plano gratuito (Workers & Pages → este projeto → Metrics). *você*
+- [ ] **Imagem personalizada na prévia dos links de escalação** (com o time desenhado, no lugar da arte fixa): só com o plano pago dos Workers. O gratuito dá 10 ms de processamento por visita, e desenhar a imagem leva bem mais que isso. *código, se o cliente quiser*
 - [ ] **CSP (política de segurança de conteúdo):** de propósito ficou de fora, porque AdSense e Analytics carregam scripts de vários domínios. Fazer numa etapa própria, primeiro em modo de relatório. *código*
 
 ---
@@ -136,4 +133,5 @@ No **computador** e no **celular**:
 
 - O teste de **colar o adesivo no Instagram** e o **salvamento no banco** de votos e mercado não foram feitos por falta de acesso a aparelho e ao Supabase real; entram no teste de fumaça.
 - Títulos de matérias com mais de ~60 caracteres aparecem cortados no Google. O painel agora avisa enquanto o administrador digita (contador `n/60`), sem bloquear a publicação.
+- A **escalação da torcida** soma até mil votos por jogo, o limite padrão de uma consulta no Supabase. Quando um jogo chegar perto disso, a soma passa a ser feita dentro do banco (mais uma função para rodar no SQL Editor). *código*
 - **Reações nas notícias** e **card de compartilhar do mercado** seguem como próximos recursos.

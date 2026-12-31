@@ -1,13 +1,17 @@
-import { IS_SAMPLE_DATA, formatKickoffTime, formatRelativeMatchDay, getFixtures, getNextFixture } from "./index";
-import { FORMATIONS, aggregateVotes, type Line, type SquadPlayer } from "./lineup";
+import { apiLineup } from "./api";
+import { getFixtures, getNextFixture, isSampleData, isVotingOpen, kickoffLine } from "./index";
+import { FORMATIONS, aggregateVotes, type Line, type Slot, type SquadPlayer } from "./lineup";
 import { SAMPLE_OFFICIAL_XI } from "./sample";
 import { getKnownPlayers, getSquad } from "./squad";
 import { getFanVotes } from "./votes";
 import type { Fixture } from "./types";
 
 export interface OfficialLineup {
+  /** O esquema do técnico. Pode ser um que o montador da torcida não oferece ("4-1-4-1"). */
   formation: string;
-  /** slot da formação → id do jogador */
+  /** As vagas desse esquema no campo. */
+  slots: Slot[];
+  /** Vaga → id do jogador. */
   picks: Record<string, number>;
   /**
    * Os onze, como a fonte os descreve. Servem de reserva para o nome de quem
@@ -23,9 +27,9 @@ export interface OfficialLineup {
  * o time de exemplo não aparece em hipótese alguma.
  */
 export async function getOfficialLineup(fixture: Fixture, fixtures: Fixture[]): Promise<OfficialLineup | null> {
-  if (!IS_SAMPLE_DATA) return (await import("./api")).apiLineup(fixture);
-  if (fixture.status === "finished") return null;
-  return getNextFixture(fixtures)?.id === fixture.id ? { ...SAMPLE_OFFICIAL_XI, players: [] } : null;
+  if (!isSampleData()) return apiLineup(fixture);
+  if (getNextFixture(fixtures)?.id !== fixture.id) return null;
+  return { ...SAMPLE_OFFICIAL_XI, slots: FORMATIONS[SAMPLE_OFFICIAL_XI.formation].slots, players: [] };
 }
 
 /** Jogadores pelo id: o elenco do site e, por baixo, os onze da escalação oficial. */
@@ -47,22 +51,24 @@ export interface LineupAnnouncement {
 const LINE_LABEL: Record<Line, string> = { gol: "Gol", defesa: "Def", meio: "Mei", ataque: "Ata" };
 const LINE_ORDER: Line[] = ["gol", "defesa", "meio", "ataque"];
 
-/** Dados do aviso "Saiu a escalação" da home. Null quando não há escalação divulgada. */
+/**
+ * Dados do aviso "Saiu a escalação" da home. Null enquanto ela não é divulgada
+ * e depois que a bola rola: aí a barra vermelha do topo já leva à página do jogo.
+ */
 export async function getLineupAnnouncement(): Promise<LineupAnnouncement | null> {
   const fixtures = await getFixtures();
   const fixture = getNextFixture(fixtures);
-  if (!fixture) return null;
+  if (!fixture || !isVotingOpen(fixture)) return null;
   const official = await getOfficialLineup(fixture, fixtures);
   if (!official) return null;
 
   const [known, squad, { votes }] = await Promise.all([getKnownPlayers(), getSquad(), getFanVotes(fixture.id)]);
   const byId = playersById(known, official);
-  const slots = FORMATIONS[official.formation].slots;
 
   const lines = LINE_ORDER.map((line) => ({
     line,
     label: LINE_LABEL[line],
-    names: slots
+    names: official.slots
       .filter((slot) => slot.line === line)
       .map((slot) => byId.get(official.picks[slot.id])?.name)
       .filter((name): name is string => Boolean(name)),
@@ -78,7 +84,7 @@ export async function getLineupAnnouncement(): Promise<LineupAnnouncement | null
   return {
     fixtureId: fixture.id,
     matchup: `${fixture.home.name} × ${fixture.away.name}`,
-    when: `${formatRelativeMatchDay(fixture.kickoff)}, ${formatKickoffTime(fixture.kickoff)}`,
+    when: kickoffLine(fixture),
     formation: official.formation,
     lines,
     crowdHits,

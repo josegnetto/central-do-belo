@@ -3,19 +3,22 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SampleDataNotice } from "@/components/football/Notices";
 import { MatchHub, type MatchHubProps } from "@/components/football/live/MatchHub";
+import { toLiveFixture } from "@/components/football/live/types";
 import type { PitchSpot } from "@/components/lineup/Pitch";
 import {
-  COMPETITIONS,
-  IS_SAMPLE_DATA,
   formatKickoffTime,
   formatMatchDay,
   getFixtureById,
   getFixtures,
+  getMatchState,
   getVotingFixture,
-  isBotafogo,
-  isVotingOpen,
+  isSampleData,
+  isTodayInBrasilia,
+  kickoffTime,
+  statusNote,
+  venueLine,
 } from "@/lib/football";
-import { FORMATIONS, aggregateVotes, type SquadPlayer } from "@/lib/football/lineup";
+import { FORMATIONS, aggregateVotes, type Slot, type SquadPlayer } from "@/lib/football/lineup";
 import { getOfficialLineup, playersById } from "@/lib/football/official";
 import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { getFanVotes } from "@/lib/football/votes";
@@ -31,19 +34,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const fixture = await getFixtureById(Number(id));
   if (!fixture) return {};
   const title = `${fixture.home.name} × ${fixture.away.name}`;
+  // Só vai para o Google a página que tem o que contar: com dados de exemplo, ou
+  // enquanto não há lance nenhum, ela seria mais uma página vazia no índice.
+  const hasStory = !isSampleData() && Boolean((await getMatchState(fixture))?.events.length);
   return {
     title,
     description: `${title}: placar, lance a lance, escalações e a escalação da torcida do Botafogo-PB.`,
     alternates: { canonical: `/jogo/${fixture.id}` },
-    // Com dados de exemplo, a página não deve ir para o Google.
-    robots: IS_SAMPLE_DATA ? { index: false, follow: true } : undefined,
+    robots: hasStory ? undefined : { index: false, follow: true },
   };
 }
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
 function spotsFrom(
-  slots: (typeof FORMATIONS)[string]["slots"],
+  slots: Slot[],
   playerFor: (slotId: string) => SquadPlayer | undefined,
   note?: (slotId: string) => string | undefined,
 ): PitchSpot[] {
@@ -63,15 +68,16 @@ export default async function JogoPage({ params }: PageProps) {
   if (!fixture) notFound();
 
   const fixtures = await getFixtures();
-  const [known, squad, { votes }, officialXI] = await Promise.all([
+  const [known, squad, { votes }, officialXI, state] = await Promise.all([
     getKnownPlayers(),
     getSquad(),
     getFanVotes(fixture.id),
     // Escalação do técnico, quando já divulgada.
     getOfficialLineup(fixture, fixtures),
+    getMatchState(fixture),
   ]);
   const byId = playersById(known, officialXI);
-  const competition = COMPETITIONS[fixture.competition];
+  const { competition, homeGoals, awayGoals } = fixture;
   const finished = fixture.status === "finished";
 
   // Escalação da torcida: a mais votada, ignorando quem já saiu do elenco.
@@ -99,7 +105,7 @@ export default async function JogoPage({ params }: PageProps) {
   const official = officialXI
     ? {
         formation: officialXI.formation,
-        spots: spotsFrom(FORMATIONS[officialXI.formation].slots, (slotId) => byId.get(officialXI.picks[slotId])),
+        spots: spotsFrom(officialXI.slots, (slotId) => byId.get(officialXI.picks[slotId])),
       }
     : null;
 
@@ -114,35 +120,39 @@ export default async function JogoPage({ params }: PageProps) {
     };
   }
 
-  const voting = getVotingFixture(fixtures);
+  const note = statusNote(fixture);
+  const day = formatMatchDay(fixture.kickoff);
   const props: MatchHubProps = {
-    fixture: {
-      id: fixture.id,
-      home: fixture.home,
-      away: fixture.away,
-      beloSide: isBotafogo(fixture.home) ? "home" : "away",
-      competition: `${competition.shortName} · ${fixture.round}`,
-      kickoff: fixture.kickoff,
-    },
+    fixture: toLiveFixture(fixture, isSampleData()),
     details: {
-      venue: `${fixture.venue}, ${fixture.city}`,
+      venue: venueLine(fixture),
       kickoff: fixture.kickoff,
-      when: `${formatMatchDay(fixture.kickoff)} · ${formatKickoffTime(fixture.kickoff)}`,
-      time: formatKickoffTime(fixture.kickoff),
-      status: fixture.status === "finished" ? "finished" : "scheduled",
-      homeGoals: fixture.homeGoals,
-      awayGoals: fixture.awayGoals,
+      timeTbd: Boolean(fixture.timeTbd),
+      // Jogo adiado ou sem resultado: a hora marcada já não quer dizer nada.
+      headline: note ? "×" : fixture.timeTbd ? day.replace(/^.*, /, "") : formatKickoffTime(fixture.kickoff),
+      when:
+        fixture.status === "postponed"
+          ? "Nova data a definir"
+          : // Sem a hora, a data já está em letra grande logo acima.
+            `${fixture.timeTbd ? day.replace(/,.*$/, "") : day} · ${kickoffTime(fixture)}`,
+      isToday: isTodayInBrasilia(fixture.kickoff),
+      note,
+      finished,
+      score: homeGoals !== null && awayGoals !== null ? [homeGoals, awayGoals] : null,
+      shootout: fixture.shootout ?? null,
     },
+    // Encerrado sem lances nem estatísticas (a API não cobre todo jogo): basta o placar final.
+    initial: state && (state.phase !== "fim" || state.events.length > 0 || state.stats) ? state : null,
     official,
     crowd,
     compare,
-    votingOpen: voting?.id === fixture.id && isVotingOpen(fixture),
+    votingOpen: getVotingFixture(fixtures)?.id === fixture.id,
   };
 
   return (
     <MatchHub
       {...props}
-      title={`${fixture.home.name} × ${fixture.away.name}, ${competition.name}, ${fixture.round}`}
+      title={[`${fixture.home.name} × ${fixture.away.name}`, competition.name, fixture.round].filter(Boolean).join(", ")}
       breadcrumbs={
         <Breadcrumbs
           items={[

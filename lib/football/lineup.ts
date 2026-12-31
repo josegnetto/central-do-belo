@@ -124,7 +124,11 @@ const FORMATION_ROWS: Record<string, { line: Line; roles: Role[] }[]> = {
 };
 
 function buildFormation(id: string): Formation {
-  const rows = FORMATION_ROWS[id];
+  return { id, slots: slotsFor(FORMATION_ROWS[id]) };
+}
+
+/** As vagas no campo a partir das fileiras, da defesa para o ataque. */
+function slotsFor(rows: { line: Line; roles: Role[] }[]): Slot[] {
   const slots: Slot[] = [
     { id: "gol", role: "GOL", label: ROLE_LABEL.GOL, line: "gol", x: 50, y: 90, fits: ROLE_FITS.GOL },
   ];
@@ -149,7 +153,22 @@ function buildFormation(id: string): Formation {
     });
   });
 
-  return { id, slots };
+  return slots;
+}
+
+/**
+ * As vagas de um desenho qualquer, pelo tamanho de cada fileira ([3, 4, 2, 1]).
+ * É o que desenha a escalação do técnico: ele pode usar um esquema que o
+ * montador da torcida não oferece.
+ */
+export function slotsFromRows(sizes: number[]): Slot[] {
+  return slotsFor(
+    sizes.map((size, index) => {
+      const [line, role]: [Line, Role] =
+        index === 0 ? ["defesa", "ZAG"] : index === sizes.length - 1 ? ["ataque", "ATA"] : ["meio", "MEI"];
+      return { line, roles: Array<Role>(size).fill(role) };
+    }),
+  );
 }
 
 export const FORMATION_IDS = Object.keys(FORMATION_ROWS);

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { useCookieConsent } from "@/components/public/CookieBanner";
@@ -77,7 +77,7 @@ export function LineupAnnouncement({ fixtureId, matchup, when, formation, lines,
       aria-labelledby="aviso-escalacao-titulo"
       className={cn(
         condensed.variable,
-        "lineup-pop fixed inset-x-3 bottom-3 z-[60] overflow-hidden border border-line bg-[#0e0e0e]/95 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[23rem]",
+        "lineup-pop fixed inset-x-3 bottom-3 z-50 overflow-hidden border border-line bg-[#0e0e0e]/95 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] backdrop-blur sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[23rem]",
       )}
     >
       <div aria-hidden className="h-1 bg-accent" />

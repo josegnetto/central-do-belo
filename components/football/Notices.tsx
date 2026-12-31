@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { IS_SAMPLE_DATA } from "@/lib/football";
+import { isSampleData } from "@/lib/football";
 import { cn } from "@/lib/cn";
 
 export { NewPill } from "@/components/ui/NewPill";
@@ -9,7 +9,7 @@ export { NewPill } from "@/components/ui/NewPill";
  * API-Football ligada (ver lib/football/mode.ts).
  */
 export function SampleDataNotice({ className }: { className?: string }) {
-  if (!IS_SAMPLE_DATA) return null;
+  if (!isSampleData()) return null;
   return (
     <p
       role="note"

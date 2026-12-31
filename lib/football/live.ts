@@ -10,17 +10,20 @@
  */
 
 export type Side = "home" | "away";
-export type LivePhase = "1T" | "intervalo" | "2T" | "fim";
+export type LivePhase = "1T" | "intervalo" | "2T" | "prorrogacao" | "penaltis" | "paralisado" | "fim";
 export type EventType = "gol" | "amarelo" | "vermelho" | "substituicao";
 
 export interface MatchEvent {
   id: string;
-  /** Minuto de jogo (1 a 90 e poucos). */
+  /** Minuto de jogo. Nos acréscimos, para no 45 (ou 90) e o resto vai em `extra`: 45+2. */
   minute: number;
+  extra?: number;
   type: EventType;
   side: Side;
   /** Quem marcou, levou o cartão ou entrou. */
   player: string;
+  /** Como foi o gol, quando importa dizer. */
+  note?: "pênalti" | "contra";
   /** Gol: quem deu o passe. */
   assist?: string;
   /** Substituição: quem saiu. */
@@ -37,11 +40,13 @@ export interface LiveStats {
 
 export interface LiveState {
   phase: LivePhase;
-  /** "67'", "45+2'", "Intervalo", "Fim de jogo". */
+  /** "67'", "45+2'", "Intervalo", "Fim de jogo". Vazio quando a fonte não informa o minuto. */
   clock: string;
   /** Minuto numérico para ordenar (0 no começo; 999 no fim). */
   order: number;
   score: [number, number];
+  /** Gols da decisão por pênaltis, quando há uma. */
+  shootout?: [number, number] | null;
   /** Lances já acontecidos, do mais antigo para o mais novo. */
   events: MatchEvent[];
   /** Null quando a fonte não tem estatísticas deste jogo (comum em estaduais). */
@@ -52,8 +57,26 @@ export const PHASE_LABEL: Record<LivePhase, string> = {
   "1T": "1º tempo",
   intervalo: "Intervalo",
   "2T": "2º tempo",
+  prorrogacao: "Prorrogação",
+  penaltis: "Pênaltis",
+  paralisado: "Paralisado",
   fim: "Encerrado",
 };
+
+/** A bola está rolando (ou batem os pênaltis)? Fora disso é intervalo, paralisação ou fim. */
+export function isRunning(state: Pick<LiveState, "phase">): boolean {
+  return ["1T", "2T", "prorrogacao", "penaltis"].includes(state.phase);
+}
+
+/** O minuto do lance como se escreve: "23'", "45+2'". */
+export function eventClock(event: Pick<MatchEvent, "minute" | "extra">): string {
+  return `${event.minute}${event.extra ? `+${event.extra}` : ""}'`;
+}
+
+/** Ordem do lance no jogo: 45+2 vem depois do 45 e antes do 46. */
+export function eventOrder(event: Pick<MatchEvent, "minute" | "extra">): number {
+  return event.minute + (event.extra ?? 0) / 100;
+}
 
 /* --------------------------------- Roteiro -------------------------------- */
 

@@ -1,76 +1,60 @@
 import { APP_TIME_ZONE, saoPauloLocalToUtcIso } from "@/lib/format";
-import type { Competition, CompetitionId, Fixture, Standings, StandingRow, Team } from "./types";
+import { BOTAFOGO_PB } from "./belo";
+import { findClub } from "./clubs";
+import { COMPETITIONS, FIXTURE_COMPETITIONS } from "./competitions";
+import type { CompetitionId, Fixture, Standings, StandingRow, Team } from "./types";
 import { FORMATIONS, type FanVote, type SquadPlayer } from "./lineup";
 
 /**
  * DADOS DE EXEMPLO. Placares, datas e classificação abaixo são inventados e
- * servem só para mostrar ao cliente como a área "Belo em campo" fica no site
- * antes da contratação da API-Football. Nada aqui é resultado real.
+ * servem só para mostrar como a área "Belo em campo" fica no site antes da
+ * chave da API-Football. Nada aqui é resultado real. Os adversários são os
+ * clubes que de fato disputam o Paraibano e a Série C de 2027 com o Belo.
  *
  * As datas são calculadas a partir de hoje, para a prévia estar sempre num
  * "dia de jogo": o jogo da 4ª rodada cai no dia em que a página é gerada.
  */
 
-export const COMPETITIONS: Record<CompetitionId, Competition> = {
-  paraibano: {
-    id: "paraibano",
-    apiId: 603,
-    name: "Campeonato Paraibano",
-    shortName: "Paraibano",
-    season: 2027,
-    tablePath: "/tabela",
-    zones: [
-      { from: 1, to: 4, kind: "classificacao", label: "Semifinal" },
-      { from: 9, to: 10, kind: "rebaixamento", label: "Rebaixamento" },
-    ],
-    formatNote:
-      "Primeira fase em turno único. Os quatro primeiros vão à semifinal; os dois últimos caem para a segunda divisão.",
-  },
-  "serie-c": {
-    id: "serie-c",
-    apiId: 75,
-    name: "Brasileirão Série C",
-    shortName: "Série C",
-    season: 2027,
-    tablePath: "/tabela/serie-c",
-    zones: [
-      { from: 1, to: 8, kind: "classificacao", label: "Segunda fase" },
-      { from: 17, to: 20, kind: "rebaixamento", label: "Rebaixamento" },
-    ],
-    formatNote:
-      "Primeira fase em turno único. Os oito primeiros seguem na disputa pelo acesso; os quatro últimos caem para a Série D.",
-  },
-};
+let nextTeamId = BOTAFOGO_PB.id + 1;
 
-let nextTeamId = 1;
-function team(name: string, short: string, color: string, crest?: string): Team {
-  return { id: nextTeamId++, name, short, color, crest };
+/** Um time de exemplo, com a sigla e a cor do cadastro (lib/football/clubs.ts). */
+function team(name: string): Team {
+  const club = findClub(name);
+  if (!club) throw new Error(`Clube fora do cadastro: ${name}`);
+  return { id: nextTeamId++, name: club.name, short: club.short, color: club.color };
 }
-
-export const BOTAFOGO_PB = team("Botafogo-PB", "BOT", "#111111", "/escudo-600.png");
 
 const T = {
-  treze: team("Treze", "TRE", "#2b2b2b"),
-  campinense: team("Campinense", "CAM", "#c8102e"),
-  sousa: team("Sousa", "SOU", "#d4a106"),
-  csp: team("CSP", "CSP", "#1d4ed8"),
-  serraBranca: team("Serra Branca", "SBR", "#2563eb"),
-  nacional: team("Nacional de Patos", "NAC", "#15803d"),
-  crystal: team("São Paulo Crystal", "SPC", "#b91c1c"),
-  atletico: team("Atlético-PB", "ATL", "#991b1b"),
-  lagoaSeca: team("Sport Lagoa Seca", "SLS", "#dc2626"),
-  nautico: team("Náutico", "NAU", "#b91c1c"),
-  ypiranga: team("Ypiranga-RS", "YPI", "#facc15"),
+  treze: team("Treze"),
+  campinense: team("Campinense"),
+  sousa: team("Sousa"),
+  serraBranca: team("Serra Branca"),
+  nacional: team("Nacional de Patos"),
+  atletico: team("Atlético-PB"),
+  santaRita: team("Atlético Santa Rita"),
+  cruzeiro: team("Cruzeiro-PB"),
+  esporte: team("Esporte de Patos"),
 };
 
-/** Dia de hoje no horário de Brasília, como "AAAA-MM-DD". */
-function todayInBrasilia(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
-}
+const SERIE_C = { abc: team("ABC"), ypiranga: team("Ypiranga-RS") };
+
+const SERIE_C_TABLE: Team[] = [
+  BOTAFOGO_PB,
+  SERIE_C.abc,
+  SERIE_C.ypiranga,
+  ...(
+    "Amazonas,América-MG,Anápolis,ASA,Avaí,Barra-SC,Brusque,Caxias,Figueirense,Floresta,Gama,Goiatuba,Guarani,Ituano," +
+    "Londrina,Maranhão,Nacional-AM,Paysandu,Ponte Preta,Uberlândia,Volta Redonda"
+  )
+    .split(",")
+    .map((name) => team(name)),
+].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE });
 
 /** Instante (ISO, UTC) do dia `offset` em relação a hoje, no horário `hhmm` de Brasília. */
 function kickoff(offset: number, hhmm: string): string {
-  const [y, m, d] = todayInBrasilia().split("-").map(Number);
+  const [y, m, d] = isoDay.format(new Date()).split("-").map(Number);
   const day = new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
   return saoPauloLocalToUtcIso(`${day}T${hhmm}`)!;
 }
@@ -89,7 +73,7 @@ function fixture(
 ): Fixture {
   return {
     id: nextFixtureId++,
-    competition,
+    competition: FIXTURE_COMPETITIONS[competition],
     round,
     kickoff: kickoff(dayOffset, time),
     venue,
@@ -108,15 +92,15 @@ export function sampleFixtures(): Fixture[] {
   return [
     fixture("paraibano", "1ª rodada", -14, "16:00", BOTAFOGO_PB, T.atletico, ...almeidao, [2, 0]),
     fixture("paraibano", "2ª rodada", -10, "20:00", T.sousa, BOTAFOGO_PB, "Marizão", "Sousa", [1, 1]),
-    fixture("paraibano", "3ª rodada", -4, "16:00", BOTAFOGO_PB, T.csp, ...almeidao, [3, 1]),
+    fixture("paraibano", "3ª rodada", -4, "16:00", BOTAFOGO_PB, T.cruzeiro, ...almeidao, [3, 1]),
     fixture("paraibano", "4ª rodada", 0, "19:30", BOTAFOGO_PB, T.treze, ...almeidao),
     fixture("paraibano", "5ª rodada", 4, "16:00", T.campinense, BOTAFOGO_PB, "Amigão", "Campina Grande"),
     fixture("paraibano", "6ª rodada", 8, "20:00", BOTAFOGO_PB, T.serraBranca, ...almeidao),
     fixture("paraibano", "7ª rodada", 11, "16:00", T.nacional, BOTAFOGO_PB, "José Cavalcanti", "Patos"),
-    fixture("paraibano", "8ª rodada", 15, "18:00", BOTAFOGO_PB, T.crystal, ...almeidao),
-    fixture("paraibano", "9ª rodada", 18, "16:00", T.lagoaSeca, BOTAFOGO_PB, "Amigão", "Campina Grande"),
-    fixture("serie-c", "1ª rodada", 46, "19:00", BOTAFOGO_PB, T.nautico, ...almeidao),
-    fixture("serie-c", "2ª rodada", 53, "17:00", T.ypiranga, BOTAFOGO_PB, "Colosso da Lagoa", "Erechim"),
+    fixture("paraibano", "8ª rodada", 15, "18:00", BOTAFOGO_PB, T.santaRita, ...almeidao),
+    fixture("paraibano", "9ª rodada", 18, "16:00", T.esporte, BOTAFOGO_PB, "José Cavalcanti", "Patos"),
+    fixture("serie-c", "1ª rodada", 46, "19:00", BOTAFOGO_PB, SERIE_C.abc, ...almeidao),
+    fixture("serie-c", "2ª rodada", 53, "17:00", SERIE_C.ypiranga, BOTAFOGO_PB, "Colosso da Lagoa", "Erechim"),
   ];
 }
 
@@ -148,59 +132,25 @@ export function sampleStandings(id: CompetitionId): Standings {
         [T.campinense, 2, 0, 1, 5, 3, "VDV"],
         [T.sousa, 1, 2, 0, 4, 3, "EEV"],
         [T.serraBranca, 1, 1, 1, 3, 3, "VED"],
-        [T.csp, 1, 1, 1, 4, 5, "VED"],
+        [T.cruzeiro, 1, 1, 1, 4, 5, "VED"],
         [T.nacional, 1, 0, 2, 3, 5, "DVD"],
-        [T.crystal, 0, 2, 1, 2, 4, "EDE"],
-        [T.atletico, 0, 2, 1, 1, 4, "DEE"],
-        [T.lagoaSeca, 0, 1, 2, 2, 5, "DDE"],
+        [T.santaRita, 0, 2, 1, 2, 4, "EDE"],
+        [T.atletico, 0, 2, 1, 1, 3, "DEE"],
+        [T.esporte, 0, 0, 3, 2, 5, "DDD"],
       ]),
     };
   }
 
   // A Série C ainda não começou na prévia: a tabela sai zerada, em ordem
   // alfabética, como a API devolve antes da primeira rodada.
-  const serieC = [
-    "ABC",
-    "Anápolis",
-    "Botafogo-PB",
-    "Brusque",
-    "Caxias",
-    "Confiança",
-    "Figueirense",
-    "Floresta",
-    "Guarani",
-    "Itabaiana",
-    "Ituano",
-    "Londrina",
-    "Maranhão",
-    "Náutico",
-    "Retrô",
-    "São Bernardo",
-    "Tombense",
-    "Volta Redonda",
-    "Ypiranga-RS",
-    "Amazonas",
-  ]
-    .sort((a, b) => a.localeCompare(b, "pt-BR"))
-    .map((name) =>
-      name === "Botafogo-PB"
-        ? BOTAFOGO_PB
-        : name === "Náutico"
-          ? T.nautico
-          : name === "Ypiranga-RS"
-            ? T.ypiranga
-            : team(name, name.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase(), "#3f3f46"),
-    );
-
   return {
     competition: COMPETITIONS["serie-c"],
     round: 0,
-    rows: rows(serieC.map((t) => [t, 0, 0, 0, 0, 0, ""] as RowSeed)),
+    rows: rows(SERIE_C_TABLE.map((t) => [t, 0, 0, 0, 0, 0, ""] as RowSeed)),
   };
 }
 
 /* --------------------------- Elenco de exemplo --------------------------- */
-
 
 /**
  * Elenco FICTÍCIO do Belo, só para a prévia do "Monte sua escalação". Os nomes

@@ -1,8 +1,10 @@
-import { IS_SAMPLE_DATA } from "./mode";
-import { SAMPLE_SQUAD } from "./sample";
+import { cache } from "react";
+import { getAllTransfers } from "@/lib/mercado/data";
+import { apiSquad } from "./api";
 import type { SquadPlayer } from "./lineup";
+import { isSampleData } from "./mode";
 import { applyTransfers, type Roster } from "./roster";
-import { getMercado } from "@/lib/mercado/data";
+import { SAMPLE_SQUAD } from "./sample";
 
 /**
  * Elenco do Belo para o "Monte sua escalação": a base (a da API-Football, ou a
@@ -11,19 +13,16 @@ import { getMercado } from "@/lib/mercado/data";
  *
  * Só vale o que está "Confirmado". Negociação em andamento não mexe no elenco.
  *
- * Fica fora de `index.ts` de propósito: o mercado importa o `index`, e o
- * `index` importando o mercado fecharia um ciclo.
+ * Fica fora de `index.ts` de propósito: quem só quer o calendário não precisa
+ * ler o mercado no banco.
  */
 
 export { TRANSFER_PLAYER_ID_BASE } from "./roster";
 
-async function loadRoster(): Promise<Roster> {
-  const [{ transfers }, base] = await Promise.all([
-    getMercado(),
-    IS_SAMPLE_DATA ? SAMPLE_SQUAD : import("./api").then((api) => api.apiSquad()),
-  ]);
+const loadRoster = cache(async (): Promise<Roster> => {
+  const [{ transfers }, base] = await Promise.all([getAllTransfers(), isSampleData() ? SAMPLE_SQUAD : apiSquad()]);
   return applyTransfers(base, transfers);
-}
+});
 
 /** Elenco atual do Belo para o "Monte sua escalação". */
 export async function getSquad(): Promise<SquadPlayer[]> {

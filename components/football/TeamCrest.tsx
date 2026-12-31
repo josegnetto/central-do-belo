@@ -1,5 +1,5 @@
-import Image from "next/image";
-import type { Team } from "@/lib/football";
+import { CrestImage } from "@/components/football/CrestImage";
+import type { Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
 const SIZES = {
@@ -7,6 +7,8 @@ const SIZES = {
   sm: { box: "h-7 w-7", text: "text-[0.6rem]", px: 28 },
   md: { box: "h-10 w-10", text: "text-xs", px: 40 },
   lg: { box: "h-16 w-16", text: "text-base", px: 64 },
+  // Nos cartões da home, que medem a própria largura (@container): menor só no cartão estreito, em celular de 320 px.
+  card: { box: "h-12 w-12 @min-[215px]:h-16 @min-[215px]:w-16", text: "text-sm @min-[215px]:text-base", px: 64 },
   xl: { box: "h-20 w-20 md:h-28 md:w-28", text: "text-lg md:text-2xl", px: 112 },
 } as const;
 
@@ -42,34 +44,24 @@ export function TeamCrest({
   className?: string;
 }) {
   const s = SIZES[size];
-
-  if (team.crest) {
-    return (
-      <span className={cn("relative inline-flex shrink-0 items-center justify-center", s.box, className)}>
-        <Image
-          src={team.crest}
-          alt=""
-          width={s.px}
-          height={s.px}
-          unoptimized
-          className="crest-relief-sm h-full w-full object-contain"
-        />
-      </span>
-    );
-  }
-
-  return (
+  const initials = (box: string) => (
     <span
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full font-display font-black ring-1 ring-white/15",
-        s.box,
         s.text,
-        className,
+        box,
       )}
       style={{ backgroundColor: team.color, color: textColorFor(team.color) }}
     >
       {team.short}
+    </span>
+  );
+
+  if (!team.crest) return initials(cn(s.box, className));
+  return (
+    <span className={cn("relative inline-flex shrink-0 items-center justify-center", s.box, className)}>
+      <CrestImage src={team.crest} px={s.px} fallback={initials("h-full w-full")} />
     </span>
   );
 }

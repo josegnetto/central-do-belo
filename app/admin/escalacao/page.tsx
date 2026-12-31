@@ -4,13 +4,7 @@ import { requireAdminUser } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Pitch } from "@/components/lineup/Pitch";
 import { CrowdArtButtons } from "@/components/lineup/CrowdArtButtons";
-import {
-  COMPETITIONS,
-  formatKickoffTime,
-  formatMatchDay,
-  getFixtures,
-  getVotingFixture,
-} from "@/lib/football";
+import { competitionLine, formatMatchDay, getFixtures, getVotingFixture, kickoffTime } from "@/lib/football";
 import { getKnownPlayers, getSquad } from "@/lib/football/squad";
 import { aggregateVotes, LINE_LABEL } from "@/lib/football/lineup";
 import { getFanVotes } from "@/lib/football/votes";
@@ -46,9 +40,8 @@ export default async function AdminEscalacaoPage({ searchParams }: PageProps) {
   // Voto em quem já saiu do elenco (mercado) não entra na escalação da torcida.
   const result = aggregateVotes(votes, new Set(squad.map((p) => p.id)));
   const players = new Map(known.map((p) => [p.id, p]));
-  const competition = COMPETITIONS[fixture.competition];
   const matchLine = `${fixture.home.name} × ${fixture.away.name}`;
-  const details = `${competition.shortName} · ${fixture.round} · ${formatMatchDay(fixture.kickoff)}, ${formatKickoffTime(fixture.kickoff)}`;
+  const details = `${competitionLine(fixture)} · ${formatMatchDay(fixture.kickoff)}, ${kickoffTime(fixture)}`;
 
   const spots = result.lineup.map(({ slot, playerId, share }) => {
     const player = playerId !== null ? players.get(playerId) : undefined;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { ArrowRight, Shirt } from "lucide-react";
@@ -20,9 +20,9 @@ function pct(n: number) {
  *
  * A prévia (WhatsApp, X, Facebook, Telegram) usa uma arte fixa do CDB
  * (public/og-escalacao.png) e um texto com o time do torcedor: esquema,
- * capitão e os 11, do gol ao ataque. A imagem com o time desenhado era gerada
- * no servidor, mas o gerador sozinho passava o Worker do limite de 3 MB do
- * plano gratuito da Cloudflare; com o plano pago, dá para trazê-la de volta.
+ * capitão e os 11, do gol ao ataque. Desenhar o time numa imagem, no servidor,
+ * leva bem mais que os 10 ms de processamento por visita do plano gratuito da
+ * Cloudflare; com o plano pago, dá para fazer.
  *
  * Fica fora da busca do Google (noindex): são milhares de variações da mesma
  * página, sem conteúdo próprio, o que o AdSense vê como conteúdo raso.

@@ -1,29 +1,22 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useDemoClock } from "@/components/football/live/demo";
 import { useRealLiveState } from "@/components/football/live/real";
+import type { LiveTarget } from "@/components/football/live/types";
 import { cn } from "@/lib/cn";
 import { TOTAL } from "@/lib/football/live";
-
-export interface LiveNavInfo {
-  fixtureId: number;
-  kickoff: string;
-  /** Com dados de exemplo, só a simulação liga o item (não há placar de verdade). */
-  sample: boolean;
-}
 
 /**
  * Há jogo do Belo rolando agora? Com a API, pelo placar ao vivo (do apito
  * inicial ao final); com dados de exemplo, pela simulação ligada.
  */
-export function useMatchIsLive(info: LiveNavInfo | null | undefined): boolean {
+export function useMatchIsLive(fixture: LiveTarget | null | undefined): boolean {
   const demo = useDemoClock();
-  const real = useRealLiveState(info?.fixtureId ?? 0, info?.kickoff, Boolean(info && !info.sample));
-  if (!info) return false;
-  if (!info.sample) return real !== null && real.phase !== "fim";
+  const real = useRealLiveState(fixture?.id ?? 0, fixture?.kickoff, fixture?.source === "api");
+  if (fixture?.source !== "simulacao") return real !== null && real.phase !== "fim";
   // Com o apito final a simulação continua ligada (mostra o "Encerrado"), mas o item sai do menu.
-  return demo !== null && demo.fixtureId === info.fixtureId && demo.elapsed < TOTAL;
+  return demo !== null && demo.fixtureId === fixture.id && demo.elapsed < TOTAL;
 }
 
 /**
@@ -31,15 +24,15 @@ export function useMatchIsLive(info: LiveNavInfo | null | undefined): boolean {
  * página do jogo.
  */
 export function LiveNavLink({
-  info,
+  fixture,
   variant,
   onNavigate,
 }: {
-  info: LiveNavInfo;
+  fixture: LiveTarget;
   variant: "desktop" | "mobile";
   onNavigate?: () => void;
 }) {
-  const live = useMatchIsLive(info);
+  const live = useMatchIsLive(fixture);
   if (!live) return null;
 
   const dot = (
@@ -52,7 +45,7 @@ export function LiveNavLink({
   if (variant === "mobile") {
     return (
       <Link
-        href={`/jogo/${info.fixtureId}`}
+        href={`/jogo/${fixture.id}`}
         onClick={onNavigate}
         className="flex items-center gap-2.5 rounded-sm border border-accent-deep/60 bg-accent-deep/15 px-2 py-2.5 transition-colors hover:bg-accent-deep/25"
       >
@@ -65,7 +58,7 @@ export function LiveNavLink({
 
   return (
     <Link
-      href={`/jogo/${info.fixtureId}`}
+      href={`/jogo/${fixture.id}`}
       className={cn(
         "nav-underline flex shrink-0 items-center gap-2 whitespace-nowrap py-1 font-display text-[0.95rem] font-bold uppercase tracking-[0.06em] text-ink",
       )}

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import Link from "@/components/ui/SiteLink";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Shirt } from "lucide-react";
 import { Pitch, type PitchSpot } from "@/components/lineup/Pitch";
 import { TeamCrest } from "@/components/football/TeamCrest";
@@ -10,7 +10,16 @@ import { SoccerBall } from "@/components/icons/SoccerBall";
 import { useLiveState } from "@/components/football/live/demo";
 import { condensed } from "@/components/football/live/fonts";
 import type { LiveFixtureProps } from "@/components/football/live/types";
-import { PHASE_LABEL, type LiveState, type LiveStats, type MatchEvent, type Side } from "@/lib/football/live";
+import {
+  PHASE_LABEL,
+  eventClock,
+  eventOrder,
+  isRunning,
+  type LiveState,
+  type LiveStats,
+  type MatchEvent,
+  type Side,
+} from "@/lib/football/live";
 import type { Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
@@ -19,13 +28,20 @@ export interface MatchHubProps {
   details: {
     venue: string;
     kickoff: string;
+    timeTbd: boolean;
+    /** No lugar do placar, antes do jogo: "19h30", ou "16/01" enquanto o horário não sai. */
+    headline: string;
     /** "sex, 18/12 · 19h30" */
     when: string;
-    time: string;
-    status: "scheduled" | "finished";
-    homeGoals: number | null;
-    awayGoals: number | null;
+    isToday: boolean;
+    /** "Adiado", "Cancelado"...: o jogo saiu do curso normal. */
+    note: string | null;
+    finished: boolean;
+    score: [number, number] | null;
+    shootout: [number, number] | null;
   };
+  /** O jogo no momento em que a página foi montada: o placar de agora ou o final, com os lances. */
+  initial: LiveState | null;
   /** Escalação do técnico: aparece com o jogo rolando. */
   official: { formation: string; spots: PitchSpot[] } | null;
   /** Escalação da torcida, sempre que há votos. */
@@ -36,8 +52,6 @@ export interface MatchHubProps {
 
 /* --------------------------------- Apoio ---------------------------------- */
 
-const isRunning = (live: LiveState) => live.phase === "1T" || live.phase === "2T";
-
 /** Cor do time em rgba, para o brilho de cada lado do placar. O Belo usa o vermelho do site. */
 function tintOf(team: Team, isBelo: boolean, alpha: number): string {
   if (isBelo) return `rgba(192, 35, 27, ${alpha})`;
@@ -45,7 +59,7 @@ function tintOf(team: Team, isBelo: boolean, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-/** Placar acumulado logo depois de cada gol (para "2 – 1" no lance a lance). */
+/** Placar logo depois de cada gol, para o "2 – 1" do lance a lance. */
 function runningScores(events: MatchEvent[]): Map<string, [number, number]> {
   const out = new Map<string, [number, number]>();
   let home = 0;
@@ -57,6 +71,12 @@ function runningScores(events: MatchEvent[]): Map<string, [number, number]> {
     out.set(event.id, [home, away]);
   }
   return out;
+}
+
+/** Os gols listados fecham com o placar? Se falta algum, o placar parcial sairia errado. */
+function goalsAddUp({ events, score }: LiveState): boolean {
+  const [home, away] = [...runningScores(events).values()].at(-1) ?? [0, 0];
+  return home === score[0] && away === score[1];
 }
 
 function CardIcon({ type, className }: { type: "amarelo" | "vermelho"; className?: string }) {
@@ -85,44 +105,50 @@ function StatusChip({ props, live }: { props: MatchHubProps; live: LiveState | n
           </span>
           Ao vivo
         </span>
-        <span className="font-condensed text-3xl leading-none text-ink tabular-nums">{live.clock}</span>
+        {live.clock ? (
+          <span className="font-condensed text-3xl leading-none text-ink tabular-nums">{live.clock}</span>
+        ) : null}
       </span>
     );
   }
-  if (live) {
+  const { kickoff, timeTbd, note, finished } = props.details;
+  const label = live ? PHASE_LABEL[live.phase] : (note ?? (finished ? PHASE_LABEL.fim : null));
+  if (label) {
     return (
       <span className="border border-white/25 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-ink">
-        {PHASE_LABEL[live.phase]}
-      </span>
-    );
-  }
-  if (props.details.status === "finished") {
-    return (
-      <span className="border border-white/25 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.1em] text-ink">
-        Encerrado
+        {label}
       </span>
     );
   }
   return (
     <KickoffStatus
-      kickoff={props.details.kickoff}
+      kickoff={kickoff}
+      timeTbd={timeTbd}
       className="font-display text-xs font-bold uppercase tracking-[0.1em] text-accent"
     />
   );
+}
+
+/**
+ * Cada palavra inteira numa linha: "Botafogo-PB" não pode quebrar no hífen. O
+ * espaço fica fora do trecho sem quebra, senão "Nacional de Patos" não quebraria
+ * em lugar nenhum e passaria por cima do placar.
+ */
+function WholeWords({ text }: { text: string }) {
+  return text.split(" ").map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 ? " " : null}
+      <span className="whitespace-nowrap">{word}</span>
+    </Fragment>
+  ));
 }
 
 function TeamHero({ team, scorers, side }: { team: Team; scorers: MatchEvent[]; side: Side }) {
   return (
     <div className="flex min-w-0 flex-col items-center text-center">
       <TeamCrest team={team} size="xl" />
-      <span className="mt-3 font-condensed text-2xl uppercase leading-none text-ink sm:text-4xl md:mt-4 md:text-5xl lg:text-6xl">
-        {/* Cada palavra inteira numa linha: "Botafogo-PB" não pode quebrar no hífen. */}
-        {team.name.split(" ").map((word, i) => (
-          <span key={i} className="whitespace-nowrap">
-            {i > 0 ? " " : null}
-            {word}
-          </span>
-        ))}
+      <span className="mt-3 font-condensed text-xl uppercase leading-none text-ink min-[360px]:text-2xl sm:text-4xl md:mt-4 md:text-5xl lg:text-6xl">
+        <WholeWords text={team.name} />
       </span>
       {scorers.length > 0 ? (
         <ul className={cn("mt-3 w-full space-y-1 text-xs text-ink-soft md:text-sm", side === "home" ? "md:text-right" : "md:text-left")}>
@@ -132,7 +158,8 @@ function TeamHero({ team, scorers, side }: { team: Team; scorers: MatchEvent[]; 
               {/* No celular só o sobrenome, para caber ao lado do escudo. */}
               <span className="truncate sm:hidden">{event.player.split(" ").at(-1)}</span>
               <span className="hidden truncate sm:inline">{event.player}</span>
-              <span className="tabular-nums text-muted">{event.minute}&apos;</span>
+              <span className="tabular-nums text-muted">{eventClock(event)}</span>
+              {event.note ? <span className="hidden text-muted sm:inline">({event.note})</span> : null}
             </li>
           ))}
         </ul>
@@ -156,14 +183,19 @@ function BigScore({ score }: { score: [number, number] }) {
   );
 }
 
+/** O jogo foi para a prorrogação? (Por aqui, quase sempre o empate vai direto para os pênaltis.) */
+const hadExtraTime = (live: LiveState) => live.phase === "prorrogacao" || live.events.some((e) => e.minute > 90);
+
 /**
- * Faixa da partida, do 0' ao 90': a parte já jogada em vermelho e os lances no
- * minuto em que aconteceram (o mandante em cima, o visitante embaixo).
+ * Faixa da partida, do 0' ao 90' (ou aos 120', com prorrogação): a parte já
+ * jogada em vermelho e os lances no minuto em que aconteceram (o mandante em
+ * cima, o visitante embaixo).
  */
 function MatchStrip({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
-  const SPAN = 95;
-  const x = (minute: number) => Math.min(100, (minute / SPAN) * 100);
-  const progress = live.phase === "fim" ? 100 : live.phase === "intervalo" ? x(45) : x(live.order);
+  const marked = hadExtraTime(live) ? [45, 90, 120] : [45, 90];
+  const span = marked.at(-1)! + 5;
+  const x = (minute: number) => Math.min(100, (minute / span) * 100);
+  const progress = live.phase === "fim" ? 100 : x(live.order);
   const marks = live.events.filter((e) => e.type !== "substituicao");
 
   return (
@@ -210,12 +242,11 @@ function MatchStrip({ live, fixture }: { live: LiveState; fixture: LiveFixturePr
       </div>
       <div className="relative mt-1 h-4 font-condensed text-sm tracking-[0.12em] text-muted">
         <span className="absolute left-0">0&apos;</span>
-        <span className="absolute -translate-x-1/2" style={{ left: `${x(45)}%` }}>
-          45&apos;
-        </span>
-        <span className="absolute -translate-x-1/2" style={{ left: `${x(90)}%` }}>
-          90&apos;
-        </span>
+        {marked.map((minute) => (
+          <span key={minute} className="absolute -translate-x-1/2" style={{ left: `${x(minute)}%` }}>
+            {minute}&apos;
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -233,7 +264,9 @@ function Hero({
   heroRef: React.RefObject<HTMLElement | null>;
 }) {
   const { fixture, details } = props;
-  const finished = details.status === "finished";
+  const score = live?.score ?? details.score;
+  const shootout = live?.shootout ?? details.shootout;
+  const over = live ? live.phase === "fim" : details.finished;
   const goalsOf = (side: Side) => (live ? live.events.filter((e) => e.type === "gol" && e.side === side) : []);
   const homeIsBelo = fixture.beloSide === "home";
 
@@ -255,7 +288,13 @@ function Hero({
         aria-hidden
         className="pointer-events-none absolute -bottom-[0.2em] left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-condensed text-[11rem] leading-none text-white/[0.035] md:text-[22rem]"
       >
-        {live && isRunning(live) ? "Ao vivo" : finished || live?.phase === "fim" ? "Final" : live ? "Intervalo" : "Hoje"}
+        {live && isRunning(live)
+          ? "Ao vivo"
+          : over
+            ? "Final"
+            : live
+              ? PHASE_LABEL[live.phase]
+              : (details.note ?? (details.isToday ? "Hoje" : "Em breve"))}
       </span>
 
       <div className="relative z-[2] mx-auto max-w-6xl px-4 pb-8 pt-6 md:px-6 md:pb-12">
@@ -264,7 +303,7 @@ function Hero({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:mt-8">
           <p className="font-condensed text-lg uppercase tracking-[0.14em] text-ink-soft md:text-xl">
             {fixture.competition}
-            <span className="hidden text-muted sm:inline"> · {details.venue}</span>
+            {details.venue ? <span className="hidden text-muted sm:inline"> · {details.venue}</span> : null}
           </p>
           <StatusChip props={props} live={live} />
         </div>
@@ -272,30 +311,21 @@ function Hero({
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 sm:gap-2 md:mt-10 md:gap-10">
           <TeamHero team={fixture.home} scorers={goalsOf("home")} side="home" />
           <div className="flex flex-col items-center pt-3 md:pt-4">
-            {live ? (
-              <>
-                <BigScore score={live.score} />
-                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
-                  {PHASE_LABEL[live.phase]}
-                </p>
-              </>
-            ) : finished ? (
-              <>
-                <BigScore score={[details.homeGoals ?? 0, details.awayGoals ?? 0]} />
-                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
-                  Fim de jogo
-                </p>
-              </>
+            {score ? (
+              <BigScore score={score} />
             ) : (
-              <>
-                <p className="font-condensed text-[4.5rem] leading-[0.85] text-ink sm:text-[6rem] md:text-[8.5rem]">
-                  {details.time}
-                </p>
-                <p className="mt-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted md:text-xs">
-                  {details.when}
-                </p>
-              </>
+              <p className="font-condensed text-[3.5rem] leading-[0.85] text-ink min-[360px]:text-[4.5rem] sm:text-[6rem] md:text-[8.5rem]">
+                {details.headline}
+              </p>
             )}
+            <p className="mt-2 max-w-40 text-balance text-center font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted sm:max-w-none md:text-xs">
+              {live ? PHASE_LABEL[live.phase] : score && over ? "Fim de jogo" : details.when}
+              {shootout ? (
+                <span className="mt-1 block text-ink">
+                  Pênaltis: {shootout[0]} × {shootout[1]}
+                </span>
+              ) : null}
+            </p>
           </div>
           <TeamHero team={fixture.away} scorers={goalsOf("away")} side="away" />
         </div>
@@ -318,7 +348,7 @@ function StickyScore({ live, fixture, visible }: { live: LiveState; fixture: Liv
       style={{ top: "var(--cdb-header-h, 64px)" }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 py-2 md:gap-5">
-        <span className="font-condensed text-xl text-accent tabular-nums">{isRunning(live) ? live.clock : PHASE_LABEL[live.phase]}</span>
+        <span className="font-condensed text-xl text-accent tabular-nums">{(isRunning(live) && live.clock) || PHASE_LABEL[live.phase]}</span>
         <span className="h-5 w-px bg-line" />
         <TeamCrest team={fixture.home} size="sm" />
         <span className="font-condensed text-xl uppercase text-ink">{fixture.home.short}</span>
@@ -341,15 +371,20 @@ type TimelineItem =
   | { kind: "marker"; order: number; label: string; score?: [number, number] };
 
 function buildTimeline(live: LiveState): TimelineItem[] {
-  const items: TimelineItem[] = live.events.map((event) => ({ kind: "event", order: event.minute, event }));
-  const scoreAt = (minute: number): [number, number] => {
+  const items: TimelineItem[] = live.events.map((event) => ({ kind: "event", order: eventOrder(event), event }));
+  const over = live.phase === "fim";
+  const complete = goalsAddUp(live);
+  const scoreAt = (minute: number): [number, number] | undefined => {
+    if (!complete) return undefined;
     const goals = live.events.filter((e) => e.type === "gol" && e.minute <= minute);
     return [goals.filter((e) => e.side === "home").length, goals.filter((e) => e.side === "away").length];
   };
   items.push({ kind: "marker", order: 0, label: "Bola rolando" });
   if (live.order >= 45.5) items.push({ kind: "marker", order: 45.5, label: "Intervalo", score: scoreAt(45.5) });
-  if (live.order >= 46 && live.phase !== "intervalo") items.push({ kind: "marker", order: 45.6, label: "Começa o 2º tempo" });
-  if (live.phase === "fim") items.push({ kind: "marker", order: 999, label: "Fim de jogo", score: live.score });
+  if (live.order >= 46) items.push({ kind: "marker", order: 45.6, label: "Começa o 2º tempo" });
+  if (hadExtraTime(live)) items.push({ kind: "marker", order: 90.5, label: "Prorrogação", score: scoreAt(90) });
+  if (live.shootout) items.push({ kind: "marker", order: 998, label: "Pênaltis", score: live.shootout });
+  if (over) items.push({ kind: "marker", order: 999, label: "Fim de jogo", score: live.score });
   return items.sort((a, b) => b.order - a.order);
 }
 
@@ -383,16 +418,24 @@ function EventCard({
         <div className={cn("flex items-center justify-between gap-3", alignEnd && "md:flex-row-reverse")}>
           <p className={head}>
             <SoccerBall className="h-4 w-4" />
-            Gol · {team.name}
+            <span>
+              Gol · <WholeWords text={team.name} />
+            </span>
           </p>
           {score ? (
-            <span className="font-condensed text-2xl leading-none text-ink tabular-nums">
+            <span className="shrink-0 whitespace-nowrap font-condensed text-2xl leading-none text-ink tabular-nums">
               {score[0]} – {score[1]}
             </span>
           ) : null}
         </div>
-        <p className="mt-2 font-condensed text-3xl uppercase leading-none text-ink md:text-4xl">{event.player}</p>
-        {event.assist ? <p className="mt-1.5 text-sm text-muted">Assistência de {event.assist}</p> : null}
+        {event.player ? (
+          <p className="mt-2 font-condensed text-3xl uppercase leading-none text-ink md:text-4xl">{event.player}</p>
+        ) : null}
+        {event.note ? (
+          <p className="mt-1.5 text-sm text-muted">{event.note === "contra" ? "Gol contra" : "De pênalti"}</p>
+        ) : event.assist ? (
+          <p className="mt-1.5 text-sm text-muted">Assistência de {event.assist}</p>
+        ) : null}
       </div>
     );
   }
@@ -402,16 +445,22 @@ function EventCard({
       <div className={cn("w-full max-w-sm border border-line bg-paper-muted/40 p-4", alignEnd && "md:text-right")}>
         <p className={head}>
           <ArrowLeftRight aria-hidden className="h-3.5 w-3.5" />
-          Substituição · {team.name}
+          <span>
+            Substituição · <WholeWords text={team.name} />
+          </span>
         </p>
-        <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink", alignEnd && "md:flex-row-reverse")}>
-          <ArrowUp aria-label="Entra" className="h-4 w-4 text-accent" />
-          {event.player}
-        </p>
-        <p className={cn("mt-1 flex items-center gap-1.5 text-sm text-muted", alignEnd && "md:flex-row-reverse")}>
-          <ArrowDown aria-label="Sai" className="h-4 w-4" />
-          {event.playerOut}
-        </p>
+        {event.player ? (
+          <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink", alignEnd && "md:flex-row-reverse")}>
+            <ArrowUp aria-label="Entra" className="h-4 w-4 text-accent" />
+            {event.player}
+          </p>
+        ) : null}
+        {event.playerOut ? (
+          <p className={cn("mt-1 flex items-center gap-1.5 text-sm text-muted", alignEnd && "md:flex-row-reverse")}>
+            <ArrowDown aria-label="Sai" className="h-4 w-4" />
+            {event.playerOut}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -420,16 +469,18 @@ function EventCard({
     <div className={cn("w-full max-w-sm border border-line bg-paper-muted/40 p-4", alignEnd && "md:text-right")}>
       <p className={head}>
         <CardIcon type={event.type} />
-        {event.type === "amarelo" ? "Cartão amarelo" : "Cartão vermelho"} · {team.name}
+        <span>
+          {event.type === "amarelo" ? "Cartão amarelo" : "Cartão vermelho"} · <WholeWords text={team.name} />
+        </span>
       </p>
-      <p className="mt-2 text-base font-semibold text-ink">{event.player}</p>
+      {event.player ? <p className="mt-2 text-base font-semibold text-ink">{event.player}</p> : null}
     </div>
   );
 }
 
 function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProps }) {
   const items = buildTimeline(live);
-  const scores = runningScores(live.events);
+  const scores = goalsAddUp(live) ? runningScores(live.events) : null;
   const teamOf = (side: Side) => (side === "home" ? fixture.home : fixture.away);
 
   return (
@@ -439,7 +490,7 @@ function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProp
       {items.map((item) => {
         if (item.kind === "marker") {
           return (
-            <li key={`m-${item.label}`} className="relative flex py-5 pl-12 md:justify-center md:pl-0">
+            <li key={`m-${item.label}`} className="relative flex py-5 pl-14 md:justify-center md:pl-0">
               <span className="relative z-[1] inline-flex items-center gap-2 border border-line bg-paper px-3 py-1 font-condensed text-lg uppercase tracking-[0.12em] text-ink-soft">
                 {item.label}
                 {item.score ? (
@@ -463,7 +514,9 @@ function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProp
           >
             <span
               className={cn(
-                "relative z-[1] flex h-11 w-11 items-center justify-center rounded-full border font-condensed text-xl leading-none tabular-nums md:col-start-2 md:row-start-1 md:h-14 md:w-14 md:justify-self-center md:text-2xl",
+                "relative z-[1] flex h-11 w-11 items-center justify-center rounded-full border font-condensed leading-none tabular-nums md:col-start-2 md:row-start-1 md:h-14 md:w-14 md:justify-self-center",
+                // "45+2'" tem duas letras a mais que "45'": menor, para respirar dentro do círculo.
+                event.extra ? "text-sm md:text-lg" : "text-xl md:text-2xl",
                 isGoal && isBelo
                   ? "border-accent-deep bg-accent-deep text-white"
                   : isGoal
@@ -471,7 +524,7 @@ function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProp
                     : "border-line bg-paper text-ink-soft",
               )}
             >
-              {event.minute}&apos;
+              {eventClock(event)}
             </span>
             <div
               className={cn(
@@ -479,7 +532,7 @@ function Timeline({ live, fixture }: { live: LiveState; fixture: LiveFixtureProp
                 isHome ? "md:col-start-1 md:row-start-1 md:justify-end" : "md:col-start-3 md:row-start-1",
               )}
             >
-              <EventCard event={event} team={teamOf(event.side)} isBelo={isBelo} score={scores.get(event.id)} alignEnd={isHome} />
+              <EventCard event={event} team={teamOf(event.side)} isBelo={isBelo} score={scores?.get(event.id)} alignEnd={isHome} />
             </div>
           </li>
         );
@@ -580,13 +633,19 @@ function Lineups({ props, finished }: { props: MatchHubProps; finished: boolean 
 
         <LineupPanel
           title="Da torcida"
-          caption={crowd ? `${crowd.total} torcedores · esquema mais votado: ${crowd.formation}` : "Ainda sem votos"}
+          caption={
+            crowd
+              ? `${crowd.total} ${crowd.total === 1 ? "torcedor" : "torcedores"} · esquema mais votado: ${crowd.formation}`
+              : finished
+                ? "Sem votos"
+                : "Ainda sem votos"
+          }
         >
           {crowd ? (
             <Pitch spots={crowd.spots} className="mx-auto max-w-[24rem]" />
           ) : (
             <p className="border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
-              Ninguém montou o time para este jogo ainda.
+              {finished ? "Ninguém montou o time para este jogo." : "Ninguém montou o time para este jogo ainda."}
             </p>
           )}
         </LineupPanel>
@@ -641,9 +700,14 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
+function subscribeToHash(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
 /**
  * A página do jogo. Antes do apito: horário, contagem e as escalações. Com a bola
- * rolando (hoje, na simulação): placar grande, faixa da partida, lance a lance,
+ * rolando e depois do apito final: placar grande, faixa da partida, lance a lance,
  * estatísticas e escalações, em abas, e um placar compacto que acompanha a rolagem.
  */
 export function MatchHub({
@@ -652,14 +716,13 @@ export function MatchHub({
   notice,
   ...props
 }: MatchHubProps & { title: string; breadcrumbs: React.ReactNode; notice: React.ReactNode }) {
-  const live = useLiveState(props.fixture.id, props.fixture.beloSide, props.fixture.kickoff);
-  const finished = props.details.status === "finished";
+  const live = useLiveState(props.fixture, props.fixture.beloSide) ?? props.initial;
+  const finished = live ? live.phase === "fim" : props.details.finished;
   const heroRef = useRef<HTMLElement>(null);
-  // O link "Escalações" do cartão da home abre direto nessa aba. As abas só
-  // existem no navegador (com o jogo rolando), então ler o endereço aqui é seguro.
-  const [tab, setTab] = useState<TabId>(() =>
-    typeof window !== "undefined" && window.location.hash === "#escalacoes" ? "escalacoes" : "lances",
-  );
+  // O link "Escalações" do cartão da home abre direto nessa aba, até o leitor escolher outra.
+  const wantsLineups = useSyncExternalStore(subscribeToHash, () => window.location.hash === "#escalacoes", () => false);
+  const [chosen, setChosen] = useState<TabId | null>(null);
+  const tab: TabId = chosen ?? (wantsLineups ? "escalacoes" : "lances");
   const [stuck, setStuck] = useState(false);
   // Sem estatísticas na fonte (comum em estaduais), a aba nem aparece.
   const stats = live?.stats ?? null;
@@ -681,8 +744,7 @@ export function MatchHub({
     return () => observer.disconnect();
   }, []);
 
-  // Com o jogo rolando as abas só aparecem depois da hidratação, então o
-  // navegador não acha o "#escalacoes" sozinho: rolamos até elas aqui.
+  // Nas abas não há um "#escalacoes" para o navegador achar sozinho: rolamos até elas aqui.
   const tabsRef = useRef<HTMLDivElement>(null);
   const hasTabs = live !== null;
   useEffect(() => {
@@ -709,7 +771,7 @@ export function MatchHub({
                   id={`aba-${t.id}`}
                   aria-selected={current === t.id}
                   aria-controls={`painel-${t.id}`}
-                  onClick={() => setTab(t.id)}
+                  onClick={() => setChosen(t.id)}
                   className={cn(
                     "-mb-px shrink-0 border-b-2 pb-3 font-condensed text-xl uppercase tracking-[0.06em] transition-colors sm:text-2xl md:text-3xl",
                     current === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",

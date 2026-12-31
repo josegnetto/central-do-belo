@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { CalendarDays, ChevronRight, ListOrdered } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { EventMark, LivePill, ScoreInline, eventText } from "@/components/football/live/parts";
 import { useLiveState } from "@/components/football/live/demo";
 import type { LiveFixtureProps } from "@/components/football/live/types";
-import { PHASE_LABEL } from "@/lib/football/live";
+import { PHASE_LABEL, eventClock } from "@/lib/football/live";
 
 /**
  * A faixa do topo durante o jogo: vermelha, com "AO VIVO", o minuto e o placar
@@ -14,7 +14,7 @@ import { PHASE_LABEL } from "@/lib/football/live";
  * do tablet para cima aparece o botão "Acompanhar".
  */
 export function LiveBar({ fixture }: { fixture: LiveFixtureProps }) {
-  const live = useLiveState(fixture.id, fixture.beloSide, fixture.kickoff);
+  const live = useLiveState(fixture, fixture.beloSide);
   if (!live) return null;
 
   const last = live.events.at(-1);
@@ -46,14 +46,14 @@ export function LiveBar({ fixture }: { fixture: LiveFixtureProps }) {
             <TeamCrest team={fixture.away} size="xs" />
           </span>
           <span className="sr-only">
-            , {PHASE_LABEL[live.phase]}, {live.clock}. Acompanhar o jogo
+            , {PHASE_LABEL[live.phase]}{live.clock ? `, ${live.clock}` : ""}. Acompanhar o jogo
           </span>
         </Link>
 
         {last ? (
           <span className="hidden min-w-0 items-center gap-2 text-white/85 2xl:flex">
             <EventMark type={last.type} />
-            <span className="font-display font-bold tabular-nums">{last.minute}&apos;</span>
+            <span className="font-display font-bold tabular-nums">{eventClock(last)}</span>
             <span className="truncate">{eventText(last)}</span>
           </span>
         ) : null}

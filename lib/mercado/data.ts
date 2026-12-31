@@ -1,6 +1,8 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, shouldUseMockData } from "@/lib/supabase/env";
-import { IS_SAMPLE_DATA } from "@/lib/football";
+import { isSampleData } from "@/lib/football/mode";
+import { APP_TIME_ZONE } from "@/lib/format";
 import {
   BELO,
   NO_CLUB,
@@ -21,9 +23,10 @@ import type { PlayerPosition } from "@/lib/football/lineup";
  * o exemplo some.
  */
 
+const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE });
+
 function daysAgo(days: number): string {
-  const date = new Date(Date.now() - days * 86_400_000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(date);
+  return isoDay.format(new Date(Date.now() - days * 86_400_000));
 }
 
 let sampleId = 0;
@@ -96,7 +99,8 @@ function sortTransfers(list: Transfer[]): Transfer[] {
   );
 }
 
-async function readAll(): Promise<{ rows: Transfer[]; failed: boolean }> {
+/** Lê a tabela uma vez só por página: a seção do mercado e o elenco usam os mesmos dados. */
+const readAll = cache(async (): Promise<{ rows: Transfer[]; failed: boolean }> => {
   if (!isSupabaseConfigured()) return { rows: [], failed: !shouldUseMockData() };
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -107,12 +111,17 @@ async function readAll(): Promise<{ rows: Transfer[]; failed: boolean }> {
   // Tabela ainda não criada (migração 0004 não rodou): segue com o exemplo.
   if (error) return { rows: [], failed: true };
   return { rows: (data ?? []) as Transfer[], failed: false };
+});
+
+/** Todas as movimentações, de todas as temporadas; as de exemplo enquanto não há nenhuma de verdade. */
+export async function getAllTransfers(): Promise<{ transfers: Transfer[]; isSample: boolean }> {
+  const { rows } = await readAll();
+  const isSample = rows.length === 0 && (isSampleData() || shouldUseMockData());
+  return { transfers: isSample ? sampleTransfers() : rows, isSample };
 }
 
 export async function getMercado(season?: number): Promise<MercadoData> {
-  const { rows } = await readAll();
-  const isSample = rows.length === 0 && (IS_SAMPLE_DATA || shouldUseMockData());
-  const all = isSample ? sampleTransfers() : rows;
+  const { transfers: all, isSample } = await getAllTransfers();
 
   const seasons = [...new Set(all.map((t) => t.season))].sort((a, b) => b - a);
   const current = season && seasons.includes(season) ? season : (seasons[0] ?? seasonFor(new Date()));

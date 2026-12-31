@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { FixtureList, type FixtureView } from "@/components/football/FixtureList";
+import { FixtureList, type CompetitionOption, type FixtureView } from "@/components/football/FixtureList";
+import { toLiveFixture } from "@/components/football/live/types";
 import { SampleDataNotice } from "@/components/football/Notices";
 import {
-  COMPETITION_LIST,
   dateParts,
-  formatKickoffTime,
   getFixtures,
-  isBotafogo,
+  getNextFixture,
+  getPast,
+  getUpcoming,
+  isSampleData,
   isTodayInBrasilia,
+  kickoffTime,
   resultForBelo,
+  shootoutLine,
+  statusNote,
+  venueLine,
   type Fixture,
 } from "@/lib/football";
 
@@ -25,27 +31,48 @@ export const metadata: Metadata = {
   alternates: { canonical: "/calendario" },
 };
 
-function toView(fixture: Fixture): FixtureView {
-  const parts = dateParts(fixture.kickoff);
-  return {
-    fixture,
-    day: parts.day,
-    weekday: parts.weekday,
-    month: parts.month,
-    time: formatKickoffTime(fixture.kickoff),
-    isToday: isTodayInBrasilia(fixture.kickoff),
-    result: resultForBelo(fixture),
-    beloSide: isBotafogo(fixture.home) ? "home" : "away",
-  };
+/** A ordem dos filtros é a do ano: estadual, copas, brasileiro; outra competição vai para o fim. */
+const FILTER_ORDER = ["paraibano", "copa-do-nordeste", "copa-do-brasil", "serie-c"];
+
+function competitionOptions(fixtures: Fixture[]): CompetitionOption[] {
+  const place = ({ id }: CompetitionOption) => (FILTER_ORDER.indexOf(id) + 1 || FILTER_ORDER.length + 1);
+  return [...new Map(fixtures.map(({ competition: c }) => [c.id, { id: c.id, label: c.shortName }])).values()].sort(
+    (a, b) => place(a) - place(b),
+  );
 }
 
 export default async function CalendarioPage() {
   const fixtures = await getFixtures();
-  const upcoming = fixtures.filter((f) => f.status !== "finished").map((f) => toView(f));
-  const results = fixtures
-    .filter((f) => f.status === "finished")
-    .reverse()
-    .map((f) => toView(f));
+  const upcoming = getUpcoming(fixtures);
+  const past = getPast(fixtures);
+  const next = getNextFixture(fixtures);
+  const sample = isSampleData();
+  // Na virada do ano a lista mistura duas temporadas: os jogos da passada dizem de que ano são.
+  const season = Math.max(...fixtures.map((f) => f.season ?? 0), new Date().getUTCFullYear());
+
+  const toView = (fixture: Fixture): FixtureView => {
+    const { day, weekday, month } = dateParts(fixture.kickoff);
+    const postponed = fixture.status === "postponed";
+    const { competition, homeGoals, awayGoals } = fixture;
+    const old = fixture.season !== undefined && fixture.season < season;
+    return {
+      fixture: toLiveFixture(fixture, sample),
+      competitionId: competition.id,
+      competition: old ? `${competition.shortName} ${fixture.season}` : competition.shortName,
+      round: fixture.round,
+      where: [!postponed && kickoffTime(fixture), venueLine(fixture)].filter(Boolean).join(" · "),
+      day,
+      weekday,
+      month,
+      timeTbd: Boolean(fixture.timeTbd),
+      isToday: isTodayInBrasilia(fixture.kickoff) && !postponed,
+      isNext: fixture === next,
+      score: homeGoals !== null && awayGoals !== null ? [homeGoals, awayGoals] : null,
+      finished: fixture.status === "finished",
+      result: resultForBelo(fixture),
+      note: statusNote(fixture) ?? shootoutLine(fixture),
+    };
+  };
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-6">
@@ -60,7 +87,11 @@ export default async function CalendarioPage() {
       <SampleDataNotice className="mt-8" />
 
       <div className="mt-8">
-        <FixtureList upcoming={upcoming} results={results} competitions={COMPETITION_LIST} />
+        <FixtureList
+          upcoming={upcoming.map(toView)}
+          results={past.map(toView)}
+          competitions={competitionOptions([...upcoming, ...past])}
+        />
       </div>
 
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">

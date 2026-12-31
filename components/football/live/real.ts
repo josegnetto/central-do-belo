@@ -5,31 +5,33 @@ import type { LiveState } from "@/lib/football/live";
 
 /**
  * Jogo ao vivo de verdade (com a API ligada): o placar vem da rota
- * /api/jogo/[id]/ao-vivo, consultada a cada 30 s, e só na janela do jogo (de
- * 15 min antes do apito até 3 h depois). Fora dela, nenhuma consulta.
+ * /api/jogo/[id]/ao-vivo, e só na janela do jogo (de 15 min antes do apito até
+ * 3 h depois). Fora dela, nenhuma consulta.
+ *
+ * Cada consulta é uma visita a mais na conta da Cloudflare, então o ritmo
+ * depende de quem está olhando: 45 s na página do jogo, 90 s nas outras páginas
+ * e no intervalo. Com o apito final, para.
  *
  * Um único relógio por jogo, por mais componentes que mostrem o placar (barra,
  * cartão, menu, página): todos leem o mesmo estado.
  */
 
-const POLL_MS = 30_000;
-const BEFORE_MS = 15 * 60_000;
-const AFTER_MS = 3 * 60 * 60_000;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const BEFORE_MS = 15 * MINUTE;
+const AFTER_MS = 3 * HOUR;
 
 const states = new Map<number, LiveState | null>();
 const texts = new Map<number, string>();
 const listeners = new Map<number, Set<() => void>>();
-
-function notify(id: number) {
-  listeners.get(id)?.forEach((listener) => listener());
-}
 
 function set(id: number, state: LiveState | null) {
   const text = JSON.stringify(state);
   if (texts.get(id) === text) return;
   texts.set(id, text);
   states.set(id, state);
-  notify(id);
+  listeners.get(id)?.forEach((listener) => listener());
 }
 
 async function poll(id: number) {
@@ -43,19 +45,37 @@ async function poll(id: number) {
   }
 }
 
-function start(id: number, kickoff: number) {
-  const tick = () => {
-    const now = Date.now();
-    if (now < kickoff - BEFORE_MS || now > kickoff + AFTER_MS) return set(id, null);
-    if (document.visibilityState === "hidden") return; // aba escondida: não gasta consulta
-    void poll(id);
+function pace(id: number): number {
+  const paused = states.get(id)?.phase === "intervalo";
+  const watching = window.location.pathname === `/jogo/${id}`;
+  return watching && !paused ? 45 * SECOND : 90 * SECOND;
+}
+
+function start(id: number, kickoff: number): () => void {
+  // Jogo que já passou, ou que não começa com esta página aberta: nada a vigiar.
+  const wait = kickoff - BEFORE_MS - Date.now();
+  if (wait > 24 * HOUR || Date.now() > kickoff + AFTER_MS) return () => {};
+
+  let timer: ReturnType<typeof setTimeout>;
+  let last = 0;
+  const cycle = async () => {
+    clearTimeout(timer);
+    if (Date.now() > kickoff + AFTER_MS || states.get(id)?.phase === "fim") return;
+    // Aba escondida não gasta consulta: quando ela voltar, `onVisible` retoma.
+    if (document.visibilityState === "hidden") return;
+    last = Date.now();
+    await poll(id);
+    timer = setTimeout(cycle, pace(id));
   };
-  tick();
-  const timer = setInterval(tick, POLL_MS);
-  const onVisible = () => document.visibilityState === "visible" && tick();
+  const onVisible = () => {
+    const due = Math.max(kickoff - BEFORE_MS, last + pace(id)) - Date.now();
+    clearTimeout(timer);
+    if (document.visibilityState === "visible") timer = setTimeout(cycle, Math.max(0, due));
+  };
+  timer = setTimeout(cycle, Math.max(0, wait));
   document.addEventListener("visibilitychange", onVisible);
   return () => {
-    clearInterval(timer);
+    clearTimeout(timer);
     document.removeEventListener("visibilitychange", onVisible);
   };
 }
@@ -63,7 +83,7 @@ function start(id: number, kickoff: number) {
 const stops = new Map<number, () => void>();
 const noop = () => () => {};
 
-/** O estado ao vivo do jogo; null fora do jogo ou com a API desligada (`enabled`). */
+/** O estado ao vivo do jogo; null fora do jogo ou se ele não vem da API (`enabled`). */
 export function useRealLiveState(fixtureId: number, kickoff: string | undefined, enabled: boolean): LiveState | null {
   const kickoffMs = kickoff ? Date.parse(kickoff) : NaN;
   const subscribe = useCallback(

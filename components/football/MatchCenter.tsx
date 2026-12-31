@@ -1,19 +1,19 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, CalendarDays, ListOrdered, Shirt } from "lucide-react";
 import {
-  COMPETITIONS,
-  IS_SAMPLE_DATA,
   getFixtures,
   getLastResult,
   getNextFixture,
   getStandings,
   getOpponent,
+  getUpcoming,
   getVotingFixture,
-  isBotafogo,
+  isSampleData,
 } from "@/lib/football";
-import { MatchCard } from "@/components/football/MatchCard";
+import { MatchCard, NoNextMatchCard } from "@/components/football/MatchCard";
 import { LiveSwap } from "@/components/football/live/parts";
 import { LiveMatchCard } from "@/components/football/live/LiveMatchCard";
+import { toLiveFixture } from "@/components/football/live/types";
 import { MiniStandings } from "@/components/football/StandingsTable";
 import { NewPill } from "@/components/football/Notices";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -23,15 +23,23 @@ import { CardRail } from "@/components/ui/CardRail";
  * Seção "Belo em campo" da home: próximo jogo, último resultado e o recorte da
  * classificação, com atalhos para o calendário e a tabela completos. O texto de
  * abertura apresenta a novidade a quem já conhecia o site só pelas notícias.
+ *
+ * Entre uma temporada e outra pode faltar um dos três: sem próximo jogo, o
+ * cartão diz "a definir"; sem os outros, a grade fecha em duas colunas.
  */
 export async function MatchCenter() {
   const fixtures = await getFixtures();
   const next = getNextFixture(fixtures);
   const last = getLastResult(fixtures);
   const voting = getVotingFixture(fixtures);
-  const competitionId = next?.competition ?? last?.competition ?? "paraibano";
-  const standings = await getStandings(competitionId);
-  const competition = COMPETITIONS[competitionId];
+  // A tabela da competição do momento. As copas não têm: vale a do jogo mais próximo que tenha.
+  const nearest = [next, last, ...getUpcoming(fixtures)].find((f) => f?.competition.table);
+  const standings = await getStandings(nearest?.competition.table ?? "paraibano");
+  const { competition } = standings;
+  const hasTable = standings.rows.length > 0;
+  // Sem nada para mostrar (a API fora do ar logo na primeira visita), a seção não aparece.
+  if (!next && !last && !hasTable) return null;
+  const live = next && toLiveFixture(next, isSampleData());
 
   return (
     <section aria-label="Jogos e classificação" className="border-t border-line py-12 md:py-16">
@@ -43,7 +51,7 @@ export async function MatchCenter() {
             <span>
               Agora o calendário, os resultados e a classificação do Botafogo-PB ficam aqui no site,
               atualizados a cada rodada.
-              {IS_SAMPLE_DATA ? " (Prévia com dados de exemplo.)" : null}
+              {isSampleData() ? " (Prévia com dados de exemplo.)" : null}
             </span>
           </p>
         </div>
@@ -65,49 +73,38 @@ export async function MatchCenter() {
         </div>
       </div>
 
-      <CardRail label="Belo em campo" className="mt-8">
-        {next ? (
-          <LiveSwap
-            fixtureId={next.id}
-            kickoff={next.kickoff}
-            live={
-              <LiveMatchCard
-                fixture={{
-                  id: next.id,
-                  home: next.home,
-                  away: next.away,
-                  beloSide: isBotafogo(next.home) ? "home" : "away",
-                  competition: `${competition.shortName} · ${next.round}`,
-                  kickoff: next.kickoff,
-                }}
-              />
-            }
-          >
+      <CardRail label="Belo em campo" columns={last && hasTable ? "2+1" : 2} className="mt-8">
+        {next && live ? (
+          <LiveSwap fixture={live} live={<LiveMatchCard fixture={live} />}>
             <MatchCard fixture={next} kind="next" />
           </LiveSwap>
-        ) : null}
+        ) : (
+          <NoNextMatchCard />
+        )}
         {last ? <MatchCard fixture={last} kind="last" /> : null}
-        <article className="flex h-full flex-col border border-line border-t-2 border-t-accent bg-paper-muted/50 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="kicker text-accent">Classificação</h3>
-            <p className="text-right text-xs text-muted">
-              {competition.shortName} {competition.season}
-              {standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
-            </p>
-          </div>
-          <div className="mt-4">
-            <MiniStandings standings={standings} />
-          </div>
-          <div className="mt-auto pt-6">
-            <Link
-              href={competition.tablePath}
-              className="kicker group inline-flex w-full items-center justify-center gap-2 border border-line px-4 py-3 text-ink-soft transition-colors hover:border-accent hover:text-accent"
-            >
-              Tabela completa
-              <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-        </article>
+        {hasTable ? (
+          <article className="flex h-full flex-col border border-line border-t-2 border-t-accent bg-paper-muted/50 p-5">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="kicker text-accent">Classificação</h3>
+              <p className="text-right text-xs text-muted">
+                {competition.shortName} {competition.season}
+                {standings.closed ? " · final" : standings.round > 0 ? ` · ${standings.round}ª rodada` : null}
+              </p>
+            </div>
+            <div className="mt-4">
+              <MiniStandings standings={standings} />
+            </div>
+            <div className="mt-auto pt-6">
+              <Link
+                href={competition.tablePath}
+                className="kicker group inline-flex w-full items-center justify-center gap-2 border border-line px-4 py-3 text-ink-soft transition-colors hover:border-accent hover:text-accent"
+              >
+                Tabela completa
+                <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </article>
+        ) : null}
       </CardRail>
 
       {voting ? (

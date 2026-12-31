@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import type { Competition, CompetitionId, Fixture } from "@/lib/football/types";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { KickoffStatus } from "@/components/football/KickoffStatus";
 import { LivePill, ScoreInline } from "@/components/football/live/parts";
 import { useLiveState } from "@/components/football/live/demo";
-import type { Side } from "@/lib/football/live";
+import type { LiveFixtureProps } from "@/components/football/live/types";
 import { RESULT_LABEL, RESULT_TONE } from "@/components/football/result-style";
+import type { FormResult, Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
 /**
@@ -17,44 +17,57 @@ import { cn } from "@/lib/cn";
  * do fuso horário de quem lê, e o horário sai sempre o de Brasília.
  */
 export interface FixtureView {
-  fixture: Fixture;
+  fixture: LiveFixtureProps;
+  /** Para o filtro: "paraibano", "copa-do-brasil"... */
+  competitionId: string;
+  /** "Paraibano", ou "Série C 2026" para jogo de temporada passada. */
+  competition: string;
+  /** "4ª rodada"; vazio quando a fonte não informou. */
+  round: string;
+  /** "16h · Almeidão, João Pessoa": só o que a fonte informou. */
+  where: string;
   day: string;
   weekday: string;
   month: string;
-  time: string;
+  timeTbd: boolean;
   isToday: boolean;
-  result: "V" | "E" | "D" | null;
-  /** De que lado do placar o Botafogo-PB joga. */
-  beloSide: Side;
+  /** O próximo jogo do Belo, que abre a lista em destaque. */
+  isNext: boolean;
+  /** Placar final; null enquanto o jogo não acaba (ou a fonte não o informa). */
+  score: [number, number] | null;
+  finished: boolean;
+  result: FormResult | null;
+  /** "Adiado", "Aguardando resultado", "4 × 2 nos pênaltis"... */
+  note: string | null;
 }
 
-type Filter = "todos" | CompetitionId;
+export interface CompetitionOption {
+  id: string;
+  label: string;
+}
 
-function TeamName({ team, align }: { team: Fixture["home"]; align: "left" | "right" }) {
+const ALL = "todos";
+
+function TeamName({ team, align }: { team: Team; align: "left" | "right" }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-2.5", align === "right" && "flex-row-reverse text-right")}>
       <TeamCrest team={team} size="md" />
-      <span className="min-w-0 truncate font-display text-base font-bold text-ink">{team.name}</span>
+      <span className="min-w-0 truncate font-display text-base font-bold text-ink transition-colors group-hover/jogo:text-accent">
+        {team.name}
+      </span>
     </span>
   );
 }
 
-function FixtureRow({
-  view,
-  competition,
-  highlight,
-}: {
-  view: FixtureView;
-  competition: Competition;
-  highlight: boolean;
-}) {
-  const { fixture, result } = view;
-  // Com a simulação do jogo ao vivo ligada, a linha mostra o placar andando.
-  const live = useLiveState(fixture.id, view.beloSide, fixture.kickoff);
-  const finished = fixture.status === "finished";
+function FixtureRow({ view }: { view: FixtureView }) {
+  const { fixture, result, isNext: highlight } = view;
+  // Com o jogo rolando (ou a simulação ligada), a linha mostra o placar andando.
+  const live = useLiveState(fixture, fixture.beloSide);
+  const score = live?.score ?? view.score;
+  const page = `/jogo/${fixture.id}`;
   const action = live
-    ? { href: `/jogo/${fixture.id}`, label: "Acompanhar" }
-    : finished
+    ? { href: page, label: "Acompanhar" }
+    : view.finished
       ? { href: "/analise-pos-jogo", label: "Análise" }
       : { href: "/raio-x-pre-jogo", label: "Raio-X" };
 
@@ -84,64 +97,70 @@ function FixtureRow({
               {view.isToday ? "Hoje" : "Próximo jogo"}
             </span>
           ) : null}
-          <span className="font-semibold text-ink-soft">{competition.shortName}</span>
-          <span>· {fixture.round}</span>
           <span>
-            · {view.time} · {fixture.venue}, {fixture.city}
+            <span className="font-semibold text-ink-soft">{view.competition}</span>
+            {view.round ? <>&nbsp;· {view.round}</> : null}
           </span>
+          {/* No celular a hora e o estádio têm a própria linha, que não pode começar com o ponto. */}
+          {view.where ? (
+            <span className="max-md:basis-full max-md:first-letter:uppercase">
+              <span className="max-md:hidden">· </span>
+              {view.where}
+            </span>
+          ) : null}
         </p>
 
-        {/* Celular: um time por linha, com o placar à direita, como nos apps
-            de resultado. Lado a lado, os nomes não cabiam e eram cortados. */}
-        <div className="mt-3 flex flex-col gap-2 md:hidden">
-          {[
-            { team: fixture.home, goals: fixture.homeGoals },
-            { team: fixture.away, goals: fixture.awayGoals },
-          ].map(({ team, goals }) => (
-            <div key={team.id} className="flex items-center justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-2.5">
-                <TeamCrest team={team} size="sm" />
-                <span className="truncate font-display text-[0.95rem] font-bold text-ink">{team.name}</span>
-              </span>
-              {live ? (
-                <span className="display-title text-xl text-ink tabular-nums">
-                  {team.id === fixture.home.id ? live.score[0] : live.score[1]}
+        {/* O confronto inteiro leva à página do jogo. */}
+        <Link href={page} className="group/jogo mt-3 block">
+          {/* Celular: um time por linha, com o placar à direita, como nos apps
+              de resultado. Lado a lado, os nomes não cabiam e eram cortados. */}
+          <span className="flex flex-col gap-2 md:hidden">
+            {[fixture.home, fixture.away].map((team, side) => (
+              <span key={team.id} className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <TeamCrest team={team} size="sm" />
+                  <span className="truncate font-display text-[0.95rem] font-bold text-ink">{team.name}</span>
                 </span>
-              ) : finished ? (
-                <span className="display-title text-xl text-ink tabular-nums">{goals}</span>
-              ) : null}
-            </div>
-          ))}
-        </div>
+                {score ? <span className="display-title text-xl text-ink tabular-nums">{score[side]}</span> : null}
+              </span>
+            ))}
+          </span>
 
-        <div className="mt-3 hidden grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">
-          <TeamName team={fixture.home} align="right" />
-          {live ? (
-            <span className="display-title whitespace-nowrap text-2xl text-ink">
-              <ScoreInline score={live.score} />
-            </span>
-          ) : finished ? (
-            <span className="display-title whitespace-nowrap text-2xl text-ink tabular-nums">
-              {fixture.homeGoals}
-              <span className="mx-1 text-muted">×</span>
-              {fixture.awayGoals}
-            </span>
-          ) : (
-            <span className="px-1 text-sm font-semibold text-muted">×</span>
-          )}
-          <TeamName team={fixture.away} align="left" />
-        </div>
+          <span className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">
+            <TeamName team={fixture.home} align="right" />
+            {live ? (
+              <span className="display-title whitespace-nowrap text-2xl text-ink">
+                <ScoreInline score={live.score} />
+              </span>
+            ) : score ? (
+              <span className="display-title whitespace-nowrap text-2xl text-ink tabular-nums">
+                {score[0]}
+                <span className="mx-1 text-muted">×</span>
+                {score[1]}
+              </span>
+            ) : (
+              <span className="px-1 text-sm font-semibold text-muted">×</span>
+            )}
+            <TeamName team={fixture.away} align="left" />
+          </span>
+        </Link>
       </div>
 
       <div className="col-start-2 flex items-center justify-between gap-3 md:col-start-3 md:flex-col md:items-end">
         {live ? (
           <LivePill state={live} />
-        ) : result ? (
-          <span className={cn("rounded-sm px-1.5 py-0.5 font-display text-[0.7rem] font-bold", RESULT_TONE[result])}>
-            {RESULT_LABEL[result]}
-          </span>
         ) : (
-          <KickoffStatus kickoff={fixture.kickoff} className="text-xs font-semibold text-accent" />
+          <span className="flex flex-wrap items-center gap-2 md:justify-end">
+            {result ? (
+              <span className={cn("rounded-sm px-1.5 py-0.5 font-display text-[0.7rem] font-bold", RESULT_TONE[result])}>
+                {RESULT_LABEL[result]}
+              </span>
+            ) : null}
+            {view.note ? <span className="text-xs text-muted md:text-right">{view.note}</span> : null}
+            {!result && !view.note ? (
+              <KickoffStatus kickoff={fixture.kickoff} timeTbd={view.timeTbd} className="text-xs font-semibold text-accent" />
+            ) : null}
+          </span>
         )}
         <Link
           href={action.href}
@@ -166,40 +185,40 @@ export function FixtureList({
 }: {
   upcoming: FixtureView[];
   results: FixtureView[];
-  competitions: Competition[];
+  /** As competições que têm jogo na lista. */
+  competitions: CompetitionOption[];
 }) {
-  const [filter, setFilter] = useState<Filter>("todos");
-  const byId = Object.fromEntries(competitions.map((c) => [c.id, c])) as Record<CompetitionId, Competition>;
+  const [filter, setFilter] = useState(ALL);
   const visible = (list: FixtureView[]) =>
-    filter === "todos" ? list : list.filter((view) => view.fixture.competition === filter);
+    filter === ALL ? list : list.filter((view) => view.competitionId === filter);
+  const where = filter === ALL ? "" : " nesta competição";
 
   const shownUpcoming = visible(upcoming);
   const shownResults = visible(results);
-  const options: { value: Filter; label: string }[] = [
-    { value: "todos", label: "Todos" },
-    ...competitions.map((c) => ({ value: c.id as Filter, label: c.shortName })),
-  ];
 
   return (
     <div>
-      <div role="group" aria-label="Filtrar por competição" className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={filter === option.value}
-            onClick={() => setFilter(option.value)}
-            className={cn(
-              "kicker border px-4 py-2.5 transition-colors",
-              filter === option.value
-                ? "border-accent-deep bg-accent-deep text-white"
-                : "border-line text-ink-soft hover:border-accent hover:text-accent",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      {/* Com uma competição só, não há o que filtrar. */}
+      {competitions.length > 1 ? (
+        <div role="group" aria-label="Filtrar por competição" className="flex flex-wrap gap-2">
+          {[{ id: ALL, label: "Todos" }, ...competitions].map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={filter === option.id}
+              onClick={() => setFilter(option.id)}
+              className={cn(
+                "kicker border px-4 py-2.5 transition-colors",
+                filter === option.id
+                  ? "border-accent-deep bg-accent-deep text-white"
+                  : "border-line text-ink-soft hover:border-accent hover:text-accent",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <section aria-labelledby="proximos" className="mt-10">
         <h2 id="proximos" className="display-title text-2xl text-ink md:text-3xl">
@@ -207,17 +226,12 @@ export function FixtureList({
         </h2>
         {shownUpcoming.length > 0 ? (
           <ol className="mt-4 border-t border-line">
-            {shownUpcoming.map((view, index) => (
-              <FixtureRow
-                key={view.fixture.id}
-                view={view}
-                competition={byId[view.fixture.competition]}
-                highlight={index === 0 && view.fixture.id === upcoming[0]?.fixture.id}
-              />
+            {shownUpcoming.map((view) => (
+              <FixtureRow key={view.fixture.id} view={view} />
             ))}
           </ol>
         ) : (
-          <p className="mt-4 text-sm text-muted">Nenhum jogo marcado nesta competição.</p>
+          <p className="mt-4 text-sm text-muted">Nenhum jogo marcado{where || " por enquanto"}.</p>
         )}
       </section>
 
@@ -228,16 +242,11 @@ export function FixtureList({
         {shownResults.length > 0 ? (
           <ol className="mt-4 border-t border-line">
             {shownResults.map((view) => (
-              <FixtureRow
-                key={view.fixture.id}
-                view={view}
-                competition={byId[view.fixture.competition]}
-                highlight={false}
-              />
+              <FixtureRow key={view.fixture.id} view={view} />
             ))}
           </ol>
         ) : (
-          <p className="mt-4 text-sm text-muted">Ainda não há resultados nesta competição.</p>
+          <p className="mt-4 text-sm text-muted">Ainda não há resultados{where}.</p>
         )}
       </section>
     </div>

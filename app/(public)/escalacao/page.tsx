@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { NewPill } from "@/components/ui/NewPill";
 import { SampleDataNotice } from "@/components/football/Notices";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { LineupBuilderLoader } from "@/components/lineup/LineupBuilderLoader";
-import {
-  COMPETITIONS,
-  formatKickoffTime,
-  formatRelativeMatchDay,
-  getFixtures,
-  getVotingFixture,
-} from "@/lib/football";
+import { competitionLine, getFixtures, getVotingFixture, kickoffLine } from "@/lib/football";
 import { getSquad } from "@/lib/football/squad";
 
 export const revalidate = 300;
@@ -27,6 +21,7 @@ export const metadata: Metadata = {
 export default async function EscalacaoPage() {
   const [fixtures, squad] = await Promise.all([getFixtures(), getSquad()]);
   const fixture = getVotingFixture(fixtures);
+  const details = fixture ? `${competitionLine(fixture)} · ${kickoffLine(fixture)}` : "";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
@@ -53,24 +48,24 @@ export default async function EscalacaoPage() {
               <TeamCrest team={fixture.away} size="sm" />
             </span>
             <span className="text-sm text-muted">
-              {COMPETITIONS[fixture.competition].shortName} · {fixture.round} ·{" "}
-              {formatRelativeMatchDay(fixture.kickoff)}, {formatKickoffTime(fixture.kickoff)} · {fixture.venue}
+              {[details, fixture.venue].filter(Boolean).join(" · ")}
             </span>
             <span className="text-sm text-ink-soft md:ml-auto">Envios até o apito inicial</span>
           </div>
 
-          <div className="mt-8">
-            <LineupBuilderLoader
-              match={{
-                fixtureId: fixture.id,
-                matchLine: `${fixture.home.name} × ${fixture.away.name}`,
-                details: `${COMPETITIONS[fixture.competition].shortName} · ${fixture.round} · ${formatRelativeMatchDay(
-                  fixture.kickoff,
-                )}, ${formatKickoffTime(fixture.kickoff)}`,
-              }}
-              squad={squad}
-            />
-          </div>
+          {squad.length >= 11 ? (
+            <div className="mt-8">
+              <LineupBuilderLoader
+                match={{ fixtureId: fixture.id, matchLine: `${fixture.home.name} × ${fixture.away.name}`, details }}
+                squad={squad}
+              />
+            </div>
+          ) : (
+            <p className="mt-10 text-muted">
+              O elenco do Belo está sendo atualizado. Assim que a lista de jogadores estiver completa, você monta o
+              time aqui.
+            </p>
+          )}
         </>
       ) : (
         <p className="mt-10 text-muted">

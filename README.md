@@ -46,11 +46,17 @@ motivo comum de reprovação no AdSense, e painel aberto sem autenticação é f
      enums de categoria/status, políticas de segurança (RLS) e o bucket `covers` das imagens.
    - [`supabase/migrations/0002_author_name.sql`](supabase/migrations/0002_author_name.sql) —
      coluna de assinatura, usada quando a publicação é de um jornalista convidado.
+   - [`supabase/repaginacao.sql`](supabase/repaginacao.sql) — votos da escalação da torcida e
+     Mercado da Bola (as migrações 0003 e 0004 juntas). Depois, confira com
+     [`conferir-repaginacao.sql`](supabase/conferir-repaginacao.sql) e
+     [`conferir-seguranca.sql`](supabase/conferir-seguranca.sql).
 3. Em **Project Settings → API**, copie a **Project URL** e a **anon public key**.
 
 ### 2. Usuário administrador
 
-Não há cadastro público — só quem publica tem conta. Crie manualmente:
+Não há cadastro público — só quem publica tem conta. **Deixe desligado** *Authentication →
+Sign In / Providers → Allow new users to sign up*: para o banco, quem entra é administrador.
+Crie cada pessoa manualmente:
 
 1. **Authentication → Users → Add user**.
 2. Informe e-mail e uma senha forte, marcando **Auto Confirm User**.
@@ -85,14 +91,22 @@ Em produção essas variáveis **não** ficam no repositório: são definidas no
 (veja a seção de deploy). São embutidas durante o build — mudar uma variável exige um novo
 deploy para ter efeito.
 
+**Segredos do servidor** (lidos a cada visita, nunca com o prefixo `NEXT_PUBLIC_`):
+
+| Segredo | Para que serve |
+| --- | --- |
+| `API_FOOTBALL_KEY` | Chave da API-Football: liga jogos, tabelas, elenco, escalação do técnico e placar ao vivo. Sem ela, o site mostra dados de exemplo, com aviso. Passo a passo em [`docs/ligar-a-api.md`](docs/ligar-a-api.md) |
+| `VOTE_SALT` | Texto aleatório que protege a identificação de quem vota na escalação da torcida |
+
 ## Deploy
 
 O site roda em **Cloudflare Workers**, com o adaptador OpenNext. O deploy é automático: todo
 push na branch **`main`** dispara um build.
 
-**Configuração das variáveis em produção:** painel da Cloudflare → **Workers & Pages** →
-`central-do-belo` → **Settings → Variables**. O arquivo [`wrangler.jsonc`](wrangler.jsonc) tem
-só a configuração do Worker; segredos nunca entram nele.
+**Configuração em produção:** painel da Cloudflare → **Workers & Pages** → `central-do-belo` →
+**Settings**. As variáveis `NEXT_PUBLIC_*` ficam em **Build → Build variables and secrets**; os
+segredos do servidor, em **Variables and Secrets**, com o tipo *Secret*. O arquivo
+[`wrangler.jsonc`](wrangler.jsonc) tem só a configuração do Worker; segredos nunca entram nele.
 
 **Deploy manual**, quando necessário:
 
@@ -115,6 +129,9 @@ Entre em `/admin/login`. De lá é possível:
 - Assinar como redação ou com o nome de um jornalista convidado
 - Salvar rascunho, agendar para uma data futura ou publicar na hora
 - Pré-visualizar antes de tornar pública
+- Cadastrar chegadas e saídas no Mercado da Bola
+- Ver a escalação da torcida de cada jogo
+- Conferir o que a API-Football está mandando para o site (**Dados da API**)
 
 Publicação agendada entra no ar sozinha na data marcada — não existe cron nem job para isso: a
 consulta simplesmente passa a incluí-la quando o horário chega.
@@ -187,6 +204,8 @@ components/public/    componentes do site
 components/admin/     componentes do painel
 components/ui/        componentes compartilhados
 lib/                  dados, SEO, autenticação, formatação e utilitários
+lib/football/         jogos, tabelas, elenco e placar ao vivo (a API-Football fica em lib/football/api/)
+docs/                 passo a passo: lançamento, API de futebol e backup do banco
 supabase/migrations/  schema do banco
 ```
 

@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/types";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 import { FORMATIONS, FORMATION_IDS, type FanVote, type SquadPlayer } from "./lineup";
 import { sampleFanVotes } from "./sample";
-import { IS_SAMPLE_DATA } from "./index";
+import { isSampleData } from "./mode";
 
 export const submissionSchema = z.object({
   fixtureId: z.number().int().positive(),
@@ -74,7 +74,7 @@ export async function submitFanLineup(
 
   if (error) {
     // Função ainda não criada no banco: só aceitável enquanto é prévia.
-    if (IS_SAMPLE_DATA) return "nao_gravado";
+    if (isSampleData()) return "nao_gravado";
     throw new Error(error.message);
   }
   return data === "limite" ? "limite" : "ok";
@@ -101,7 +101,7 @@ export async function getFanVotes(fixtureId: number): Promise<FanVotesResult> {
   const hit = cache.get(fixtureId);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
 
-  let value: FanVotesResult = IS_SAMPLE_DATA
+  let value: FanVotesResult = isSampleData()
     ? { votes: sampleFanVotes(), source: "exemplo" }
     : { votes: [], source: "banco" };
 

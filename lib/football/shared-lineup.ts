@@ -1,4 +1,4 @@
-import { COMPETITIONS, formatKickoffTime, formatMatchDay, getFixtureById, type Fixture } from "./index";
+import { competitionLine, formatMatchDay, getFixtureById, kickoffTime, type Fixture } from "./index";
 import { getKnownPlayers } from "./squad";
 import { FORMATIONS, type SquadPlayer, type Slot } from "./lineup";
 import { computeInsights, snapshotFromVotes, type LineupInsights } from "./insights";
@@ -35,13 +35,12 @@ export async function resolveSharedLineup(code: string): Promise<ResolvedSharedL
 
   const { votes } = await getFanVotes(fixture.id);
   const insights = computeInsights(lineup.formation, lineup.picks, votes.length ? snapshotFromVotes(votes) : null);
-  const competition = COMPETITIONS[fixture.competition];
 
   return {
     lineup,
     fixture,
     matchLine: `${fixture.home.name} × ${fixture.away.name}`,
-    details: `${competition.shortName} · ${fixture.round} · ${formatMatchDay(fixture.kickoff)}, ${formatKickoffTime(fixture.kickoff)}`,
+    details: `${competitionLine(fixture)} · ${formatMatchDay(fixture.kickoff)}, ${kickoffTime(fixture)}`,
     spots: spots as { slot: Slot; player: SquadPlayer }[],
     captain: lineup.captain !== null ? (byId.get(lineup.captain) ?? null) : null,
     insights,

@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { StandingsTable } from "@/components/football/StandingsTable";
 import { SampleDataNotice } from "@/components/football/Notices";
-import { COMPETITION_LIST, getStandings, type CompetitionId } from "@/lib/football";
+import { COMPETITION_LIST, getStandings, standingsNote, type CompetitionId } from "@/lib/football";
 import { cn } from "@/lib/cn";
 
 /** Conteúdo comum de /tabela (Paraibano) e /tabela/serie-c. */
@@ -48,16 +48,25 @@ export async function StandingsPage({ competitionId }: { competitionId: Competit
 
       <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-        <p className="text-sm text-muted">
-          {standings.round > 0 ? `Após a ${standings.round}ª rodada` : "O campeonato ainda não começou"}
+        <p className="text-sm text-muted">{standingsNote(standings)}</p>
+      </div>
+
+      {standings.rows.length > 0 ? (
+        <>
+          <div className="mt-4">
+            <StandingsTable standings={standings} caption={`Classificação do ${title}`} />
+          </div>
+          <p className="mt-6 max-w-2xl text-sm text-muted">
+            {standings.closed
+              ? `A nova edição ainda não começou: enquanto a tabela dela não sai, fica a classificação final de ${competition.season}.`
+              : competition.formatNote}
+          </p>
+        </>
+      ) : (
+        <p className="mt-4 border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
+          A classificação aparece aqui assim que a tabela do campeonato for publicada.
         </p>
-      </div>
-
-      <div className="mt-4">
-        <StandingsTable standings={standings} caption={`Classificação do ${title}`} />
-      </div>
-
-      <p className="mt-6 max-w-2xl text-sm text-muted">{competition.formatNote}</p>
+      )}
 
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
         <p className="text-sm text-muted">Veja quando e onde o Belo joga nas próximas rodadas.</p>
