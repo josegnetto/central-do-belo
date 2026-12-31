@@ -27,6 +27,13 @@ export interface SquadPlayer {
   departed?: boolean;
 }
 
+/** O que vai dentro do círculo do jogador: a camisa ou, sem número, as iniciais. */
+export function shirtText({ name, number }: { name: string; number: number }): string {
+  if (number > 0) return String(number);
+  const words = name.trim().split(/\s+/);
+  return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
 export type Line = "gol" | "defesa" | "meio" | "ataque";
 
 export const LINE_LABEL: Record<Line, string> = {

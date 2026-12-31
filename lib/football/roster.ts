@@ -89,6 +89,9 @@ export function applyTransfers(base: SquadPlayer[], transfers: Transfer[], now =
   // Camisas de quem chegou: primeiro os números pedidos que estão livres (o
   // pedido da redação vale mais que o automático), depois um livre para o resto.
   const taken = new Set([...here].filter((id) => !wanted.has(id)).map((id) => known.get(id)!.number));
+  // Elenco ainda sem numeração: não se inventa camisa para ninguém.
+  const numbered = base.some((p) => p.number > 0);
+  const nextNumber = () => (numbered ? freeNumber(taken) : 0);
   const number = new Map<number, number>();
   const arrivals = [...here].filter((id) => wanted.has(id));
   for (const id of arrivals) {
@@ -99,14 +102,14 @@ export function applyTransfers(base: SquadPlayer[], transfers: Transfer[], now =
   }
   for (const id of arrivals) {
     if (number.has(id)) continue;
-    number.set(id, freeNumber(taken));
+    number.set(id, nextNumber());
     taken.add(number.get(id)!);
   }
 
   const players = [...known.values()].map((p): SquadPlayer => {
     if (here.has(p.id)) return { ...p, number: number.get(p.id) ?? p.number };
     // Quem já saiu só aparece em votos e links antigos; sem número pedido, vale um qualquer.
-    return { ...p, number: p.number || freeNumber(taken), departed: true };
+    return { ...p, number: p.number || nextNumber(), departed: true };
   });
   const byId = new Map(players.map((p) => [p.id, p]));
   return {

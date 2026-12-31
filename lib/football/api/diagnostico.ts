@@ -15,6 +15,7 @@ import type { SquadPlayer } from "../lineup";
 import { SAMPLE_DATA_ALLOWED } from "../mode";
 import type { Fixture } from "../types";
 import { apiGet, apiStatus } from "./client";
+import { MANUAL_SQUAD } from "./ajustes";
 import { apiFixtures, apiLineup, apiLive, apiSquad, apiStandings, loadSeason, today } from "./index";
 
 /**
@@ -198,6 +199,14 @@ async function checkTables(fixtures: Fixture[]): Promise<Check[]> {
 
 function checkSquad(squad: SquadPlayer[]): Check {
   const title = "Elenco";
+  if (MANUAL_SQUAD.length > 0) {
+    return {
+      level: "ok",
+      title,
+      detail: `O site usa a lista feita à mão (${count(MANUAL_SQUAD.length, "jogador", "jogadores")}), e não a da API, que mandou ${squad.length.toLocaleString("pt-BR")}.`,
+      help: "A lista fica em lib/football/api/ajustes.ts. O que for confirmado no Mercado da Bola continua valendo por cima.",
+    };
+  }
   if (squad.length < 11) {
     return {
       level: "aviso",

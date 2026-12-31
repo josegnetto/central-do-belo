@@ -12,6 +12,7 @@ import {
   type Picks,
   type PlayerPosition,
   type SquadPlayer,
+  shirtText,
 } from "@/lib/football/lineup";
 import { Pitch } from "@/components/lineup/Pitch";
 import { ShareSheet } from "@/components/lineup/ShareSheet";
@@ -120,7 +121,7 @@ function PlayerList({
                           used ? "bg-line text-muted" : "bg-accent-deep text-white",
                         )}
                       >
-                        {player.number}
+                        {shirtText(player)}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-sm font-bold">{player.name}</span>

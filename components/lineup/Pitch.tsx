@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { Slot } from "@/lib/football/lineup";
+import { shirtText, type Slot } from "@/lib/football/lineup";
 import { cn } from "@/lib/cn";
 
 export interface PitchSpot {
@@ -94,7 +94,7 @@ export function Pitch({
                 selected && "scale-110 ring-4 ring-white",
               )}
             >
-              {player ? player.number : <Plus aria-hidden className="h-4 w-4" />}
+              {player ? shirtText(player) : <Plus aria-hidden className="h-4 w-4" />}
               {captain ? (
                 <span
                   aria-label="Capitão"
@@ -134,7 +134,7 @@ export function Pitch({
             aria-pressed={selected}
             aria-label={
               player
-                ? `${player.number} ${player.name}, ${slot.label}. Trocar`
+                ? `${player.number > 0 ? `${player.number} ` : ""}${player.name}, ${slot.label}. Trocar`
                 : `${ROLE_SHORT[slot.role]}: escolher ${slot.label.toLowerCase()}`
             }
             className={cn(base, "rounded-full focus-visible:outline-offset-4")}

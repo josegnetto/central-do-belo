@@ -1,3 +1,4 @@
+import { shirtText } from "@/lib/football/lineup";
 import { displayFont, fitText, loadImage, roundRect, withHost } from "@/components/lineup/lineup-art";
 
 /**
@@ -137,7 +138,7 @@ function drawPitch(
     ctx.fillStyle = "#ffffff";
     ctx.textBaseline = "middle";
     setFont(ctx, font, 900, 34 * k);
-    ctx.fillText(String(player.number), cx, cy + 2 * k);
+    ctx.fillText(shirtText(player), cx, cy + 2 * k);
 
     if (player.captain) {
       const bx = cx + r * 0.78;

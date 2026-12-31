@@ -3,7 +3,7 @@ import { NEUTRAL_COLOR, findClub, shortFor } from "../clubs";
 import { FIXTURE_COMPETITIONS } from "../competitions";
 import { normalize } from "../text";
 import { saoPauloLocalToUtcIso } from "@/lib/format";
-import type { PlayerPosition } from "../lineup";
+import type { PlayerPosition, SquadPlayer } from "../lineup";
 import type { Fixture, Team } from "../types";
 
 /**
@@ -13,6 +13,39 @@ import type { Fixture, Team } from "../types";
  */
 
 /* --------------------------------- Elenco --------------------------------- */
+
+/**
+ * Elenco de 2027, passado pela redação em 31/12/2026. Enquanto houver nomes
+ * aqui, vale esta lista e não a da API, que ainda traz o elenco de 2026. O
+ * Mercado da Bola continua valendo por cima. Para voltar à API, esvazie a lista.
+ *
+ * O id não muda depois de publicado (os votos da torcida ficam ligados a ele):
+ * quem já estava na API usa o dela; os novos, de 800000001 em diante.
+ * Camisa 0 é "ainda sem número": o campo mostra as iniciais.
+ */
+export const MANUAL_SQUAD: SquadPlayer[] = [
+  { id: 418845, name: "Leandro", position: "GOL", number: 0 },
+  { id: 800000001, name: "Rokenedy", position: "GOL", number: 0 },
+  { id: 658145, name: "Edilson", position: "GOL", number: 0 },
+  { id: 800000002, name: "Mateus Sales", position: "GOL", number: 0 },
+  { id: 800000003, name: "Nino Paraíba", position: "LAT", number: 0 },
+  { id: 353410, name: "Erick", position: "LAT", number: 0 },
+  { id: 195440, name: "Léo Pereira", position: "LAT", number: 0 },
+  { id: 800000004, name: "PK", position: "LAT", number: 0 },
+  { id: 800000005, name: "França", position: "LAT", number: 0 },
+  { id: 800000006, name: "Júnior Sergipano", position: "ZAG", number: 0 },
+  { id: 654287, name: "Ítalo", position: "ZAG", number: 0 },
+  { id: 800000007, name: "Breno Roma", position: "ZAG", number: 0 },
+  { id: 800000008, name: "André Pereira", position: "ZAG", number: 0 },
+  { id: 9574, name: "Thallyson", position: "MEI", number: 0 },
+  { id: 9716, name: "Igor Maduro", position: "MEI", number: 0 },
+  { id: 576756, name: "Caio Garcia", position: "MEI", number: 0 },
+  { id: 635313, name: "Lucas Couto", position: "MEI", number: 0 },
+  { id: 800000009, name: "Lucas Matheus", position: "MEI", number: 0 },
+  { id: 800000010, name: "André Coutinho", position: "MEI", number: 0 },
+  { id: 800000011, name: "Gilberto", position: "ATA", number: 0 },
+  { id: 291916, name: "Dudu Hatamoto", position: "ATA", number: 0 },
+];
 
 /**
  * Correções de jogadores, pelo id deles na API. Ela abrevia nomes ("R. Leal") e

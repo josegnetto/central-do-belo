@@ -4,6 +4,7 @@
  * Feita no aparelho de quem compartilha: não pesa no servidor e não depende
  * de serviço externo. Dois formatos: story (1080×1920) e feed (1080×1350).
  */
+import { shirtText } from "@/lib/football/lineup";
 
 export interface ArtPlayer {
   /** Posição no campo, em %, igual à do componente Pitch. */
@@ -168,7 +169,7 @@ export async function renderLineupArt(options: ArtOptions): Promise<Blob> {
     ctx.fillStyle = "#ffffff";
     ctx.font = `900 ${story ? 36 : 31}px ${font}`;
     ctx.textBaseline = "middle";
-    ctx.fillText(String(player.number), cx, cy + 2);
+    ctx.fillText(shirtText(player), cx, cy + 2);
 
     ctx.font = `800 ${story ? 27 : 24}px ${font}`;
     const name = fitText(ctx, player.name, story ? 250 : 215);
