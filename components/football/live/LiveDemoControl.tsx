@@ -30,7 +30,13 @@ export function LiveDemoControl({ fixtureId, label }: { fixtureId: number; label
   const state = active ? simulateLive("home", clock.elapsed) : null;
 
   return (
-    <div className="fixed bottom-[7.5rem] right-4 z-[55] flex flex-col items-end gap-2 md:bottom-24">
+    <div
+      className={cn(
+        "fixed bottom-[7.5rem] right-4 flex flex-col items-end gap-2 md:bottom-24",
+        // Fechado, fica atrás do aviso "Saiu a escalação" (z-50), que no celular ocupa o mesmo lugar.
+        open ? "z-[55]" : "z-40",
+      )}
+    >
       {open ? (
         <section
           aria-label="Controles do jogo ao vivo simulado"

@@ -122,7 +122,8 @@ com renderização no servidor.
 **Páginas prontas.** Montar uma página custa mais processamento do que o plano gratuito garante
 por visita. Por isso o Worker guarda cada página montada na memória e entrega a mesma cópia a
 todos por até um minuto ([`lib/page-cache.ts`](lib/page-cache.ts), ligado em
-[`worker.mjs`](worker.mjs)). Na prática:
+[`worker.mjs`](worker.mjs)). A Cloudflare roda várias instâncias do Worker, e cada uma monta a sua
+cópia: quanto mais movimento, mais visitas recebem a página pronta. Na prática:
 
 - o que se publica, edita ou apaga no painel aparece na hora para quem está logado nele, e em até
   um minuto para os leitores;

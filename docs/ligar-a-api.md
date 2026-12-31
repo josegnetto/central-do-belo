@@ -77,7 +77,7 @@ Se o limite do dia estiver acabando, o site espaça as consultas sozinho. Se ele
 
 O plano gratuito da Cloudflare atende **100 mil acessos por dia** e, acima disso, o site sai do ar até as 21h. Durante a partida, cada página de jogo aberta pergunta o placar a cada 45 segundos: umas **600 pessoas acompanhando o jogo inteiro** já chegam perto do limite. Antes de um jogo grande, vale assinar o plano pago dos Workers (US$ 5 por mês, com 10 milhões de acessos).
 
-Ele também garante só **10 ms de processamento por visita**, e montar uma página custa mais do que isso. Por isso o site monta cada página uma vez e entrega a mesma cópia a todo mundo por até um minuto. O placar não depende disso: ele é consultado à parte, durante o jogo. Se aparecer o erro 1102 da Cloudflare, é esse limite, e a saída é o plano pago.
+Ele também garante só **10 ms de processamento por visita**, e montar uma página custa mais do que isso. Por isso cada instância do servidor monta a página uma vez e reaproveita a cópia por até um minuto: com movimento, quase toda visita recebe a página pronta. O placar não depende disso: ele é consultado à parte, durante o jogo. Se aparecer o erro 1102 da Cloudflare, é esse limite, e a saída é o plano pago.
 
 ## Para voltar atrás
 

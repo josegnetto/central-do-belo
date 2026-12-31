@@ -24,7 +24,7 @@ paga; *código* = precisa de uma mudança no repositório.
 | Integração com a API-Football | Testada contra uma API falsa no mesmo formato, em 10 situações: jogo rolando (gol e apito final), 40 minutos antes com a escalação divulgada, virada do ano sem jogos novos, dados incompletos, chave errada, conta suspensa, plano gratuito, limite do dia estourado, API com erro e API fora do ar. Nenhuma página quebra, e em nenhuma delas volta jogo inventado |
 | Banco fora do ar | O jogo ao vivo, o calendário e a escalação seguem funcionando; as páginas de notícias abertas na última hora continuam no ar |
 | Pedidos ao servidor | **1 por visita** (eram umas 50) e 1 por clique; com jogo rolando, mais 1 a cada 45 segundos |
-| Processamento por visita | De 20 a 45 ms para montar uma página, e de 2 a 7 ms para entregar a que já está pronta (medido neste computador; o plano gratuito garante 10 ms) |
+| Processamento por visita | De 20 a 45 ms para montar uma página, e de 2 a 7 ms para entregar a que já está pronta (medido neste computador; o plano gratuito garante 10 ms). Na prévia da Cloudflare, depois das primeiras visitas, 20 de 20 vieram prontas, em 0,17 s |
 | Build do Cloudflare (`opennextjs-cloudflare build`) | Passa. Worker com **11,8 MiB** (o limite é 64 MiB, nos dois planos) |
 
 O desempenho de 83 a 94 vem da simulação de rede lenta do Lighthouse, e uma
