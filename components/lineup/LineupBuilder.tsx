@@ -51,6 +51,12 @@ function loadDraft(fixtureId: number): SavedDraft | null {
   }
 }
 
+/** O jogador que a pessoa tocou na página do Mercado: "/escalacao#escalar-123". */
+function calledPlayer(squad: SquadPlayer[]): SquadPlayer | undefined {
+  const [, id] = window.location.hash.match(/^#escalar-(\d+)$/) ?? [];
+  return id ? squad.find((player) => player.id === Number(id)) : undefined;
+}
+
 function firstEmpty(picks: Picks, formation: string, preferFor?: PlayerPosition): string | null {
   const slots = FORMATIONS[formation].slots.filter((slot) => picks[slot.id] === undefined);
   if (preferFor) {
@@ -58,6 +64,47 @@ function firstEmpty(picks: Picks, formation: string, preferFor?: PlayerPosition)
     if (fit) return fit.id;
   }
   return slots[0]?.id ?? null;
+}
+
+interface Start {
+  formation: string;
+  picks: Picks;
+  captain: number | null;
+  sent: boolean;
+  message: { tone: "ok" | "error"; text: string } | null;
+}
+
+/** Como o montador abre: o rascunho do aparelho, mais o jogador que a pessoa trouxe do Mercado. */
+function startingLineup(fixtureId: number, squad: SquadPlayer[]): Start {
+  const saved = loadDraft(fixtureId);
+  // Rascunho de antes de uma saída no elenco: tira quem não está mais nele.
+  const ids = new Set(squad.map((p) => p.id));
+  const start: Start = {
+    formation: saved?.formation ?? DEFAULT_FORMATION,
+    picks: Object.fromEntries(Object.entries(saved?.picks ?? {}).filter(([, id]) => ids.has(id))),
+    captain: saved?.captain != null && ids.has(saved.captain) ? saved.captain : null,
+    sent: saved?.sent ?? false,
+    message: null,
+  };
+
+  const called = calledPlayer(squad);
+  if (!called) return start;
+  if (Object.values(start.picks).includes(called.id)) {
+    return { ...start, message: { tone: "ok", text: `${called.name} já está no seu time.` } };
+  }
+  const slot = firstEmpty(start.picks, start.formation, called.position);
+  if (!slot) {
+    return {
+      ...start,
+      message: { tone: "ok", text: `Seu time está completo. Toque numa posição do campo para trocar por ${called.name}.` },
+    };
+  }
+  return {
+    ...start,
+    picks: { ...start.picks, [slot]: called.id },
+    sent: false,
+    message: { tone: "ok", text: `${called.name} entrou no seu time.` },
+  };
 }
 
 function PlayerList({
@@ -148,25 +195,23 @@ function PlayerList({
  * CDB, que soma os votos na "Escalação da torcida".
  */
 export function LineupBuilder({ match, squad }: { match: BuilderMatch; squad: SquadPlayer[] }) {
-  // Rascunho de antes de uma saída no elenco: tira quem não está mais nele.
-  const draft = useMemo(() => {
-    const saved = loadDraft(match.fixtureId);
-    if (!saved) return null;
-    const ids = new Set(squad.map((p) => p.id));
-    const picks = Object.fromEntries(Object.entries(saved.picks ?? {}).filter(([, id]) => ids.has(id)));
-    return { ...saved, picks, captain: saved.captain != null && ids.has(saved.captain) ? saved.captain : null };
-  }, [match.fixtureId, squad]);
-  const [formation, setFormation] = useState(draft?.formation ?? DEFAULT_FORMATION);
-  const [picks, setPicks] = useState<Picks>(draft?.picks ?? {});
-  const [sent, setSent] = useState(draft?.sent ?? false);
-  const [captain, setCaptain] = useState<number | null>(draft?.captain ?? null);
+  const [start] = useState(() => startingLineup(match.fixtureId, squad));
+  const [formation, setFormation] = useState(start.formation);
+  const [picks, setPicks] = useState<Picks>(start.picks);
+  const [sent, setSent] = useState(start.sent);
+  const [captain, setCaptain] = useState<number | null>(start.captain);
   const [shareOpen, setShareOpen] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(() =>
-    firstEmpty(draft?.picks ?? {}, draft?.formation ?? DEFAULT_FORMATION),
-  );
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(() => firstEmpty(start.picks, start.formation));
   const [sheetOpen, setSheetOpen] = useState(false);
   const [busy, setBusy] = useState<"send" | null>(null);
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(start.message);
+
+  // O endereço volta ao normal: recarregar a página não pode escalar o jogador de novo.
+  useEffect(() => {
+    if (window.location.hash.startsWith("#escalar-")) {
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
+  }, []);
 
   const byId = useMemo(() => new Map(squad.map((p) => [p.id, p])), [squad]);
   const slots = FORMATIONS[formation].slots;

@@ -17,7 +17,7 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink",
+          "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.8rem] font-bold text-ink",
           className,
         )}
       >
@@ -32,12 +32,12 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
     return (
       <span
         className={cn(
-          "inline-flex shrink-0 items-center gap-2 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-ink-soft",
+          "inline-flex shrink-0 items-center gap-2 font-display text-[0.8rem] font-bold text-ink-soft",
           className,
         )}
       >
         <span aria-hidden className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
         </span>
         Negociando
@@ -47,7 +47,7 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted",
+        "inline-flex shrink-0 items-center gap-1.5 font-display text-[0.8rem] font-bold text-muted",
         className,
       )}
     >
@@ -58,8 +58,8 @@ export function StatusTag({ status, className }: { status: TransferStatus; class
 }
 
 /**
- * Etiqueta do sentido da movimentação, com a palavra e a seta: CHEGA
- * (preenchida, no vermelho do Belo) ou SAI (em contorno). A seta sozinha não
+ * Etiqueta do sentido da movimentação, com a palavra e a seta: "Chega"
+ * (preenchida, no vermelho do Belo) ou "Sai" (em contorno). A seta sozinha não
  * se explicava: dependia de o torcedor saber a convenção.
  */
 export function DirectionMark({ direction, size = "md" }: { direction: Transfer["direction"]; size?: "sm" | "md" }) {
@@ -68,8 +68,8 @@ export function DirectionMark({ direction, size = "md" }: { direction: Transfer[
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-1 font-display font-bold uppercase tracking-[0.08em]",
-        size === "md" ? "h-7 w-[4.75rem] text-[0.7rem]" : "h-6 w-[3.9rem] text-[0.65rem]",
+        "inline-flex shrink-0 items-center justify-center gap-1 font-display font-bold",
+        size === "md" ? "h-7 w-[4.75rem] text-[0.8rem]" : "h-6 w-[4rem] text-xs",
         arriving ? "bg-accent-deep text-white" : "border border-white/25 text-ink-soft",
       )}
     >
