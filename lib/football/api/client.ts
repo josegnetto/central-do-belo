@@ -34,6 +34,14 @@ const DEFAULT_BASE_URL = "https://v3.football.api-sports.io";
 const KEEP_FOR_S = 7 * 24 * 60 * 60;
 /** Tempo máximo de espera por uma resposta da API. */
 const TIMEOUT_MS = 5_000;
+/** Quanto uma visita espera, contando a vez na fila e as repetições. */
+const DEADLINE_MS = 11_000;
+/**
+ * A API recusa muitas consultas de uma vez, mesmo com o limite do dia folgado:
+ * cada uma sai um pouco depois da anterior e, recusada, é repetida.
+ */
+const SPACING_MS = 200;
+const RETRY_AFTER_MS = [700, 1_300, 2_000];
 /** Quantas respostas cabem na memória de cada instância. */
 const MEMORY_SIZE = 80;
 
@@ -58,6 +66,8 @@ export class FootballApiError extends Error {
     /** Quanto esperar antes de tentar de novo, e se vale para toda consulta ou só para esta. */
     readonly retryMs = MINUTE,
     readonly affectsAll = false,
+    /** Recusada só por ter vindo junto de muitas outras. */
+    readonly tooFast = false,
   ) {
     super(message);
   }
@@ -147,11 +157,34 @@ function errorFrom(errors: unknown): FootballApiError | null {
   if (subjects.some((s) => ["token", "access", "requests"].includes(s))) {
     return new FootballApiError(message, 10 * MINUTE, true);
   }
-  if (subjects.includes("rateLimit")) return new FootballApiError(message, MINUTE, true);
+  if (subjects.includes("rateLimit")) return new FootballApiError(message, 5 * SECOND, false, true);
   return new FootballApiError(message, 10 * MINUTE);
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Quando sai a próxima consulta desta instância. */
+let nextSlot = 0;
+
 async function fetchFromApi(url: string): Promise<Entry> {
+  for (let attempt = 0; ; attempt++) {
+    // A vez é marcada em relógio, sem fila de promessas: no Worker, uma visita
+    // não pode esperar pelo que outra visita abriu.
+    const now = performance.now();
+    const wait = Math.max(0, Math.min(nextSlot - now, 3 * SECOND));
+    nextSlot = Math.max(now, nextSlot) + SPACING_MS;
+    if (wait > 0) await sleep(wait);
+    try {
+      return await requestOnce(url);
+    } catch (error) {
+      if (!(error as FootballApiError).tooFast || attempt >= RETRY_AFTER_MS.length) throw error;
+      // O sorteio evita que as recusadas voltem todas juntas.
+      await sleep(RETRY_AFTER_MS[attempt] + Math.random() * 500);
+    }
+  }
+}
+
+async function requestOnce(url: string): Promise<Entry> {
   const key = apiKey();
   if (!key) throw new FootballApiError("a chave API_FOOTBALL_KEY não está configurada", MINUTE, true);
 
@@ -196,7 +229,7 @@ function keepAlive(work: Promise<unknown>) {
 /** Busca a resposta nova, ou se junta a uma busca igual que já esteja em andamento. */
 function refresh(url: string): Promise<Entry> {
   const running = inflight.get(url);
-  if (running && Date.now() - running.at < 2 * TIMEOUT_MS) return running.promise;
+  if (running && Date.now() - running.at < DEADLINE_MS) return running.promise;
 
   const promise = fetchFromApi(url)
     .then((entry) => {
@@ -225,7 +258,7 @@ function refresh(url: string): Promise<Entry> {
 function withDeadline<T>(promise: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new FootballApiError("a API demorou demais")), TIMEOUT_MS + SECOND);
+    timer = setTimeout(() => reject(new FootballApiError("a API demorou demais")), DEADLINE_MS);
   });
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 }
