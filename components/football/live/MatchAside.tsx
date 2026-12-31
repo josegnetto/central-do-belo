@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { UpcomingRow } from "@/components/football/calendar/FixtureRow";
 import { toView } from "@/components/football/calendar/view";
 import { FormStrip } from "@/components/football/FormStrip";
-import { NextMatchCard } from "@/components/football/NextMatchCard";
+import { MatchTile } from "@/components/football/MatchTile";
 import { getOpponent, getVotingFixture, resultForBelo, type Fixture } from "@/lib/football";
 
 const FORM_SIZE = 5;
@@ -83,7 +83,7 @@ export function MatchAside(props: Around) {
 
   return (
     <div className="grid gap-10 @3xl:grid-cols-2">
-      {next ? <NextMatchCard view={toView(next)} className="self-start" /> : null}
+      {next ? <MatchTile view={toView(next)} className="self-start" /> : null}
       <Block title={neighbors.length > 1 ? "Antes e depois" : "Jogo anterior"} fixtures={neighbors as Fixture[]} />
       <Block title="Outros encontros" fixtures={meetings} />
       <Link href="/calendario#resultados" className="btn btn-line self-start">

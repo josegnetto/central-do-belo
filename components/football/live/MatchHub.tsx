@@ -85,7 +85,7 @@ export function MatchHub({
   const stats = live?.stats ?? null;
   const tabs = TABS.filter((t) => t.id !== "estatisticas" || stats);
   const current: TabId = tab === "estatisticas" && !stats ? "lances" : tab;
-  // Jogo antigo de que a fonte só tem o placar: os outros jogos ocupam a largura toda.
+  // Jogo antigo de que a fonte só tem o placar: as matérias e os outros jogos ocupam a largura toda.
   const bare = !live && finished && !props.official && !props.crowd;
 
   // Placar compacto: aparece quando o placar grande sai da tela, logo abaixo do
@@ -120,7 +120,9 @@ export function MatchHub({
         {notice}
 
         <div className={cn("grid gap-x-12 gap-y-14", !bare && "lg:grid-cols-[minmax(0,1fr)_20rem]")}>
-          {bare ? null : (
+          {bare ? (
+            below
+          ) : (
             <div className="grid min-w-0 gap-y-14 self-start">
               {live ? (
                 <div className="min-w-0">

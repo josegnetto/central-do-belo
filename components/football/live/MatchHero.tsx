@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "@/components/ui/SiteLink";
-import { Fragment } from "react";
 import { ArrowRight, Shirt } from "lucide-react";
 import { AgendaLinks } from "@/components/football/calendar/AgendaLinks";
 import { Countdown } from "@/components/football/Countdown";
@@ -21,6 +20,7 @@ import {
   type Side,
 } from "@/lib/football/live";
 import type { Team } from "@/lib/football/types";
+import { WholeWords } from "@/components/ui/WholeWords";
 import { cn } from "@/lib/cn";
 
 /**
@@ -32,20 +32,6 @@ function shirtOf(team: Team, isBelo: boolean, direction: "90deg" | "270deg"): Re
   const color = isBelo ? "#c0231b" : team.color;
   const [dark, light] = [11, 18].map((share) => `color-mix(in srgb, ${color} ${share}%, #0d0d0d)`);
   return { backgroundImage: `repeating-linear-gradient(${direction}, ${dark} 0 3rem, ${light} 3rem 6rem)` };
-}
-
-/**
- * Cada palavra inteira numa linha: "Botafogo-PB" não pode quebrar no hífen. O
- * espaço fica fora do trecho sem quebra, senão "Nacional de Patos" não quebraria
- * em lugar nenhum e passaria por cima do placar.
- */
-export function WholeWords({ text }: { text: string }) {
-  return text.split(" ").map((word, i) => (
-    <Fragment key={i}>
-      {i > 0 ? " " : null}
-      <span className="whitespace-nowrap">{word}</span>
-    </Fragment>
-  ));
 }
 
 /** Em que pé está o jogo, logo acima do placar: "Ao vivo 67'", "Encerrado", "Adiado", "Dia de jogo". */

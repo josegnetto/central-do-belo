@@ -101,7 +101,7 @@ export function MatchCard({ fixture, kind }: { fixture: Fixture; kind: "next" | 
 }
 
 /** O cartão "Próximo jogo" enquanto a próxima partida não é marcada (entre uma temporada e outra). */
-export function NoNextMatchCard() {
+export function NoMatchTile() {
   return (
     <article className="flex h-full flex-col border border-line border-t-2 border-t-accent bg-paper-muted/50 p-5">
       <h3 className="kicker text-accent">Próximo jogo</h3>

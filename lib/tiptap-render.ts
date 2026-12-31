@@ -51,16 +51,24 @@ function renderChildren(node: JSONContent): string {
   return node.content.map(renderNode).join("");
 }
 
+/**
+ * Parágrafo ou título. Linhas puladas no editor (um parágrafo vazio, uma quebra
+ * antes do título) viravam buracos no meio da matéria: o espaço entre os blocos
+ * já é do estilo da página.
+ */
+function renderBlock(tag: string, node: JSONContent): string {
+  const inner = renderChildren(node).replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, "");
+  return inner ? `<${tag}>${inner}</${tag}>` : "";
+}
+
 function renderNode(node: JSONContent): string {
   switch (node.type) {
     case "doc":
       return renderChildren(node);
     case "paragraph":
-      return `<p>${renderChildren(node)}</p>`;
-    case "heading": {
-      const level = Math.min(6, Math.max(1, Number(node.attrs?.level) || 2));
-      return `<h${level}>${renderChildren(node)}</h${level}>`;
-    }
+      return renderBlock("p", node);
+    case "heading":
+      return renderBlock(`h${Math.min(6, Math.max(1, Number(node.attrs?.level) || 2))}`, node);
     case "bulletList":
       return `<ul>${renderChildren(node)}</ul>`;
     case "orderedList": {

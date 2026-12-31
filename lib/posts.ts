@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, shouldUseMockData } from "@/lib/supabase/env";
 import { MOCK_POSTS } from "@/lib/mock-data";
@@ -23,6 +24,14 @@ function liveFilterOr(nowIso: string) {
   return `status.eq.published,and(status.eq.scheduled,published_at.lte.${nowIso})`;
 }
 
+// Colunas de uma listagem. O `content` (JSON do editor) é de longe o campo mais
+// pesado da tabela e nenhum card usa: trazê-lo só gasta tráfego do Supabase.
+const LIST_COLUMNS =
+  "id, title, slug, excerpt, cover_image_url, category, published_at, created_at, reading_time_minutes, author_name";
+
+/** Página depois da última (`?page=9`): o banco responde com erro; para o site é uma lista vazia. */
+const isPastTheEnd = (error: { code?: string }) => error.code === "PGRST103";
+
 /** Filtro do site público: tira as editorias desativadas (ex.: Scout). */
 const ACTIVE_CATEGORY_FILTER = `(${RETIRED_CATEGORIES.join(",")})`;
 
@@ -46,11 +55,6 @@ export async function getLatestPosts(limit = 10): Promise<PostRow[]> {
   if (error) throw error;
   return data ?? [];
 }
-
-// Colunas de uma listagem. O `content` (JSON do editor) é de longe o campo mais
-// pesado da tabela e nenhum card usa: trazê-lo só gasta tráfego do Supabase.
-const LIST_COLUMNS =
-  "id, title, slug, excerpt, cover_image_url, category, published_at, created_at, reading_time_minutes, author_name";
 
 /** Publicações da home: uma consulta só, que a página reparte entre manchete, destaques e editorias. */
 export async function getHomePosts(limit = 40): Promise<PostListItem[]> {
@@ -77,7 +81,7 @@ export async function getHomePosts(limit = 40): Promise<PostListItem[]> {
 export async function getPostsByCategory(
   category: PostCategory,
   page = 1,
-): Promise<{ posts: PostRow[]; total: number }> {
+): Promise<{ posts: PostListItem[]; total: number }> {
   const nowIso = new Date().toISOString();
   const from = (page - 1) * POSTS_PER_PAGE;
   const to = from + POSTS_PER_PAGE - 1;
@@ -93,18 +97,18 @@ export async function getPostsByCategory(
   const supabase = await createClient();
   const { data, error, count } = await supabase
     .from("posts")
-    .select("*", { count: "exact" })
+    .select(LIST_COLUMNS, { count: "exact" })
     .eq("category", category)
     .or(liveFilterOr(nowIso))
     .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .range(from, to);
 
-  if (error) throw error;
+  if (error && !isPastTheEnd(error)) throw error;
   return { posts: data ?? [], total: count ?? 0 };
 }
 
-export async function getAllPosts(page = 1): Promise<{ posts: PostRow[]; total: number }> {
+export async function getAllPosts(page = 1): Promise<{ posts: PostListItem[]; total: number }> {
   const nowIso = new Date().toISOString();
   const from = (page - 1) * POSTS_PER_PAGE;
   const to = from + POSTS_PER_PAGE - 1;
@@ -118,14 +122,40 @@ export async function getAllPosts(page = 1): Promise<{ posts: PostRow[]; total: 
   const supabase = await createClient();
   const { data, error, count } = await supabase
     .from("posts")
-    .select("*", { count: "exact" })
+    .select(LIST_COLUMNS, { count: "exact" })
     .or(liveFilterOr(nowIso))
     .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .order("published_at", { ascending: false })
     .range(from, to);
 
-  if (error) throw error;
+  if (error && !isPastTheEnd(error)) throw error;
   return { posts: data ?? [], total: count ?? 0 };
+}
+
+/** Publicações que saíram entre dois instantes, da mais antiga para a mais nova: a cobertura de um jogo. */
+export async function getPostsBetween(from: string, to: string): Promise<PostListItem[]> {
+  const nowIso = new Date().toISOString();
+
+  if (!isSupabaseConfigured()) {
+    if (!shouldUseMockData()) return [];
+    return MOCK_POSTS.filter((p) => isLive(p, nowIso) && (p.published_at ?? "") >= from && (p.published_at ?? "") <= to)
+      .sort(sortByPublishedDesc)
+      .reverse();
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(LIST_COLUMNS)
+    .or(liveFilterOr(nowIso))
+    .not("category", "in", ACTIVE_CATEGORY_FILTER)
+    .gte("published_at", from)
+    .lte("published_at", to)
+    .order("published_at", { ascending: true })
+    .limit(60);
+
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function getAllLivePostsForSitemap(): Promise<
@@ -149,10 +179,8 @@ export async function getAllLivePostsForSitemap(): Promise<
   return data ?? [];
 }
 
-export async function getPostBySlug(
-  category: PostCategory,
-  slug: string,
-): Promise<PostRow | null> {
+/** Guardada durante a visita: os metadados e a página pedem a mesma matéria. */
+export const getPostBySlug = cache(async (category: PostCategory, slug: string): Promise<PostRow | null> => {
   const nowIso = new Date().toISOString();
 
   if (!isSupabaseConfigured()) {
@@ -174,9 +202,9 @@ export async function getPostBySlug(
 
   if (error) throw error;
   return data ?? null;
-}
+});
 
-export async function getRelatedPosts(post: PostRow, limit = 3): Promise<PostRow[]> {
+export async function getRelatedPosts(post: PostRow, limit = 3): Promise<PostListItem[]> {
   const nowIso = new Date().toISOString();
 
   if (!isSupabaseConfigured()) {
@@ -189,7 +217,7 @@ export async function getRelatedPosts(post: PostRow, limit = 3): Promise<PostRow
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
-    .select("*")
+    .select(LIST_COLUMNS)
     .eq("category", post.category)
     .neq("id", post.id)
     .or(liveFilterOr(nowIso))
@@ -201,7 +229,7 @@ export async function getRelatedPosts(post: PostRow, limit = 3): Promise<PostRow
   return data ?? [];
 }
 
-export async function searchPosts(query: string): Promise<PostRow[]> {
+export async function searchPosts(query: string): Promise<PostListItem[]> {
   const nowIso = new Date().toISOString();
   const trimmed = query.trim();
   if (!trimmed) return [];
@@ -222,7 +250,7 @@ export async function searchPosts(query: string): Promise<PostRow[]> {
   const tsQuery = trimmed.split(/\s+/).filter(Boolean).join(" & ");
   const { data, error } = await supabase
     .from("posts")
-    .select("*")
+    .select(LIST_COLUMNS)
     .or(liveFilterOr(nowIso))
     .not("category", "in", ACTIVE_CATEGORY_FILTER)
     .textSearch("search_vector", tsQuery, { type: "plain", config: "portuguese" })

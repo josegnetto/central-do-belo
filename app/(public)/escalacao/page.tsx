@@ -3,7 +3,7 @@ import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { toView } from "@/components/football/calendar/view";
 import { KickoffStatus } from "@/components/football/KickoffStatus";
-import { NextMatchCard } from "@/components/football/NextMatchCard";
+import { MatchTile } from "@/components/football/MatchTile";
 import { SampleDataNotice } from "@/components/football/Notices";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { LineupBuilderLoader } from "@/components/lineup/LineupBuilderLoader";
@@ -24,11 +24,11 @@ export const metadata: Metadata = {
 function ForMatch({ fixture }: { fixture: Fixture }) {
   return (
     <>
-      <NextMatchCard view={toView(fixture)} className="hidden w-[21rem] py-4 lg:block">
+      <MatchTile view={toView(fixture)} className="hidden w-[21rem] py-4 lg:block">
         <p className="mt-4 border-t border-line pt-3 text-center text-sm text-ink-soft">
           Envios abertos até o apito inicial
         </p>
-      </NextMatchCard>
+      </MatchTile>
 
       <Link
         href={`/jogo/${fixture.id}`}

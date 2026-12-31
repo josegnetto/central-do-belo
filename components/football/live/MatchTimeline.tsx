@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowDown, ArrowLeftRight, ArrowUp } from "lucide-react";
 import { SoccerBall } from "@/components/icons/SoccerBall";
 import { CardIcon } from "@/components/football/live/CardIcon";
-import { WholeWords } from "@/components/football/live/MatchHero";
+import { WholeWords } from "@/components/ui/WholeWords";
 import type { LiveFixtureProps } from "@/components/football/live/types";
 import { Segmented } from "@/components/ui/Segmented";
 import {

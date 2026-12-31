@@ -284,9 +284,38 @@ body {
   --tw-prose-td-borders: var(--color-line);
 }
 
+/* Letra maior escolhida pelo leitor (components/public/ArticleTools). O resto do
+   texto acompanha, porque as medidas da matéria são em "em". */
+[data-letra="1"] .article-body {
+  font-size: 1.28rem;
+}
+
+[data-letra="2"] .article-body {
+  font-size: 1.45rem;
+}
+
 .article-body p {
   margin-top: 1.25em;
   margin-bottom: 1.25em;
+}
+
+/* Intertítulo: perto do texto que ele abre, longe do que ficou para trás. */
+.article-body :is(h2, h3, h4) {
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  line-height: 1.2;
+}
+
+.article-body h2 {
+  font-size: 1.5em;
+}
+
+.article-body h3 {
+  font-size: 1.25em;
+}
+
+.article-body > :first-child {
+  margin-top: 0;
 }
 
 .article-body a {

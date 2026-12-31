@@ -11,7 +11,7 @@ import {
   isSampleData,
   nextEdition,
 } from "@/lib/football";
-import { MatchCard, NoNextMatchCard } from "@/components/football/MatchCard";
+import { MatchCard, NoMatchTile } from "@/components/football/MatchCard";
 import { LiveSwap } from "@/components/football/live/parts";
 import { LiveMatchCard } from "@/components/football/live/LiveMatchCard";
 import { toLiveFixture } from "@/components/football/live/types";
@@ -81,7 +81,7 @@ export async function MatchCenter() {
             <MatchCard fixture={next} kind="next" />
           </LiveSwap>
         ) : (
-          <NoNextMatchCard />
+          <NoMatchTile />
         )}
         {last ? <MatchCard fixture={last} kind="last" /> : null}
         {hasTable ? (

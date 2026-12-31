@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
 import { SampleDataNotice } from "@/components/football/Notices";
+import { MatchCoverage } from "@/components/football/live/MatchCoverage";
 import { MatchAside, MatchMeetings } from "@/components/football/live/MatchAside";
 import { MatchHub } from "@/components/football/live/MatchHub";
 import { toLiveFixture, type MatchHubProps } from "@/components/football/live/types";
@@ -176,7 +178,14 @@ export default async function JogoPage({ params }: PageProps) {
         />
       }
       notice={<SampleDataNotice className="mb-10" />}
-      below={<MatchMeetings fixture={fixture} fixtures={fixtures} />}
+      below={
+        <>
+          <Suspense fallback={null}>
+            <MatchCoverage fixture={fixture} fixtures={fixtures} />
+          </Suspense>
+          <MatchMeetings fixture={fixture} fixtures={fixtures} />
+        </>
+      }
       aside={<MatchAside fixture={fixture} fixtures={fixtures} />}
     />
   );
