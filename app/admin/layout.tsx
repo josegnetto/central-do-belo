@@ -13,5 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-full bg-paper-muted">{children}</div>;
+  // flex-1: o fundo do painel vai até o fim da tela, mesmo com pouco conteúdo.
+  return <div className="flex-1 bg-paper-muted">{children}</div>;
 }

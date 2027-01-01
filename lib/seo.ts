@@ -1,10 +1,10 @@
 import type { PostRow } from "@/lib/supabase/types";
 import { getCategoryByValue } from "@/lib/constants";
 import {
+  CONTACT_EMAIL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SOCIAL_LINKS,
-  getContactEmail,
   resolveByline,
 } from "@/lib/constants";
 import { stripCoverFraming } from "@/lib/cover-framing";
@@ -59,15 +59,17 @@ export function buildWebSiteJsonLd() {
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
-          url: `${siteUrl}/logobelo.png`,
+          url: `${siteUrl}/logo-cdb-512.png`,
+          width: 512,
+          height: 512,
         },
         sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.x],
-        email: getContactEmail() ?? undefined,
+        email: CONTACT_EMAIL,
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "editorial",
           url: `${siteUrl}/contato`,
-          email: getContactEmail() ?? undefined,
+          email: CONTACT_EMAIL,
           availableLanguage: ["Portuguese"],
         },
         ethicsPolicy: `${siteUrl}/politica-editorial`,
@@ -102,7 +104,9 @@ function buildPublisher() {
     url: siteUrl,
     logo: {
       "@type": "ImageObject",
-      url: `${siteUrl}/logobelo.png`,
+      url: `${siteUrl}/logo-cdb-512.png`,
+      width: 512,
+      height: 512,
     },
   };
 }

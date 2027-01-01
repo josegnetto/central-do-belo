@@ -48,6 +48,7 @@ export default async function PreviewPostPage({ params }: PageProps) {
           <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-sm">
             <Image
               src={post.cover_image_url}
+              unoptimized
               alt={post.title}
               fill
               sizes="(min-width: 768px) 768px, 100vw"

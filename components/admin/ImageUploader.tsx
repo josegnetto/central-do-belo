@@ -14,6 +14,9 @@ import {
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
+/** Largura mínima para a foto não ficar borrada na capa da matéria. */
+const COVER_MIN_WIDTH = 1200;
+
 export function ImageUploader({
   value,
   onChange,
@@ -28,8 +31,14 @@ export function ImageUploader({
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [isAdjusting, setIsAdjusting] = useState(false);
   const dragCounter = useRef(0);
+  const [size, setSize] = useState<{ src: string; width: number; height: number } | null>(null);
 
   const framing = parseCoverFraming(value);
+  // Tamanho real da foto, lido da prévia. Foto pequena fica borrada
+  // na capa da matéria, e foto em pé perde as beiradas: avisa quem está publicando.
+  const currentSize = size && value && size.src === value.split("#")[0] ? size : null;
+  const poorCover =
+    currentSize !== null && (currentSize.height > currentSize.width || currentSize.width < COVER_MIN_WIDTH);
   const hasCustomFraming = framing.x !== DEFAULT_FRAMING.x || framing.y !== DEFAULT_FRAMING.y;
 
   async function uploadFile(file: File) {
@@ -156,11 +165,16 @@ export function ImageUploader({
           >
             <Image
               src={value}
+              unoptimized
               alt="Capa da publicação"
               fill
               sizes="(min-width: 768px) 640px, 100vw"
               className="pointer-events-none object-cover"
               style={{ objectPosition: `${framing.x}% ${framing.y}%` }}
+              onLoad={(event) => {
+                const img = event.currentTarget;
+                setSize({ src: value.split("#")[0], width: img.naturalWidth, height: img.naturalHeight });
+              }}
             />
 
             {/* marcador do ponto focal */}
@@ -242,6 +256,16 @@ export function ImageUploader({
             ) : null}
           </div>
         </>
+      ) : null}
+
+      {poorCover && currentSize ? (
+        <p className="mt-2 max-w-md rounded-sm border border-accent/40 bg-accent-soft px-3 py-2 text-xs text-ink-soft">
+          {currentSize.height > currentSize.width ? "Foto em pé" : "Foto pequena"} ({currentSize.width}×
+          {currentSize.height} px). No site a capa aparece deitada e grande:{" "}
+          {currentSize.height > currentSize.width ? "uma foto em pé perde as beiradas" : "uma foto pequena fica borrada"}.
+          Prefira uma foto horizontal com pelo menos {COVER_MIN_WIDTH} px de largura (a original, não a baixada do
+          Instagram ou do WhatsApp).
+        </p>
       ) : null}
 
       {error ? <p className="mt-2 text-sm text-accent">{error}</p> : null}

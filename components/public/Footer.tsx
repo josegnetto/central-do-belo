@@ -1,153 +1,159 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Image from "next/image";
+import { ArrowUp } from "lucide-react";
 import {
   CATEGORIES,
   DEVELOPER,
   INSTITUTIONAL_LINKS,
+  MATCH_LINKS,
   PARTNERS,
   SITE_DESCRIPTION,
   SITE_NAME,
   SOCIAL_LINKS,
+  type Partner,
 } from "@/lib/constants";
 import { Logo } from "@/components/ui/Logo";
 import { GitHubIcon, InstagramIcon, XIcon } from "@/components/icons/BrandIcons";
+import { cn } from "@/lib/cn";
+
+const SOCIALS = [
+  { label: "Instagram", href: SOCIAL_LINKS.instagram, icon: InstagramIcon },
+  { label: "X", href: SOCIAL_LINKS.x, icon: XIcon },
+];
+
+/** Uma coluna de links. No celular, a institucional ocupa a largura toda, em duas colunas, para não sobrar buraco. */
+function LinkColumn({
+  title,
+  items,
+  wide = false,
+}: {
+  title: string;
+  items: { label: string; href: string }[];
+  wide?: boolean;
+}) {
+  return (
+    <nav aria-label={title} className={cn(wide && "col-span-2 md:col-span-1")}>
+      <h2 className="font-display text-base font-bold text-ink">{title}</h2>
+      <ul className={cn("mt-2 md:mt-4 md:flex md:flex-col md:gap-2.5", wide && "max-md:grid max-md:grid-cols-2 max-md:gap-x-6")}>
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              className="nav-underline inline-block py-2.5 text-sm text-muted transition-colors duration-300 hover:text-ink active:text-ink md:py-0"
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Um parceiro, como uma placa de beira de campo: todas do mesmo tamanho, lado a lado. */
+function PartnerBoard({ partner }: { partner: Partner }) {
+  const board = "group flex h-24 items-center justify-center bg-paper-muted px-4 transition-colors duration-300 md:h-28";
+  const logo = (
+    <Image
+      src={partner.logo}
+      unoptimized
+      alt={partner.name}
+      width={200}
+      height={100}
+      sizes="144px"
+      className="partner-logo h-14 w-36 object-contain transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-active:scale-95"
+    />
+  );
+
+  if (!partner.instagram) {
+    return (
+      <div title={partner.name} className={board}>
+        {logo}
+      </div>
+    );
+  }
+  return (
+    <a
+      href={partner.instagram}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Instagram de ${partner.name}`}
+      title={partner.name}
+      className={cn(board, "hover:bg-line/60")}
+    >
+      {logo}
+    </a>
+  );
+}
 
 export function Footer() {
   const year = new Date().getFullYear();
 
-  const socials = [
-    { label: "Instagram", href: SOCIAL_LINKS.instagram, icon: InstagramIcon },
-    { label: "X", href: SOCIAL_LINKS.x, icon: XIcon },
-  ];
-
   return (
-    <footer className="relative mt-20 overflow-hidden border-t border-line bg-paper-muted">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 15% 20%, var(--color-accent) 0, transparent 35%), radial-gradient(circle at 85% 80%, var(--color-accent) 0, transparent 35%)",
-        }}
-        aria-hidden
-      />
-
-      <div className="relative mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <div className="flex flex-col items-center gap-10 text-center md:flex-row md:items-start md:justify-between md:text-left">
-          <div className="flex max-w-xs flex-col items-center md:items-start">
-            <Logo layout="stacked" size="md" />
-            <p className="mt-4 text-sm text-muted">{SITE_DESCRIPTION}</p>
-            <div className="mt-5 flex items-center gap-3">
-              {socials.map(({ label, href, icon: Icon }) => (
+    <footer className="mt-20 border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[1.5fr_1fr_1fr_1.1fr] md:gap-x-10">
+          <div className="col-span-2 md:col-span-1">
+            <Logo layout="stacked" size="sm" />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{SITE_DESCRIPTION}</p>
+            <div className="mt-5 flex items-center gap-2.5">
+              {SOCIALS.map(({ label, href, icon: Icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-soft transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1 hover:rotate-6 hover:border-accent hover:text-accent hover:shadow-[0_8px_20px_-6px_var(--color-accent-soft)] active:scale-90 active:border-accent active:text-accent"
+                  className="flex h-11 w-11 items-center justify-center border border-line text-ink-soft transition-colors duration-300 hover:border-accent-deep hover:bg-accent-deep hover:text-white active:bg-accent-deep active:text-white"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
-              <span className="text-xs text-muted">{SOCIAL_LINKS.handle}</span>
+              <span className="pl-1 text-sm text-muted">{SOCIAL_LINKS.handle}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-10 sm:flex-row sm:gap-16">
-            <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-                Editorias
-              </h4>
-              <ul className="mt-4 flex flex-col items-center gap-2.5 md:items-start">
-                {CATEGORIES.map((category) => (
-                  <li key={category.value}>
-                    <Link
-                      href={`/${category.slug}`}
-                      className="nav-underline text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent"
-                    >
-                      {category.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
-                Institucional
-              </h4>
-              <ul className="mt-4 flex flex-col items-center gap-2.5 md:items-start">
-                {INSTITUTIONAL_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="nav-underline text-sm text-muted transition-colors duration-300 hover:text-accent active:text-accent"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <LinkColumn
+            title="Editorias"
+            items={CATEGORIES.map((category) => ({ label: category.label, href: `/${category.slug}` }))}
+          />
+          <LinkColumn title="Belo em campo" items={MATCH_LINKS} />
+          <LinkColumn title="Institucional" items={INSTITUTIONAL_LINKS} wide />
         </div>
 
-        <div className="mt-12 flex flex-col items-center border-t border-line pt-8 text-center md:items-start md:text-left">
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
+        <section aria-labelledby="parceiros" className="mt-12">
+          <h2 id="parceiros" className="font-display text-base font-bold text-ink">
             Parceiros
-          </h4>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-4 md:justify-start">
-            {PARTNERS.map((partner) => {
-              const content = (
-                <span className="flex h-16 w-32 items-center justify-center p-2.5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-active:scale-95">
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    width={200}
-                    height={100}
-                    sizes="128px"
-                    className="partner-logo h-full w-full object-contain"
-                  />
-                </span>
-              );
-
-              if (!partner.instagram) {
-                return (
-                  <div key={partner.name} className="group" title={partner.name}>
-                    {content}
-                  </div>
-                );
-              }
-
-              return (
-                <a
-                  key={partner.name}
-                  href={partner.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Instagram de ${partner.name}`}
-                  title={partner.name}
-                  className="group"
-                >
-                  {content}
-                </a>
-              );
-            })}
+          </h2>
+          {/* O fio entre as placas é o próprio fundo da grade aparecendo. */}
+          <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-3 lg:grid-cols-6">
+            {PARTNERS.map((partner) => (
+              <PartnerBoard key={partner.name} partner={partner} />
+            ))}
           </div>
-        </div>
+        </section>
 
-        <div className="mt-10 flex flex-col items-center gap-3 border-t border-line pt-6 text-xs text-muted md:flex-row md:justify-between">
-          <span>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-muted">
+          <span className="basis-full leading-relaxed md:basis-auto">
             © {year} {SITE_NAME}. Portal independente, sem vínculo oficial com o clube.
           </span>
           <a
             href={DEVELOPER.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-1.5 transition-colors duration-300 hover:text-accent"
+            className="flex items-center gap-1.5 py-2.5 transition-colors duration-300 hover:text-accent md:ml-auto"
           >
             <GitHubIcon className="h-3.5 w-3.5" />
             Desenvolvido por <span className="font-semibold">{DEVELOPER.name}</span>
+          </a>
+          <a
+            href="#top"
+            className="group flex min-h-11 items-center gap-2.5 font-display font-bold text-ink-soft transition-colors duration-300 hover:text-accent"
+          >
+            Voltar ao topo
+            <span className="flex h-9 w-9 items-center justify-center border border-line transition-colors duration-300 group-hover:border-accent">
+              <ArrowUp aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+            </span>
           </a>
         </div>
       </div>

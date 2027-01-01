@@ -5,13 +5,36 @@
 export const APP_TIME_ZONE = "America/Sao_Paulo";
 const SAO_PAULO_UTC_OFFSET_MINUTES = 3 * 60;
 
+// Os formatadores são criados uma vez só, aqui fora das funções. Criar um a
+// cada data custa ~0,15 ms: numa lista com a temporada inteira isso passava de
+// 50 ms, e o plano gratuito da Cloudflare dá 10 ms de processamento por visita.
+const longDate = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+  timeZone: APP_TIME_ZONE,
+});
+const shortDateTime = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: APP_TIME_ZONE,
+  hourCycle: "h23",
+});
+const brasiliaParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: APP_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 export function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    timeZone: APP_TIME_ZONE,
-  }).format(new Date(iso));
+  return longDate.format(new Date(iso));
 }
 
 /**
@@ -51,27 +74,11 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
 }
 
 export function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: APP_TIME_ZONE,
-    hourCycle: "h23",
-  }).format(new Date(iso));
+  return shortDateTime.format(new Date(iso));
 }
 
 function getSaoPauloParts(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: APP_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  const parts = brasiliaParts.formatToParts(date);
 
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
   return {

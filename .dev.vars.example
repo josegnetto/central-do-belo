@@ -11,3 +11,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_GA_ID=
 NEXT_PUBLIC_GSC_VERIFICATION=
 NEXT_PUBLIC_ADSENSE_CLIENT_ID=
+
+# Segredos lidos pelo servidor a cada visita (nunca com o prefixo NEXT_PUBLIC_).
+# Sem a chave da API-Football, o site usa os dados de exemplo.
+API_FOOTBALL_KEY=
+VOTE_SALT=

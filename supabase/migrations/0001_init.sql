@@ -3,8 +3,15 @@
 
 create extension if not exists "pgcrypto";
 
-create type post_category as enum ('noticia', 'raio_x', 'analise_pos_jogo', 'contratacao');
-create type post_status as enum ('draft', 'scheduled', 'published');
+-- Os tipos só são criados se ainda não existirem (o arquivo pode rodar de novo).
+do $$ begin
+  create type post_category as enum ('noticia', 'raio_x', 'analise_pos_jogo', 'contratacao');
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  create type post_status as enum ('draft', 'scheduled', 'published');
+exception when duplicate_object then null;
+end $$;
 
 create table if not exists posts (
   id uuid primary key default gen_random_uuid(),

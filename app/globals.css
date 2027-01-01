@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+/* O aplicativo mora nesta pasta, mas não usa Tailwind. */
+@source not "../aplicativo";
 
 /* O site é só modo escuro — não há alternância de tema. */
 :root {
@@ -10,6 +12,9 @@
   --color-accent: #e8352b;
   --color-accent-dark: #ff5b4f;
   --color-accent-soft: rgba(232, 53, 43, 0.32);
+  /* Vermelho mais fechado para botões sólidos: o branco sobre ele passa do
+     contraste mínimo de leitura, o que não acontece com o vermelho vivo. */
+  --color-accent-deep: #c0231b;
   --color-line: #2a2a2a;
   --color-muted: #9c9a95;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0);
@@ -28,11 +33,93 @@
   --color-accent: var(--color-accent);
   --color-accent-dark: var(--color-accent-dark);
   --color-accent-soft: var(--color-accent-soft);
+  --color-accent-deep: var(--color-accent-deep);
   --color-line: var(--color-line);
   --color-muted: var(--color-muted);
 
   --font-sans: var(--font-inter);
   --font-serif: var(--font-lora);
+  --font-display: var(--font-archivo);
+  /* Condensada da página do jogo: a variável --font-bebas só existe lá (ver
+     components/football/live/fonts.ts); fora dela cai na fonte de títulos. */
+  --font-condensed: var(--font-bebas), var(--font-archivo);
+}
+
+/* Na camada base, para uma classe de fonte no título (font-condensed) poder
+   trocar a família: fora de camada esta regra vencia qualquer utilitário. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Rótulo curto (editoria do card, texto de botão, "Ver tudo"). Texto normal
+   em negrito, como nos portais de notícia: a versão anterior, em caixa-alta
+   com letras espaçadas, foi vetada pelo cliente por parecer gerada por IA. */
+.kicker {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Título de impacto: caixa-alta, peso máximo e entrelinha apertada. */
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+/* Traço que se desenha: de cima para baixo (.title-rule) e da esquerda para a direita (.grow-x). */
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Faixa rolável no celular sem a barra de rolagem aparente. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barra vermelha de progresso de leitura no topo do cabeçalho. Usa animação
+   guiada pela rolagem (sem JavaScript); navegador que não suporta simplesmente
+   não mostra a barra. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: left;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @keyframes scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 html {
@@ -40,9 +127,10 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(ellipse 1200px 600px at 50% -10%, var(--color-paper-muted), transparent),
-    var(--color-paper);
+  /* Preto liso. Antes havia um degradê claro no topo, mas o fundo do body vale
+     para a página toda e é desenhado na altura do <html> (uma tela): o degradê
+     se repetia a cada tela rolada e o fundo ficava listrado em faixas. */
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -85,9 +173,38 @@ body {
   --tw-prose-td-borders: var(--color-line);
 }
 
+/* Letra maior escolhida pelo leitor (components/public/ArticleTools). O resto do
+   texto acompanha, porque as medidas da matéria são em "em". */
+[data-letra="1"] .article-body {
+  font-size: 1.28rem;
+}
+
+[data-letra="2"] .article-body {
+  font-size: 1.45rem;
+}
+
 .article-body p {
   margin-top: 1.25em;
   margin-bottom: 1.25em;
+}
+
+/* Intertítulo: perto do texto que ele abre, longe do que ficou para trás. */
+.article-body :is(h2, h3, h4) {
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  line-height: 1.2;
+}
+
+.article-body h2 {
+  font-size: 1.5em;
+}
+
+.article-body h3 {
+  font-size: 1.25em;
+}
+
+.article-body > :first-child {
+  margin-top: 0;
 }
 
 .article-body a {
@@ -97,33 +214,6 @@ body {
 
 .article-body blockquote {
   border-left-color: var(--color-accent);
-}
-
-.star-divider {
-  color: var(--color-accent);
-}
-
-.star-pulse {
-  display: inline-block;
-  animation: star-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes star-pulse {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25) rotate(12deg);
-    opacity: 0.75;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .star-pulse {
-    animation: none;
-  }
 }
 
 /* Entrada das notícias: sobem alguns pixels ganhando opacidade assim que
@@ -174,6 +264,300 @@ body {
   }
 }
 
+/* Entrada guiada pela rolagem: o bloco sobe alguns pixels enquanto aparece na
+   borda de baixo da tela. Sem JavaScript; navegador que não conhece mostra o
+   bloco parado, no lugar. Só para o que fica abaixo da primeira tela. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 170px;
+    }
+  }
+}
+
+/* Filete vermelho dos títulos: se desenha de cima para baixo. */
+.title-rule {
+  position: relative;
+}
+
+.title-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--color-accent);
+  transform-origin: top;
+  animation: draw-y 0.9s var(--ease-smooth) both;
+}
+
+/* Número que sobe de zero até o valor quando a página abre (components/ui/Count).
+   Em CSS para começar na primeira pintura: em JavaScript o número pronto
+   aparecia, voltava a zero e só então contava. */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count::before {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  content: counter(n);
+  animation: count-up 1.1s var(--ease-smooth) backwards;
+  animation-delay: var(--wait, 0ms);
+  /* Quando o valor muda (filtro do calendário), anda de um para o outro. */
+  transition: --n 0.6s var(--ease-smooth);
+}
+
+@keyframes count-up {
+  from {
+    --n: 0;
+  }
+}
+
+/* Barra que cresce da esquerda (resumo da temporada, estatísticas). */
+.grow-x {
+  transform-origin: left;
+  animation: draw-x 0.9s var(--ease-smooth) both;
+}
+
+/* Fora da tela, a animação espera o bloco aparecer (components/ui/PlayOnView). */
+[data-wait] .count::before,
+[data-wait] .grow-x,
+[data-wait] .trophy {
+  animation: none;
+}
+
+[data-wait] .trophy {
+  visibility: hidden;
+}
+
+/* Troféu do campeão (components/football/Trophy): é erguido uma vez, quando aparece. */
+.trophy {
+  transform-origin: bottom;
+  animation: trophy-lift 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+}
+
+@keyframes trophy-lift {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.9);
+  }
+}
+
+/* Listras verticais da camisa do Belo, quase no tom do fundo: só nos painéis de
+   destaque (campeão, Monte sua escalação). São faixas chapadas, não degradê. */
+.stripes {
+  background-color: #121212;
+  background-image: repeating-linear-gradient(90deg, #121212 0 2.5rem, #191919 2.5rem 5rem);
+}
+
+/* Conteúdo que troca no lugar (abas, filtros, formação). */
+.swap-in {
+  animation: rise-in 0.4s var(--ease-smooth) both;
+}
+
+/* Jogador que entra em campo (e a braçadeira do capitão): cresce até o lugar. */
+.spot-in {
+  animation: spot-in 0.4s var(--ease-spring) both;
+}
+
+@keyframes spot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Faixa do próximo jogo, embaixo do cabeçalho: na página inicial repetiria a abertura. */
+body:has(.home-page) .match-bar {
+  display: none;
+}
+
+/* A bola que sai pela lateral no 404 (components/public/BallOut): rola e para do lado de fora. */
+.ball-out {
+  animation: ball-out 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.2s both;
+}
+
+.ball-spin {
+  animation: ball-spin 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.2s both;
+}
+
+@keyframes ball-out {
+  from {
+    transform: translateX(-46rem);
+  }
+}
+
+@keyframes ball-spin {
+  from {
+    transform: rotate(-1080deg);
+  }
+}
+
+/* Número da contagem regressiva: o novo desce para o lugar do anterior. */
+.tick {
+  animation: tick 0.35s var(--ease-smooth) both;
+}
+
+@keyframes tick {
+  from {
+    transform: translateY(-70%);
+    opacity: 0;
+  }
+}
+
+/* Abre e fecha com altura animada onde o navegador sabe fazer; nos outros, abre direto. */
+@supports (interpolate-size: allow-keywords) {
+  .fold {
+    interpolate-size: allow-keywords;
+  }
+
+  .fold::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 0.38s var(--ease-smooth),
+      opacity 0.3s ease,
+      content-visibility 0.38s allow-discrete;
+  }
+
+  .fold[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+.fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Painel que abre por botão: a linha da grade cresce de 0 ao tamanho do conteúdo. */
+.unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s var(--ease-smooth);
+}
+
+.unfold[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+/* Só dobra no celular; no computador fica sempre aberto. */
+@media (min-width: 1024px) {
+  .unfold-mobile {
+    grid-template-rows: 1fr;
+  }
+}
+
+.unfold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count::before {
+    transition: none;
+  }
+
+  .title-rule::before,
+  .count::before,
+  .grow-x,
+  .trophy,
+  .swap-in,
+  .spot-in,
+  .ball-out,
+  .ball-spin,
+  .tick {
+    animation: none;
+  }
+
+  .unfold {
+    transition: none;
+  }
+
+  /* Regra à parte: navegador que não conhece o seletor ignora só esta. */
+  .fold::details-content {
+    transition: none;
+  }
+}
+
+/* Botões das páginas públicas. O de contorno enche de vermelho a partir da
+   esquerda ao passar o mouse; os dois cedem um pouco ao toque.
+   Na camada de componentes, para uma classe de espaço no botão (px-2) valer. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.7rem 1.15rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      background-size 0.4s var(--ease-smooth),
+      border-color 0.3s ease,
+      color 0.25s ease,
+      transform 0.25s var(--ease-smooth);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn svg {
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease-smooth);
+  }
+
+  .btn-solid {
+    background-color: var(--color-accent-deep);
+    color: #fff;
+  }
+
+  .btn-line {
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    background-image: linear-gradient(var(--color-accent-deep), var(--color-accent-deep));
+    background-repeat: no-repeat;
+    background-size: 0 100%;
+  }
+
+  @media (hover: hover) {
+    .btn-solid:hover {
+      background-color: var(--color-accent);
+    }
+
+    .btn-line:hover {
+      border-color: var(--color-accent-deep);
+      background-size: 100% 100%;
+      color: #fff;
+    }
+
+    .btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
 /* Esqueleto de carregamento da home. Enquanto as notícias não chegam do banco,
    a página já desenha a própria estrutura no lugar certo — em vez de tela em
    branco esperando o servidor, o leitor vê o layout na hora e o conteúdo entra
@@ -204,32 +588,24 @@ body {
   }
 }
 
-.card-glow {
+/* Cartão de notícia: ao passar o mouse sobe um pouco e a borda fica vermelha.
+   A foto se aproxima e o título muda de cor (classes do próprio cartão). */
+.card-lift {
   position: relative;
-  z-index: 1;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth), transform 0.35s var(--ease-spring), z-index 0.35s step-end;
+  transition:
+    border-color 0.3s var(--ease-smooth),
+    transform 0.45s var(--ease-smooth);
 }
 
-.card-glow:hover {
-  z-index: 20;
-  border-color: var(--color-accent-soft);
-  box-shadow: var(--shadow-lg), 0 18px 40px -14px var(--color-accent-soft);
-  transform: translateY(-6px) scale(1.035);
-  transition: box-shadow 0.35s var(--ease-smooth), border-color 0.35s var(--ease-smooth), transform 0.35s var(--ease-spring), z-index 0s;
+@media (hover: hover) {
+  .card-lift:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-4px);
+  }
 }
 
-.card-glow:active {
-  transform: translateY(-2px) scale(1.01);
-}
-
-/* Variante para o destaque da home: mantém o brilho, mas quase sem crescer */
-.card-glow-featured:hover {
-  transform: translateY(-3px);
-}
-
-.card-glow-featured:active {
-  transform: translateY(-1px);
+.card-lift:active {
+  transform: scale(0.99);
 }
 
 .shadow-soft {
@@ -267,19 +643,6 @@ body {
   }
 }
 
-/* Crescimento suave tipo "mola" ao passar o mouse */
-.hover-pop {
-  transition: transform 0.4s var(--ease-spring);
-}
-
-.hover-pop:hover {
-  transform: scale(1.06);
-}
-
-.hover-pop:active {
-  transform: scale(0.97);
-}
-
 /* Sublinhado que desliza da esquerda ao passar o mouse — links de navegação */
 .nav-underline {
   position: relative;
@@ -305,7 +668,75 @@ body {
   transform-origin: left;
 }
 
-/* Entrada suave do menu mobile e de outros painéis que aparecem no toque */
+/* Itens da gaveta do celular e linhas inteiras clicáveis (jogos, listas): um
+   filete vermelho entra pela esquerda. Na gaveta ele também empurra o texto e
+   marca a página aberta. */
+.drawer-link,
+.row-link {
+  position: relative;
+  transition:
+    padding-left 0.3s var(--ease-smooth),
+    background-color 0.25s ease,
+    color 0.2s ease;
+}
+
+.drawer-link::before,
+.row-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 3px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transition: transform 0.3s var(--ease-smooth);
+}
+
+.row-link::before {
+  top: 0;
+  bottom: 0;
+}
+
+@media (hover: hover) {
+  .row-link:hover {
+    background-color: var(--color-paper-muted);
+  }
+
+  .row-link:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+.row-link:active {
+  background-color: var(--color-paper-muted);
+}
+
+.row-link:active::before {
+  transform: scaleY(1);
+}
+
+.drawer-link:hover,
+.drawer-link:active,
+.drawer-link[aria-current="page"] {
+  padding-left: 0.85rem;
+}
+
+.drawer-link:hover::before,
+.drawer-link:active::before,
+.drawer-link[aria-current="page"]::before {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-link,
+  .drawer-link::before,
+  .row-link,
+  .row-link::before {
+    transition: none;
+  }
+}
+
 /* O escudo do Belo é quase todo preto e o fundo do site é #0a0a0a: sem
    tratamento, o corpo do escudo some e só sobram o contorno branco e a estrela
    flutuando. O halo claro recorta a silhueta contra o fundo. */
@@ -314,11 +745,16 @@ body {
     drop-shadow(0 24px 42px rgba(0, 0, 0, 0.55));
 }
 
+/* Mesmo recorte, mais discreto, para o escudo pequeno nos jogos e na tabela. */
+.crest-relief-sm {
+  filter: drop-shadow(0 0 3px rgba(244, 242, 239, 0.35));
+}
+
 /* Logos dos parceiros no rodapé.
    As imagens já vêm com fundo transparente, mas cada marca tem sua própria cor
    — e duas delas (Impacto e Equilíbrio) são azul-marinho escuro, que sumiria
    sobre o #0a0a0a do rodapé. Antes isso era resolvido com uma placa branca
-   atrás de cada logo, que destoava do site. Aqui as quatro são normalizadas
+   atrás de cada logo, que destoava do site. Aqui todas são normalizadas
    para branco, virando uma fileira uniforme.
 
    O destaque no hover é de brilho, não de cor: devolver a cor original faria
@@ -336,24 +772,256 @@ body {
   opacity: 1;
 }
 
-/* Flutuação suave e contínua — usada no escudo do banner da home */
-.float-slow {
-  animation: float-slow 5s ease-in-out infinite;
+/* Placar do jogo ao vivo: um brilho rápido a cada gol. */
+.live-score-pop {
+  animation: live-score-pop 1.1s var(--ease-smooth) both;
 }
 
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes live-score-pop {
+  0% {
+    transform: scale(1.35);
+    filter: brightness(1.8);
   }
-  50% {
-    transform: translateY(-10px);
+  100% {
+    transform: none;
+    filter: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float-slow {
+  .live-score-pop {
     animation: none;
   }
 }
 
+/* Aviso "Saiu a escalação": sobe de leve ao aparecer. */
+.lineup-pop {
+  animation: lineup-pop 0.55s var(--ease-smooth) both;
+}
+
+@keyframes lineup-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineup-pop {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Abertura animada (components/public/Splash.tsx). Só existe com a classe
+   "cdb-splash" no <html>, posta por um script no <head> antes da pintura.
+   Linha do tempo (2s):
+   0,00  as cinco facetas da estrela voam e se encaixam no centro da tela
+   0,50  a estrela brilha e sobe para o lugar dela no logo
+   0,60  "CDB" sai do desfoque; o filete se desenha; o nome aparece
+   1,30  as letras somem
+   1,45  a estrela vira uma janela: cresce até cobrir a tela e mostra o site,
+         que já estava carregado por baixo
+   ------------------------------------------------------------------------ */
+@property --ab-s {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+#cdb-abertura {
+  display: none;
+}
+
+.cdb-splash body {
+  overflow: hidden;
+}
+
+.cdb-splash #cdb-abertura {
+  /* largura e altura do logo; a estrela fica no alto dele, centralizada */
+  --w: min(64vw, 280px);
+  --h: calc(var(--w) * 437 / 600);
+  --star-y: calc(50% - var(--h) * 0.3627);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: block;
+  animation: ab-janela 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.45s forwards;
+}
+
+/* O fundo é preto com um furo em forma de estrela (tamanho --ab-s, zero até a
+   saída). O furo fica exatamente embaixo da estrela desenhada. */
+.cdb-ab-fundo {
+  position: absolute;
+  inset: 0;
+  background: var(--color-paper);
+  --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 61,39 98,39 68,60 79,95 50,74 21,95 32,60 2,39 39,39'/%3E%3C/svg%3E");
+  -webkit-mask:
+    var(--estrela) 50% var(--star-y) / var(--ab-s) var(--ab-s) no-repeat,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--estrela) 50% var(--star-y) / var(--ab-s) var(--ab-s) no-repeat exclude,
+    linear-gradient(#000 0 0);
+}
+
+.cdb-ab-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: var(--h);
+  transform: translate(-50%, -50%);
+  animation: ab-logo-sai 0.2s ease-in 1.3s forwards;
+}
+
+.cdb-ab-logo > * {
+  position: absolute;
+  display: block;
+}
+
+/* Letras brancas recortadas pela imagem (máscara), ver Splash.tsx. */
+.cdb-ab-cdb,
+.cdb-ab-nome {
+  background: #fff;
+  -webkit-mask: var(--letras) center / contain no-repeat;
+  mask: var(--letras) center / contain no-repeat;
+}
+
+.cdb-ab-cdb {
+  --letras: url("/splash/cdb.webp");
+  left: 0.33%;
+  top: 27.69%;
+  width: 99.33%;
+  aspect-ratio: 596 / 238;
+  animation: ab-desfoque 0.6s var(--ease-smooth) 0.6s both;
+}
+
+.cdb-ab-filete {
+  left: 29.17%;
+  top: 86.04%;
+  width: 41.67%;
+  height: max(2px, 0.92%);
+  background: #ff312f;
+  transform-origin: center;
+  animation: ab-filete 0.35s var(--ease-smooth) 0.9s both;
+}
+
+.cdb-ab-nome {
+  --letras: url("/splash/nome.webp");
+  left: 14.5%;
+  top: 91.99%;
+  width: 71.33%;
+  aspect-ratio: 428 / 32;
+  animation: ab-desfoque 0.45s var(--ease-smooth) 1s both;
+}
+
+/* A estrela: no fim usa o mesmo --ab-s do furo, então os dois crescem juntos. */
+.cdb-ab-estrela {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--h) / 2 + var(--h) * 0.1373);
+  width: max(calc(var(--w) * 0.2), var(--ab-s));
+  aspect-ratio: 1;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  animation:
+    ab-estrela-sobe 0.45s var(--ease-smooth) 0.5s both,
+    ab-brilho 0.5s ease-out 0.42s both,
+    ab-estrela-sai 0.3s ease-in 1.5s forwards;
+}
+
+.cdb-ab-estrela path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-faceta 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes ab-faceta {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ab-estrela-sobe {
+  0% {
+    /* começa no centro da tela, com o dobro do tamanho */
+    transform: translate(-50%, calc(-50% + var(--h) * 0.3627)) scale(1.9);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes ab-brilho {
+  0% {
+    filter: brightness(1) drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+  35% {
+    filter: brightness(1.45) drop-shadow(0 0 22px rgb(232 53 43 / 0.85));
+  }
+  100% {
+    filter: brightness(1) drop-shadow(0 0 0 rgb(232 53 43 / 0));
+  }
+}
+
+@keyframes ab-desfoque {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10%) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes ab-filete {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ab-logo-sai {
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+@keyframes ab-estrela-sai {
+  100% {
+    opacity: 0;
+  }
+}
+
+/* O furo começa do tamanho da estrela (escondido embaixo dela) e cresce até
+   passar das bordas da tela. */
+@keyframes ab-janela {
+  0% {
+    --ab-s: calc(var(--w) * 0.2);
+  }
+  100% {
+    --ab-s: 900vmax;
+    visibility: hidden;
+  }
+}

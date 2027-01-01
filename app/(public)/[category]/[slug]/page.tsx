@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { getCategoryBySlug, resolveByline } from "@/lib/constants";
 import { getPostBySlug, getRelatedPosts } from "@/lib/posts";
 import { renderTiptapContent } from "@/lib/tiptap-render";
@@ -16,11 +16,11 @@ import { formatDate } from "@/lib/format";
 import { coverObjectPosition, stripCoverFraming } from "@/lib/cover-framing";
 import { proxiedCoverAbsoluteUrl, proxiedCoverPath } from "@/lib/image-proxy";
 import { Breadcrumbs } from "@/components/public/Breadcrumbs";
-import { ShareButtons } from "@/components/public/ShareButtons";
-import { RelatedPosts } from "@/components/public/RelatedPosts";
+import { ArticleAside } from "@/components/public/ArticleAside";
+import { ArticleTools, ShareInvite } from "@/components/public/ArticleTools";
+import { ReadNext } from "@/components/public/ReadNext";
 import { AdSlot } from "@/components/public/AdSlot";
 import { ArticleSkeleton } from "@/components/public/Skeletons";
-import { Badge } from "@/components/ui/Badge";
 
 export const revalidate = 60;
 
@@ -31,10 +31,12 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category: categorySlug, slug } = await params;
   const category = getCategoryBySlug(categorySlug);
-  if (!category) return {};
+  // Dito aqui, antes de a página começar a sair, o endereço responde 404 de
+  // verdade; dentro do artigo, já seria um 200 com o aviso no meio.
+  if (!category) notFound();
 
   const post = await getPostBySlug(category.value, slug);
-  if (!post) return {};
+  if (!post) notFound();
 
   const title = post.seo_title || post.title;
   const description = post.seo_description || post.excerpt || undefined;
@@ -80,6 +82,7 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
   const related = await getRelatedPosts(post);
   const html = renderTiptapContent(post.content);
   const byline = resolveByline(post.author_name);
+  const shared = { url: getPostAbsoluteUrl(post), title: post.title };
 
   const jsonLd = buildNewsArticleJsonLd(post);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -99,27 +102,34 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <div className="rise-in">
-        <Breadcrumbs
-          items={[
-            { label: "Início", href: "/" },
-            { label: category.label, href: `/${category.slug}` },
-            { label: post.title },
-          ]}
-        />
+      <Breadcrumbs
+        jsonLd={false}
+        items={[
+          { label: "Início", href: "/" },
+          { label: category.label, href: `/${category.slug}` },
+          { label: "Matéria" },
+        ]}
+      />
 
-        <div className="mt-3">
-          <Badge tone="accent" star>
-            {category.label}
-          </Badge>
-        </div>
+      <header className="rise-in mt-6 border-b border-line pb-5">
+        <Link
+          href={`/${category.slug}`}
+          className="kicker inline-flex items-center gap-2 text-accent transition-colors hover:text-accent-dark"
+        >
+          <span aria-hidden className="h-3 w-0.5 bg-accent" />
+          {category.label}
+        </Link>
 
-        <h1 className="mt-3 text-3xl md:text-4xl font-bold leading-tight text-ink">{post.title}</h1>
+        <h1 className="mt-3 max-w-[58rem] text-balance text-[1.9rem] font-extrabold leading-[1.1] tracking-tight text-ink md:text-5xl md:leading-[1.05]">
+          {post.title}
+        </h1>
 
-        {post.excerpt ? <p className="mt-4 text-lg text-muted">{post.excerpt}</p> : null}
+        {post.excerpt ? (
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink-soft md:text-xl">{post.excerpt}</p>
+        ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-line py-3 text-sm text-muted">
-          <span>
+        <p className="mt-6 text-sm leading-relaxed text-muted">
+          <span className="max-sm:block">
             Por{" "}
             {byline.isDefault ? (
               <Link
@@ -130,38 +140,54 @@ async function Article({ categorySlug, slug }: { categorySlug: string; slug: str
               </Link>
             ) : (
               <span className="font-semibold text-ink-soft">{byline.name}</span>
-            )}{" "}
-            · {formatDate(post.published_at ?? post.created_at)} · {post.reading_time_minutes} min de
-            leitura
+            )}
           </span>
-          <ShareButtons url={getPostAbsoluteUrl(post)} title={post.title} />
+          <span className="max-sm:hidden"> · </span>
+          {formatDate(post.published_at ?? post.created_at)} · {post.reading_time_minutes} min de leitura
+        </p>
+        <ArticleTools {...shared} className="mt-5 lg:hidden" />
+      </header>
+
+      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
+        <div className="min-w-0">
+          {post.cover_image_url ? (
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-paper-muted">
+              <Image
+                src={proxiedCoverPath(post.cover_image_url)}
+                alt={post.title}
+                fill
+                sizes="(min-width: 1024px) 760px, 100vw"
+                className="object-cover"
+                style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
+                priority
+              />
+            </div>
+          ) : null}
+
+          <div className="mt-8 lg:grid lg:grid-cols-[2.75rem_minmax(0,1fr)] lg:gap-10">
+            <div className="max-lg:hidden">
+              <ArticleTools {...shared} vertical className="sticky top-28" />
+            </div>
+            <div className="min-w-0">
+              <div
+                className="article-body prose prose-lg max-w-none prose-headings:font-display prose-headings:font-extrabold prose-a:text-accent"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+              <ShareInvite {...shared} />
+            </div>
+          </div>
+
+          <div className="mt-10">
+            <AdSlot slot="article-bottom" className="min-h-24" />
+          </div>
+
+          <ReadNext posts={related} />
         </div>
 
-        {post.cover_image_url ? (
-          <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-sm">
-            <Image
-              src={proxiedCoverPath(post.cover_image_url)}
-              alt={post.title}
-              fill
-              sizes="(min-width: 768px) 768px, 100vw"
-              className="object-cover"
-              style={{ objectPosition: coverObjectPosition(post.cover_image_url) }}
-              priority
-            />
-          </div>
-        ) : null}
-
-        <div
-          className="article-body prose prose-lg mt-8 max-w-none prose-headings:font-sans prose-headings:font-bold prose-a:text-accent"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <Suspense fallback={null}>
+          <ArticleAside post={post} shown={related.map(({ id }) => id)} />
+        </Suspense>
       </div>
-
-      <div className="mt-10">
-        <AdSlot slot="article-bottom" className="min-h-24" />
-      </div>
-
-      <RelatedPosts posts={related} />
     </>
   );
 }
@@ -170,7 +196,7 @@ export default async function PostPage({ params }: PageProps) {
   const { category: categorySlug, slug } = await params;
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-8 md:px-6">
+    <article className="mx-auto max-w-6xl px-4 py-8 md:px-6">
       <Suspense fallback={<ArticleSkeleton />}>
         <Article categorySlug={categorySlug} slug={slug} />
       </Suspense>

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { JSONContent } from "@tiptap/core";
 import { Eye } from "lucide-react";
-import { CATEGORIES, EDITORIAL_BYLINE } from "@/lib/constants";
+import { CATEGORIES, EDITORIAL_BYLINE, getCategoryByValue, isRetiredCategory } from "@/lib/constants";
 import type { PostRow } from "@/lib/supabase/types";
 import { slugFromTitle } from "@/lib/slug";
 import { formatDateTimeLocal, saoPauloLocalToUtcIso } from "@/lib/format";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { TitleLengthHint } from "@/components/admin/TitleLengthHint";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 
@@ -140,6 +141,11 @@ export function PostForm({ post }: { post?: PostRow }) {
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="Título da publicação"
             />
+            <TitleLengthHint
+              text={title}
+              note={seoTitle.trim() ? "o Google vai usar o Título para SEO" : undefined}
+              suggestion={'Se preferir, escreva uma versão curta em "SEO (opcional)", mais abaixo.'}
+            />
           </div>
 
           <div>
@@ -190,6 +196,7 @@ export function PostForm({ post }: { post?: PostRow }) {
                   onChange={(e) => setSeoTitle(e.target.value)}
                   placeholder="Se vazio, usa o título da publicação"
                 />
+                <TitleLengthHint text={seoTitle} />
               </div>
               <div>
                 <label htmlFor="seoDescription" className="mb-1 block text-sm font-medium text-ink-soft">
@@ -213,12 +220,23 @@ export function PostForm({ post }: { post?: PostRow }) {
               Categoria
             </label>
             <Select id="category" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
+              {isRetiredCategory(category) ? (
+                <option value={category} disabled>
+                  {getCategoryByValue(category).label}
+                </option>
+              ) : null}
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
               ))}
             </Select>
+            {isRetiredCategory(category) ? (
+              <p className="mt-1 text-xs text-accent">
+                Essa editoria saiu do site e o post não aparece para os leitores. Escolha outra para publicá-lo de
+                novo.
+              </p>
+            ) : null}
           </div>
 
           <div>

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Lora } from "next/font/google";
+import { Archivo, Inter, Lora } from "next/font/google";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/seo";
+import { SPLASH_ENABLED, SPLASH_SCRIPT, Splash } from "@/components/public/Splash";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,6 +15,13 @@ const inter = Inter({
 
 const lora = Lora({
   variable: "--font-lora",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Fonte de títulos: grotesca pesada, a mesma linguagem das peças do clube.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
 });
@@ -67,7 +75,7 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     siteName: SITE_NAME,
     // fallback para páginas sem imagem própria (home, categorias, institucionais)
-    images: [{ url: "/logobelo.png" }],
+    images: [{ url: "/og-cdb.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
@@ -90,8 +98,16 @@ export default function RootLayout({
   const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL || null;
 
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${lora.variable} h-full`}>
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${lora.variable} ${archivo.variable} h-full`}
+      // A rolagem suave vale para os atalhos dentro da página; ao trocar de página, vai direto ao topo.
+      data-scroll-behavior="smooth"
+      // O script da abertura põe a classe "cdb-splash" aqui antes do React hidratar.
+      suppressHydrationWarning
+    >
       <head>
+        {SPLASH_ENABLED ? <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} /> : null}
         {supabaseOrigin ? <link rel="preconnect" href={supabaseOrigin} crossOrigin="" /> : null}
         {/* Preconnect adianta o handshake DNS/TLS dos scripts de anúncio/analytics,
             que costumam ser o maior peso de rede fora do próprio site. */}
@@ -132,6 +148,7 @@ export default function RootLayout({
         ) : null}
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
+        {SPLASH_ENABLED ? <Splash /> : null}
         {children}
       </body>
       {gaId ? <GoogleAnalytics gaId={gaId} /> : null}

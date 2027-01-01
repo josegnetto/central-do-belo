@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".wrangler/**",
     "cloudflare-env.d.ts",
+    // O aplicativo é outro projeto, com as próprias regras.
+    "aplicativo/**",
   ]),
 ]);
 

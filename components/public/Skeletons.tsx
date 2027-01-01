@@ -13,28 +13,13 @@ function Block({ className }: { className?: string }) {
   return <div className={cn("skeleton rounded-sm", className)} aria-hidden />;
 }
 
-/** Linha de manchete compacta (coluna "Destaques" da home). */
-function HeadlineRowSkeleton() {
-  return (
-    <div className="flex gap-3 py-4">
-      <Block className="h-16 w-24 shrink-0 sm:h-[4.5rem] sm:w-28" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <Block className="h-2.5 w-16" />
-        <Block className="h-3.5 w-full" />
-        <Block className="h-3.5 w-4/5" />
-        <Block className="h-2.5 w-14" />
-      </div>
-    </div>
-  );
-}
-
 /** Card de publicação, como o usado nas grades de listagem. */
 function PostCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-md border border-line">
+    <div className="overflow-hidden border border-line">
       <Block className="aspect-[16/10] w-full rounded-none" />
-      <div className="space-y-2.5 p-4">
-        <Block className="h-4 w-24 rounded-full" />
+      <div className="space-y-2.5 p-5">
+        <Block className="h-3 w-24" />
         <Block className="h-4 w-full" />
         <Block className="h-4 w-3/4" />
         <Block className="h-3 w-32" />
@@ -43,94 +28,88 @@ function PostCardSkeleton() {
   );
 }
 
-/** Grade de publicações: categorias, "todas as publicações" e busca. */
-export function PostGridSkeleton({ count = 6 }: { count?: number }) {
+/** Lista de uma editoria e "todas as publicações": uma grande, duas ao lado e a grade (ver PostList). */
+export function PostListSkeleton() {
   return (
     <div
-      className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
+      className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-10 lg:grid-cols-6"
       role="status"
       aria-label="Carregando publicações"
     >
-      {Array.from({ length: count }, (_, index) => (
-        <PostCardSkeleton key={index} />
+      <div className="flex flex-col sm:col-span-2 sm:border sm:border-line lg:col-span-4 lg:row-span-2">
+        <Block className="aspect-[16/10] w-full rounded-none lg:aspect-auto lg:min-h-80 lg:flex-1" />
+        <div className="space-y-3 pt-5 sm:p-6">
+          <Block className="h-7 w-full" />
+          <Block className="h-7 w-2/3" />
+          <Block className="h-4 w-4/5" />
+        </div>
+      </div>
+      {Array.from({ length: 5 }, (_, index) => (
+        <div key={index} className="lg:col-span-2">
+          <div className="max-sm:hidden">
+            <PostCardSkeleton />
+          </div>
+          <RowSkeleton className="sm:hidden" />
+        </div>
       ))}
     </div>
   );
 }
 
-/** Página de uma publicação: título, ficha, capa e corpo do texto. */
-export function ArticleSkeleton() {
+/** Publicação em linha: título à esquerda, foto pequena à direita (lista no celular, busca). */
+function RowSkeleton({ className }: { className?: string }) {
   return (
-    <div role="status" aria-label="Carregando publicação">
-      <Block className="h-3 w-56 max-w-full" />
-      <Block className="mt-3 h-6 w-28 rounded-full" />
-
-      <div className="mt-3 space-y-2">
-        <Block className="h-8 w-full md:h-10" />
-        <Block className="h-8 w-3/4 md:h-10" />
-      </div>
-
-      <div className="mt-4 space-y-2">
-        <Block className="h-5 w-full" />
-        <Block className="h-5 w-2/3" />
-      </div>
-
-      {/* Assinatura à esquerda e botões de compartilhar à direita, como na ficha real. */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-line py-3">
-        <Block className="h-4 w-72 max-w-full" />
-        <Block className="h-8 w-44" />
-      </div>
-
-      <Block className="mt-6 aspect-[16/9] w-full" />
-
-      <div className="mt-8 space-y-3">
-        <Block className="h-4 w-full" />
-        <Block className="h-4 w-full" />
-        <Block className="h-4 w-5/6" />
+    <div className={cn("flex gap-4", className)}>
+      <div className="flex-1 space-y-2.5">
         <Block className="h-4 w-full" />
         <Block className="h-4 w-3/4" />
+        <Block className="h-3 w-24" />
       </div>
+      <Block className="aspect-[4/3] w-[7.25rem] shrink-0 rounded-none" />
     </div>
   );
 }
 
-/** Home: manchete, coluna de destaques e grade das últimas. */
-export function HomeSkeleton() {
+/** Resultados da busca, em linhas. */
+export function SearchSkeleton() {
   return (
-    <div role="status" aria-label="Carregando publicações">
-      <section className="border-b border-line py-6 md:py-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <Block className="aspect-[16/9] w-full rounded-md lg:aspect-[21/9]" />
-            <div className="mt-4 space-y-3">
-              <Block className="h-3 w-20" />
-              <Block className="h-7 w-11/12 md:h-9" />
-              <Block className="h-7 w-3/5 md:h-9" />
-              <Block className="h-4 w-full" />
-              <Block className="h-4 w-2/3" />
-            </div>
+    <div className="space-y-6" role="status" aria-label="Buscando">
+      {Array.from({ length: 4 }, (_, index) => (
+        <RowSkeleton key={index} />
+      ))}
+    </div>
+  );
+}
+
+/** Página de uma publicação: título, assinatura, capa e texto, com a coluna lateral no computador. */
+export function ArticleSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando publicação">
+      <Block className="h-3 w-40" />
+
+      <div className="mt-6 border-b border-line pb-5">
+        <Block className="h-3 w-24" />
+        <div className="mt-4 max-w-[58rem] space-y-2.5">
+          <Block className="h-8 w-full md:h-11" />
+          <Block className="h-8 w-3/4 md:h-11" />
+        </div>
+        <Block className="mt-5 h-5 w-full max-w-3xl" />
+        <Block className="mt-6 h-4 w-72 max-w-full" />
+        <Block className="mt-5 h-11 w-full lg:hidden" />
+      </div>
+
+      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
+        <div>
+          <Block className="aspect-[16/9] w-full rounded-none" />
+          <div className="mt-8 space-y-3 lg:pl-[5.25rem]">
+            <Block className="h-4 w-full" />
+            <Block className="h-4 w-full" />
+            <Block className="h-4 w-5/6" />
+            <Block className="h-4 w-full" />
+            <Block className="h-4 w-3/4" />
           </div>
-
-          <aside className="lg:col-span-1">
-            <div className="mb-1 border-b-2 border-accent pb-2">
-              <Block className="h-4 w-28" />
-            </div>
-            <div className="divide-y divide-line">
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-              <HeadlineRowSkeleton />
-            </div>
-          </aside>
         </div>
-      </section>
-
-      <div className="pb-12 pt-6">
-        <div className="mb-1 flex items-center justify-between gap-3 border-b-2 border-accent pb-2">
-          <Block className="h-4 w-44" />
-          <Block className="h-4 w-20" />
-        </div>
-        <PostGridSkeleton count={3} />
+        <Block className="h-72 w-full rounded-none max-lg:hidden" />
       </div>
     </div>
   );
