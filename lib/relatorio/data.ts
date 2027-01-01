@@ -1,4 +1,5 @@
 import "server-only";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getFixtures } from "@/lib/football";
 import { createClient } from "@/lib/supabase/server";
 
@@ -168,6 +169,26 @@ async function content(week: Period, before: Period) {
   };
 }
 
+/**
+ * O segredo vem por process.env ou, se faltar ali, direto do Worker. Sem ele, o
+ * painel mostra o que chegou: só os NOMES das chaves, nunca os valores.
+ */
+function readToken() {
+  let bindings: Record<string, unknown> = {};
+  try {
+    bindings = getCloudflareContext().env as unknown as Record<string, unknown>;
+  } catch {
+    // Na máquina de desenvolvimento não há Worker.
+  }
+  const raw = process.env.CF_ANALYTICS_TOKEN ?? bindings.CF_ANALYTICS_TOKEN;
+  const token = typeof raw === "string" ? raw.trim() : "";
+  const names = [...new Set([...Object.keys(bindings), ...Object.keys(process.env)])]
+    .filter((name) => /CF_|ANALYTICS|TOKEN|FOOTBALL|VOTE/i.test(name))
+    .sort()
+    .map((name) => JSON.stringify(name));
+  return { token, empty: raw !== undefined && !token, names };
+}
+
 export type Report = Awaited<ReturnType<typeof getReport>>;
 
 export async function getReport() {
@@ -175,7 +196,7 @@ export async function getReport() {
   const today = Date.parse(iso(now).slice(0, 10));
   const week = { from: today - 6 * DAY, to: now };
   const before = { from: week.from - 7 * DAY, to: now - 7 * DAY };
-  const token = process.env.CF_ANALYTICS_TOKEN?.trim();
+  const { token, empty, names } = readToken();
 
   const [access, site] = await Promise.all([
     token
@@ -227,5 +248,5 @@ export async function getReport() {
       errors,
     };
   }
-  return { week, traffic, missingToken: !token, error: access.error, ...site };
+  return { week, traffic, missingToken: !token, diagnosis: token ? null : { empty, names }, error: access.error, ...site };
 }

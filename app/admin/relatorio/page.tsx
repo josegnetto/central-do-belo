@@ -173,7 +173,7 @@ function Hours({ rows }: { rows: { at: number; views: number }[] }) {
 }
 
 /** O que fazer enquanto a chave de leitura não está no servidor. */
-function MissingToken() {
+function MissingToken({ diagnosis }: { diagnosis: Report["diagnosis"] }) {
   return (
     <section className="mt-6 border border-line bg-paper p-5 text-sm text-ink-soft">
       <h2 className="text-lg font-bold text-ink">Falta a chave para ler os acessos</h2>
@@ -190,6 +190,12 @@ function MissingToken() {
         </li>
         <li>Recarregue esta página.</li>
       </ol>
+      {diagnosis ? (
+        <p className="mt-4 break-words border-t border-line pt-3 text-xs text-muted">
+          Diagnóstico: CF_ANALYTICS_TOKEN {diagnosis.empty ? "chegou vazio" : "não chegou ao site"}. Chaves recebidas (só
+          os nomes): {diagnosis.names.join(", ") || "nenhuma"}.
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -221,7 +227,7 @@ export default async function AdminRelatorioPage() {
         </section>
       ) : null}
 
-      {report.missingToken ? <MissingToken /> : null}
+      {report.missingToken ? <MissingToken diagnosis={report.diagnosis} /> : null}
       {report.error ? (
         <p role="alert" className="mt-6 border border-accent p-4 text-sm text-ink">
           A Cloudflare não respondeu com os acessos ({report.error}). Confira a chave CF_ANALYTICS_TOKEN ou tente de novo.
