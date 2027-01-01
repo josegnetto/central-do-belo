@@ -6,6 +6,7 @@ import { SquadManager } from "@/components/admin/elenco/SquadManager";
 import { requireAdminUser } from "@/lib/auth";
 import { getSquadForAdmin } from "@/lib/elenco/data";
 import { normalize } from "@/lib/football/text";
+import { builtInPhoto } from "@/lib/mercado/fotos";
 import { listTransfersForAdmin } from "@/lib/mercado/data";
 
 export const metadata: Metadata = { title: "Elenco" };
@@ -19,7 +20,7 @@ export default async function AdminElencoPage() {
   const { transfers } = await listTransfersForAdmin();
   const unlisted = new Map(
     transfers
-      .filter((t) => t.direction === "saida" && !listed.has(normalize(t.player_name)))
+      .filter((t) => t.direction === "saida" && !listed.has(normalize(t.player_name)) && !builtInPhoto(t.player_name))
       .map((t) => [normalize(t.player_name), { name: t.player_name, position: t.position }]),
   );
 
