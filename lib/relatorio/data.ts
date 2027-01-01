@@ -1,6 +1,7 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getFixtures } from "@/lib/football";
+import type { Fixture } from "@/lib/football/types";
 import { createClient } from "@/lib/supabase/server";
 import { DAILY_REQUESTS, HEALTH, healthLevel } from "./saude";
 
@@ -267,6 +268,27 @@ export async function getReport() {
   return { week, traffic, missingToken: !token, diagnosis: token ? null : { empty, names }, error: access.error, ...site };
 }
 
+/** O site recebe escalações desde dezembro de 2026: jogo anterior não tem nenhuma. */
+const FIRST_LINEUPS = Date.UTC(2026, 11, 1);
+
+/**
+ * Quantas escalações a torcida já enviou, somando os jogos. Só a contagem vem do
+ * banco. No máximo 30 jogos (os mais novos): o plano gratuito da Cloudflare limita
+ * as consultas de cada pedido. Se uma falhar, null: melhor sem número do que errado.
+ */
+async function countLineups(supabase: Awaited<ReturnType<typeof createClient>>, fixtures: Fixture[]) {
+  const games = fixtures.filter((f) => Date.parse(f.kickoff) >= FIRST_LINEUPS);
+  const ahead = games.filter((f) => f.status !== "finished").slice(0, 6);
+  const played = games.filter((f) => f.status === "finished").slice(-24);
+  const counts = await Promise.all(
+    [...played, ...ahead].map(async (f) => {
+      const { count, error } = await supabase.rpc("fan_lineup_votes", { p_fixture_id: f.id }, { count: "exact", head: true });
+      return error ? null : count;
+    }),
+  );
+  return counts.reduce<number | null>((sum, n) => (sum === null || n === null ? null : sum + n), 0);
+}
+
 /**
  * O resumo público, para o widget do celular: só totais. Página que não é do site
  * (endereço inventado por robô) fica de fora. Sem a chave, devolve null.
@@ -293,6 +315,7 @@ export async function getSummary() {
     ...(posts.data ?? []).map((post): [string, string] => [`/noticias/${post.slug}`, post.title]),
   ]);
   const traffic = toTraffic(data, week, names);
+  const lineups = await countLineups(supabase, fixtures);
   const { vitals } = traffic;
   const check = (id: keyof typeof HEALTH, value: number) => ({ id, value, level: healthLevel(value, HEALTH[id]) });
   return {
@@ -301,6 +324,8 @@ export async function getSummary() {
     views: traffic.views,
     /** Páginas abertas nos últimos 30 minutos. */
     online: traffic.online,
+    /** Escalações enviadas pela torcida até hoje; null se o banco não respondeu. */
+    lineups,
     days: traffic.days,
     pages: data.account.pages
       .flatMap(({ dimensions: { requestPath: path }, count }) => {
