@@ -38,7 +38,7 @@ const account = (dataset, filter, body, extra = "limit:10,orderBy:[count_DESC]")
   graphql(`{viewer{accounts(filter:{accountTag:"${ACCOUNT}"}){x:${dataset}(${extra},filter:{${filter}}){${body}}}}}`).accounts[0].x;
 
 // O navegador dos nossos testes automáticos não conta como visitante.
-const visitors = (p) => `${span(p)},userAgentBrowser_neq:"ChromeHeadless"`;
+const visitors = (p) => `${span(p)},userAgentBrowser_neq:"ChromeHeadless",requestPath_notlike:"/admin%"`;
 const pageloads = (p, dimension) =>
   account("rumPageloadEventsAdaptiveGroups", visitors(p), `count sum{visits}${dimension ? ` dimensions{${dimension}}` : ""}`, dimension === "date" ? "limit:10,orderBy:[date_ASC]" : "limit:12,orderBy:[count_DESC]");
 

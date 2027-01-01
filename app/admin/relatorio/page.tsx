@@ -1,174 +1,351 @@
 import type { Metadata } from "next";
+import { Camera, Globe, Link2, MessageCircle, Search, Smartphone, ThumbsUp, User, type LucideIcon } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import {
+  Card,
+  Columns,
+  Crowd,
+  Health,
+  OutOfTen,
+  Ranking,
+  crowdText,
+  num,
+  plural,
+  time,
+} from "@/components/admin/relatorio/charts";
 import { requireAdminUser } from "@/lib/auth";
-import { cn } from "@/lib/cn";
-import { getReport, type Ranking, type Report } from "@/lib/relatorio/data";
+import { getReport, type Ranking as Counts, type Report } from "@/lib/relatorio/data";
 
 export const metadata: Metadata = { title: "Relatório" };
 
-const DAY = 86_400_000;
-const num = (n: number, digits = 0) => n.toLocaleString("pt-BR", { maximumFractionDigits: digits });
-const date = (ms: number, options: Intl.DateTimeFormatOptions) =>
-  new Date(ms).toLocaleDateString("pt-BR", { timeZone: "UTC", ...options });
-// O relógio de João Pessoa.
-const clock = (ms: number, options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }) =>
-  new Date(ms).toLocaleTimeString("pt-BR", { timeZone: "America/Fortaleza", ...options });
-const dayMonth = (ms: number) => date(ms, { day: "2-digit", month: "2-digit" });
-const delta = (now: number, past: number) =>
-  past
-    ? `${now >= past ? "▲" : "▼"} ${num(Math.abs((now / past - 1) * 100))}% (antes: ${num(past)})`
-    : "sem semana anterior para comparar";
+type Traffic = NonNullable<Report["traffic"]>;
 
-function Card({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
+/** O que cada origem quer dizer, para quem não é da área. */
+const SOURCE_INFO: Record<string, { Icon: LucideIcon; hint: string }> = {
+  Direto: { Icon: Link2, hint: "Digitou o endereço ou tocou num link, como os do WhatsApp." },
+  Instagram: { Icon: Camera, hint: "Tocou no link da bio, de um story ou de uma mensagem." },
+  Google: { Icon: Search, hint: "Pesquisou e achou o site." },
+  Facebook: { Icon: ThumbsUp, hint: "Tocou num link de lá." },
+  WhatsApp: { Icon: MessageCircle, hint: "Tocou num link recebido na conversa." },
+  Bing: { Icon: Search, hint: "Pesquisou no buscador da Microsoft." },
+};
+
+const total = (rows: Counts) => rows.reduce((n, [, count]) => n + count, 0);
+const share = (rows: Counts, name: string) => (rows.find(([n]) => n === name)?.[1] ?? 0) / Math.max(1, total(rows));
+/** Com pouca gente na semana anterior, a porcentagem dispara e não diz nada. */
+const ENOUGH = 50;
+
+function comparison(now: number, past: number): string {
+  if (past < ENOUGH) return "Ainda é cedo para comparar com a semana anterior.";
+  const change = Math.round((now / past - 1) * 100);
+  if (Math.abs(change) < 5) return "Ficou igual à semana anterior.";
+  return `São ${num(Math.abs(change))}% ${change > 0 ? "a mais" : "a menos"} que na semana anterior.`;
+}
+
+/** Até três dicas, da que mais ajuda para a que menos ajuda. */
+function tips({ traffic, posts, photos, squad }: Report): { title: string; text: string }[] {
+  const list: { title: string; text: string }[] = [];
+  if (!posts) list.push({ title: "Publique uma matéria", text: "Nenhuma saiu nesta semana. Novidade é o que faz o torcedor voltar." });
+  if (traffic && share(traffic.sources, "Instagram") >= 0.2) {
+    list.push({
+      title: "Poste o link no Instagram",
+      text: `${num(share(traffic.sources, "Instagram") * 100)}% das pessoas chegaram por lá. Cada matéria merece um story com link.`,
+    });
+  } else if (traffic && traffic.visits > 0) {
+    list.push({ title: "Divulgue no Instagram", text: "Pouca gente está vindo de lá. Um story com link já ajuda." });
+  }
+  if (photos < squad) list.push({ title: "Complete as fotos do elenco", text: `Faltam ${squad - photos} de ${squad}.` });
+  if (traffic?.errors) list.push({ title: "Avise quem cuida do site", text: `Ele falhou ${plural(traffic.errors, "vez", "vezes")} nesta semana.` });
+  return list.slice(0, 3);
+}
+
+function Chapter({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
   return (
-    <section className={cn("min-w-0 border border-line bg-paper p-5", wide && "md:col-span-2")}>
-      <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
-      {children}
+    <section className="mt-12">
+      <h2 className="text-2xl font-bold text-ink md:text-3xl">
+        {title}
+        <span className="text-accent">.</span>
+      </h2>
+      <p className="mt-1 text-base text-muted">{text}</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">{children}</div>
     </section>
   );
 }
 
-function Tile({ title, value, note }: { title: string; value: number; note: string }) {
-  return (
-    <div className="border border-line bg-paper p-4">
-      <p className="text-sm text-ink-soft">{title}</p>
-      <p className="text-3xl font-bold tabular-nums text-ink">{num(value)}</p>
-      <p className="mt-1 text-xs text-muted">{note}</p>
-    </div>
-  );
-}
-
-function Bars({ rows, unit }: { rows: Ranking; unit: string }) {
-  if (rows.length === 0) return <p className="text-sm text-muted">Sem dados neste período.</p>;
-  const max = Math.max(1, ...rows.map(([, n]) => n));
-  return (
-    <>
-      <ul className="space-y-2.5">
-        {rows.map(([name, count], i) => (
-          <li key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
-            <span className="truncate text-ink" title={name}>
-              {name}
-            </span>
-            <span aria-hidden className="h-3 rounded-sm bg-white/5">
-              <span className="block h-full rounded-sm bg-accent" style={{ width: `${(count / max) * 100}%` }} />
-            </span>
-            <span className="text-right font-semibold tabular-nums text-ink">{num(count)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs text-muted">{unit}</p>
-    </>
-  );
-}
-
-function Days({ from, now, past }: { from: number; now: number[]; past: number[] }) {
-  const max = Math.max(1, ...now, ...past);
-  const bar = (value: number, color: string) => (
-    <span className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-      <span className="text-xs tabular-nums text-ink">{num(value)}</span>
-      <span className={cn("w-full max-w-10 rounded-t-sm", color)} style={{ height: `${(value / max) * 85}%` }} />
-    </span>
-  );
-  return (
-    <>
-      <ol className="flex h-48 gap-2 md:gap-5">
-        {now.map((value, i) => (
-          <li key={i} className="flex min-w-0 flex-1 flex-col">
-            <span className="flex min-h-0 flex-1 gap-0.5 border-b border-line">
-              <span className="sr-only">Semana anterior e atual:</span>
-              {bar(past[i], "bg-white/25")}
-              {bar(value, "bg-accent")}
-            </span>
-            <span className="pt-1 text-center text-xs text-muted">{date(from + i * DAY, { weekday: "short" })}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 flex gap-4 text-xs text-muted">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-accent" /> Esta semana
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-white/25" /> Semana anterior
-        </span>
-      </p>
-    </>
-  );
-}
-
-function Gauge({ title, value, shown, good, bad, help }: {
-  title: string;
-  value: number;
-  shown: string;
-  good: number;
-  bad: number;
-  help: string;
-}) {
-  const level =
-    value <= good
-      ? { label: "✓ Bom", text: "text-[#0ca30c]", fill: "bg-[#0ca30c]" }
-      : value <= bad
-        ? { label: "! Atenção", text: "text-[#fab219]", fill: "bg-[#fab219]" }
-        : { label: "✕ Ruim", text: "text-accent", fill: "bg-accent" };
-  const max = Math.max(bad * 1.4, value);
+function BigNumber({ value, label, text }: { value: number; label: string; text: string }) {
   return (
     <div>
-      <p className="text-sm text-ink-soft">{title}</p>
-      <p className="mt-1">
-        <span className="text-2xl font-bold tabular-nums text-ink">{shown}</span>{" "}
-        <span className={cn("text-sm font-semibold", level.text)}>{level.label}</span>
-      </p>
-      <div aria-hidden className="relative mt-2 h-3 rounded-sm bg-white/5">
-        <div className={cn("h-full rounded-sm", level.fill)} style={{ width: `${Math.max(1.5, (value / max) * 100)}%` }} />
-        <div className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${(good / max) * 100}%` }} />
-      </div>
-      <p className="mt-2 text-xs text-muted">{help}</p>
+      <p className="font-display text-6xl font-black tabular-nums leading-none text-ink">{num(value)}</p>
+      <p className="mt-2 text-lg font-bold text-ink">{label}</p>
+      <p className="mt-1 text-sm text-ink-soft">{text}</p>
     </div>
   );
 }
 
-function notes({ traffic, posts, photos, squad }: Report): string[] {
-  const list: string[] = [];
-  if (traffic) {
-    const outside = traffic.sources.reduce((n, [, count]) => n + count, 0);
-    const instagram = traffic.sources.find(([name]) => name === "Instagram")?.[1] ?? 0;
-    if (instagram && instagram / outside >= 0.2) {
-      list.push(`O Instagram trouxe ${num((instagram / outside) * 100)}% das entradas: vale postar o link das matérias e dos jogos lá.`);
-    }
-    if (traffic.errors) list.push(`${num(traffic.errors)} respostas com erro no servidor.`);
-    const lcp = (traffic.vitals?.largestContentfulPaintP75 ?? 0) / 1e6;
-    if (lcp > 2.5) list.push(`A página demora ${num(lcp, 1)} s para mostrar o principal (o ideal é até 2,5 s).`);
-    if (traffic.cpuTypical > 10) {
-      list.push(`O processamento típico do servidor (${num(traffic.cpuTypical)} ms) passa dos 10 ms do plano gratuito.`);
-    }
-    if (traffic.peak > 70_000) list.push(`O dia mais cheio usou ${num(traffic.peak)} das 100.000 chamadas gratuitas.`);
-  }
-  if (!posts) list.push("Nenhuma matéria publicada na semana.");
-  if (photos < squad) list.push(`Faltam fotos de ${squad - photos} dos ${squad} jogadores do elenco.`);
-  return list;
+function Movement({ traffic, now }: { traffic: Traffic; now: number }) {
+  const best = traffic.days.reduce((a, b) => (b.visits > a.visits ? b : a));
+  const busiest = traffic.hours.reduce((a, b) => (b.views > a.views ? b : a));
+  const hour = (at: number) => `${Number(time(at, { hour: "2-digit", hour12: false }))}h`;
+  return (
+    <Chapter title="Movimento" text="Quanta gente passa pelo site e em que momento.">
+      <Card
+        title="Como está agora?"
+        answer={crowdText(traffic.online)}
+        help="quanto mais degraus vermelhos, mais movimento. O número embaixo é quantas páginas foram abertas em meia hora."
+      >
+        <p className="mb-5 flex items-baseline gap-3">
+          <span className="font-display text-5xl font-black tabular-nums leading-none text-ink">{num(traffic.online)}</span>
+          <span className="text-sm text-ink-soft">
+            {traffic.online === 1 ? "página aberta" : "páginas abertas"} nos últimos 30 minutos
+          </span>
+        </p>
+        <Crowd views={traffic.online} />
+      </Card>
+
+      <Card
+        title="Em que dia veio mais gente?"
+        answer={
+          best.visits ? (
+            <>
+              <strong className="capitalize text-ink">{time(best.at, { weekday: "long" })}</strong>, com{" "}
+              {plural(best.visits, "visita", "visitas")}.
+            </>
+          ) : (
+            "Ainda não houve visitas."
+          )
+        }
+        help="cada barra é um dia, e o número em cima são as visitas. A vermelha é o dia mais cheio. Hoje ainda vai crescer."
+      >
+        <Columns
+          unit="visitas"
+          rows={traffic.days.map(({ at, visits }, i) => ({
+            key: at,
+            value: visits,
+            label: i === 6 ? "Hoje" : time(at, { weekday: "short" }).replace(".", ""),
+          }))}
+        />
+      </Card>
+
+      <Card
+        wide
+        title="A que horas o torcedor entra?"
+        answer={
+          busiest.views ? (
+            <>
+              Nas últimas 24 horas, o pico foi às <strong className="text-ink">{hour(busiest.at)}</strong>. Se o pico se
+              repetir nos próximos dias, é uma boa hora para postar.
+            </>
+          ) : (
+            "Nenhuma página aberta nas últimas 24 horas."
+          )
+        }
+        help={`cada barra é uma hora, da mais antiga (esquerda) até agora, ${time(now, { hour: "2-digit", minute: "2-digit" })} (direita). A vermelha é a hora com mais páginas abertas.`}
+      >
+        <Columns
+          unit="páginas abertas"
+          rows={traffic.hours.map(({ at, views }, i) => ({
+            key: at,
+            value: views,
+            label: i === 23 ? "agora" : hour(at),
+            showLabel: i === 23 || (i % 4 === 0 && i < 22),
+          }))}
+        />
+      </Card>
+    </Chapter>
+  );
 }
 
-function Hours({ rows }: { rows: { at: number; views: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.views));
+function Crowds({ traffic }: { traffic: Traffic }) {
+  const people = total(traffic.sources);
+  const phone = Math.round(share(traffic.devices, "Celular") * 10);
+  const brazil = Math.round(share(traffic.countries, "Brasil") * 10);
+  const [first] = traffic.sources;
   return (
-    <>
-      <ol className="flex h-28 items-end gap-0.5 border-b border-line">
-        {rows.map(({ at, views }) => {
-          const label = `${clock(at, { hour: "2-digit" })}h: ${num(views)} páginas`;
-          return (
-            <li key={at} title={label} className="flex h-full min-w-0 flex-1 items-end">
-              <span className="sr-only">{label}</span>
-              <span aria-hidden className="w-full rounded-t-sm bg-accent" style={{ height: `${(views / max) * 100}%` }} />
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-1 flex justify-between text-xs text-muted">
-        <span>há 24 horas</span>
-        <span>pico: {num(max)} por hora</span>
-        <span>agora</span>
-      </p>
-    </>
+    <Chapter title="Quem visita" text="De onde o torcedor vem e o que ele procura.">
+      <Card
+        title="Como as pessoas chegam?"
+        answer={first ? `O caminho mais usado é: ${first[0]}.` : "Ainda não há dados nesta semana."}
+        help="a barra mais comprida é o caminho por onde mais gente chega. Todas somadas dão 100%."
+      >
+        <Ranking
+          rows={traffic.sources.slice(0, 5).map(([name, value]) => ({
+            name,
+            value,
+            shown: `${num((value / people) * 100)}%`,
+            Icon: SOURCE_INFO[name]?.Icon ?? Globe,
+            hint: SOURCE_INFO[name]?.hint ?? "Tocou num link deste site.",
+          }))}
+        />
+      </Card>
+
+      <Card
+        title="O que elas mais abrem?"
+        answer={traffic.pages[0] ? `A campeã da semana é: ${traffic.pages[0][0]}.` : "Ainda não há dados nesta semana."}
+        help="é um ranking. O número à direita é quantas vezes a página foi aberta na semana."
+      >
+        <Ranking
+          rows={traffic.pages.slice(0, 6).map(([name, value]) => ({ name, value, shown: plural(value, "vez", "vezes") }))}
+        />
+      </Card>
+
+      <Card
+        title="Celular ou computador?"
+        answer={
+          <>
+            <strong className="text-ink">{phone} de cada 10</strong> páginas são abertas no celular.
+          </>
+        }
+        help="os celulares vermelhos são quem usa celular. Os apagados são computador ou tablet."
+      >
+        <OutOfTen count={phone} Icon={Smartphone} label={`${phone} de cada 10 no celular`} />
+      </Card>
+
+      <Card
+        title="São do Brasil?"
+        answer={
+          <>
+            <strong className="text-ink">{brazil} de cada 10</strong> páginas são abertas no Brasil.
+          </>
+        }
+        help="os bonecos vermelhos estão no Brasil. Os apagados estão fora, e parte deles pode ser robô, não torcedor."
+      >
+        <OutOfTen count={brazil} Icon={User} label={`${brazil} de cada 10 no Brasil`} />
+      </Card>
+    </Chapter>
+  );
+}
+
+function SiteHealth({ traffic }: { traffic: Traffic }) {
+  const { vitals } = traffic;
+  const seconds = (vitals?.largestContentfulPaintP75 ?? 0) / 1e6;
+  const used = (traffic.peak / 100_000) * 100;
+  return (
+    <Chapter title="Saúde do site" text="Como num exame: a carinha diz se está tudo bem.">
+      <Card
+        wide
+        title="O site está bem?"
+        help="a bolinha branca mostra onde o site está. Na parte verde, está bom. No meio, dá para melhorar. Na vermelha, precisa de cuidado."
+      >
+        <ul className="grid gap-x-12 gap-y-9 md:grid-cols-2">
+          {vitals ? (
+            <>
+              <Health
+                question="Abre rápido?"
+                value={seconds}
+                good={2.5}
+                bad={4}
+                texts={[
+                  `A página aparece em até ${num(seconds, 1)} segundos para a maioria.`,
+                  `A página leva até ${num(seconds, 1)} segundos para aparecer. O ideal é até 2,5.`,
+                  `A página leva até ${num(seconds, 1)} segundos para aparecer, e muita gente desiste antes.`,
+                ]}
+              />
+              <Health
+                question="Responde quando a pessoa toca?"
+                value={vitals.interactionToNextPaintP75 / 1000}
+                good={200}
+                bad={500}
+                texts={["Na hora: tocou, respondeu.", "Demora um pouquinho depois do toque.", "Parece travado depois do toque."]}
+              />
+            </>
+          ) : null}
+          <Health
+            question="Deu erro para alguém?"
+            value={traffic.errors}
+            good={0.5}
+            bad={20}
+            texts={[
+              "Nenhum erro nesta semana.",
+              `Falhou ${plural(traffic.errors, "vez", "vezes")} nesta semana.`,
+              `Falhou ${num(traffic.errors)} vezes nesta semana.`,
+            ]}
+          />
+          <Health
+            question="Aguenta mais gente?"
+            value={used}
+            good={60}
+            bad={85}
+            texts={[
+              `Sobra espaço: o dia mais cheio usou ${num(Math.max(1, used))}% do que o plano gratuito permite.`,
+              `O dia mais cheio já usou ${num(used)}% do que o plano gratuito permite.`,
+              `O dia mais cheio usou ${num(used)}% do plano gratuito. É hora de pensar no plano pago.`,
+            ]}
+          />
+          <Health
+            question="O servidor trabalha folgado?"
+            value={traffic.cpuTypical}
+            good={10}
+            bad={50}
+            texts={[
+              "Cada página dá pouco trabalho ao servidor.",
+              "Cada página dá mais trabalho do que o plano gratuito prevê. Em dia de muito movimento, pode falhar.",
+              "Cada página dá trabalho demais para o plano gratuito. Pode falhar em dia de jogo.",
+            ]}
+          />
+          {vitals ? (
+            <Health
+              question="A tela fica parada enquanto carrega?"
+              value={vitals.cumulativeLayoutShiftP75}
+              good={0.1}
+              bad={0.25}
+              texts={["Sim, nada pula de lugar.", "Algumas coisas pulam de lugar.", "Muita coisa pula de lugar e atrapalha o toque."]}
+            />
+          ) : null}
+        </ul>
+      </Card>
+    </Chapter>
+  );
+}
+
+function Fans({ games, posts, photos, squad, lastPost }: Report) {
+  const voted = games.filter(([, votes]) => votes > 0);
+  const done = squad ? photos / squad : 0;
+  return (
+    <Chapter title="Torcida e conteúdo" text="O que o torcedor fez e o que vocês publicaram.">
+      <Card
+        title="A torcida está montando o time?"
+        answer={
+          voted.length
+            ? `${plural(total(voted), "escalação enviada", "escalações enviadas")} nos jogos mais próximos.`
+            : "Ninguém enviou escalação ainda. Chame a torcida no Instagram!"
+        }
+        help={voted.length ? "cada linha é um jogo. O número é quantos torcedores montaram o time." : "quando alguém montar o time, o jogo aparece aqui com o número de torcedores."}
+      >
+        {voted.length ? (
+          <Ranking rows={voted.map(([name, value]) => ({ name, value, shown: plural(value, "voto", "votos") }))} />
+        ) : (
+          <div className="opacity-60">
+            <OutOfTen count={0} Icon={User} label="Nenhum voto" />
+          </div>
+        )}
+      </Card>
+      <Card
+        title="O site está em dia?"
+        answer={
+          posts
+            ? `${plural(posts, "matéria publicada", "matérias publicadas")} nesta semana.`
+            : `Nenhuma matéria nesta semana.${lastPost ? ` A última foi em ${time(Date.parse(lastPost), { day: "numeric", month: "long" })}.` : ""}`
+        }
+        help="a barra cheia quer dizer que todos os jogadores do elenco têm foto."
+      >
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="font-semibold text-ink">Fotos do elenco</span>
+          <span className="font-bold tabular-nums text-ink">
+            {num(photos)} de {num(squad)}
+          </span>
+        </p>
+        <span aria-hidden className="mt-2 block h-5 rounded-full bg-white/10">
+          <span
+            className="block h-full rounded-full bg-accent"
+            style={{ width: `${done * 100}%` }}
+          />
+        </span>
+        <p className="mt-2 text-sm text-ink-soft">
+          {squad && photos === squad ? "Completo! Todos têm foto." : `Faltam ${num(squad - photos)}.`}
+        </p>
+      </Card>
+    </Chapter>
   );
 }
 
@@ -203,29 +380,13 @@ function MissingToken({ diagnosis }: { diagnosis: Report["diagnosis"] }) {
 export default async function AdminRelatorioPage() {
   const user = await requireAdminUser();
   const report = await getReport();
-  const { week, traffic, games, posts, pastPosts, lastPost, photos, squad } = report;
-  const warnings = notes(report);
-  const vitals = traffic?.vitals;
+  const { week, traffic } = report;
+  const advice = tips(report);
 
   return (
     <AdminShell email={user.email}>
-      <h1 className="text-2xl font-bold text-ink">Relatório</h1>
-      <AutoRefresh updatedAt={clock(week.to)} />
-      <p className="mt-1 text-sm text-muted">
-        De {dayMonth(week.from)} até agora, contra o mesmo trecho da semana anterior.
-      </p>
-
-      {traffic ? (
-        <section aria-label="Agora" className="mt-6 grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)]">
-          <Tile title="Agora" value={traffic.online} note="páginas abertas nos últimos 30 minutos" />
-          <Card title="Sendo vistas agora">
-            <Bars rows={traffic.onlinePages} unit="últimos 30 minutos" />
-          </Card>
-          <Card title="Últimas 24 horas">
-            <Hours rows={traffic.hours} />
-          </Card>
-        </section>
-      ) : null}
+      <h1 className="text-3xl font-bold text-ink">Relatório</h1>
+      <AutoRefresh updatedAt={time(week.to, { hour: "2-digit", minute: "2-digit" })} />
 
       {report.missingToken ? <MissingToken diagnosis={report.diagnosis} /> : null}
       {report.error ? (
@@ -234,75 +395,63 @@ export default async function AdminRelatorioPage() {
         </p>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {traffic ? (
-          <>
-            <Tile title="Visitas" value={traffic.visits} note={delta(traffic.visits, traffic.pastVisits)} />
-            <Tile title="Páginas vistas" value={traffic.views} note={delta(traffic.views, traffic.pastViews)} />
-            <Tile title="Erros do servidor" value={traffic.errors} note="respostas com falha na semana" />
-          </>
-        ) : null}
-        <Tile title="Matérias publicadas" value={posts} note={`${num(pastPosts)} na semana anterior`} />
-      </div>
+      {traffic ? (
+        <section className="mt-6 border border-line bg-paper p-5 md:p-8">
+          <h2 className="text-xl font-bold text-ink">
+            A semana em dois números
+            <span className="block text-sm font-normal text-muted">
+              De {time(week.from, { day: "numeric", month: "long" })} até agora
+            </span>
+          </h2>
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
+            <BigNumber
+              value={traffic.visits}
+              label={traffic.visits === 1 ? "visita" : "visitas"}
+              text={`Cada vez que alguém entrou no site. ${comparison(traffic.visits, traffic.pastVisits)}`}
+            />
+            <BigNumber
+              value={traffic.views}
+              label={traffic.views === 1 ? "página aberta" : "páginas abertas"}
+              text={
+                traffic.visits
+                  ? `Tudo o que essas pessoas abriram: em média, ${num(traffic.views / traffic.visits, 1)} por visita.`
+                  : "Tudo o que essas pessoas abriram."
+              }
+            />
+          </div>
+        </section>
+      ) : null}
 
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <Card title="Pontos de atenção" wide>
-          {warnings.length ? (
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-soft">
-              {warnings.map((text) => (
-                <li key={text}>{text}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">Nada a destacar.</p>
-          )}
-        </Card>
+      {advice.length ? (
+        <section className="mt-4 border border-line bg-paper p-5 md:p-8">
+          <h2 className="text-xl font-bold text-ink">O que fazer agora</h2>
+          <ol className="mt-5 grid gap-6 md:auto-cols-fr md:grid-flow-col">
+            {advice.map(({ title, text }, i) => (
+              <li key={title} className="flex gap-3">
+                <span
+                  aria-hidden
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-deep font-display text-sm font-bold text-white"
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block font-bold text-ink">{title}</span>
+                  <span className="mt-0.5 block text-sm text-ink-soft">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
-        {traffic ? (
-          <>
-            <Card title="Visitas por dia" wide>
-              <Days from={week.from} now={traffic.days} past={traffic.pastDays} />
-            </Card>
-            <Card title="De onde vieram">
-              <Bars rows={traffic.sources} unit="páginas abertas ao chegar de fora" />
-            </Card>
-            <Card title="Páginas mais abertas">
-              <Bars rows={traffic.pages} unit="páginas vistas" />
-            </Card>
-            <Card title="Aparelhos">
-              <Bars rows={traffic.devices} unit="páginas vistas" />
-            </Card>
-            <Card title="Países">
-              <Bars rows={traffic.countries} unit="páginas vistas" />
-            </Card>
-            <Card title="Velocidade sentida pelo visitante" wide>
-              {vitals ? (
-                <div className="grid gap-6 sm:grid-cols-3">
-                  <Gauge title="Aparecer o principal" value={vitals.largestContentfulPaintP75 / 1e6} shown={`${num(vitals.largestContentfulPaintP75 / 1e6, 1)} s`} good={2.5} bad={4} help="bom até 2,5 s, em 75% das visitas" />
-                  <Gauge title="Responder ao toque" value={vitals.interactionToNextPaintP75 / 1000} shown={`${num(vitals.interactionToNextPaintP75 / 1000)} ms`} good={200} bad={500} help="bom até 200 ms" />
-                  <Gauge title="Tela pulando" value={vitals.cumulativeLayoutShiftP75} shown={num(vitals.cumulativeLayoutShiftP75, 2)} good={0.1} bad={0.25} help="bom até 0,1" />
-                </div>
-              ) : (
-                <p className="text-sm text-muted">Sem medições nesta semana.</p>
-              )}
-            </Card>
-            <Card title="Limites do plano gratuito" wide>
-              <div className="grid gap-6 sm:grid-cols-3">
-                <Gauge title="Chamadas no dia mais cheio" value={traffic.peak} shown={num(traffic.peak)} good={70_000} bad={100_000} help="limite de 100.000 por dia" />
-                <Gauge title="Processamento típico" value={traffic.cpuTypical} shown={`${num(traffic.cpuTypical)} ms`} good={10} bad={50} help="limite de 10 ms por visita (inclui robôs)" />
-                <Gauge title="Nos casos pesados" value={traffic.cpuHeavy} shown={`${num(traffic.cpuHeavy)} ms`} good={10} bad={50} help="1 em cada 100 chamadas passa disto" />
-              </div>
-            </Card>
-          </>
-        ) : null}
-
-        <Card title="Votos na escalação da torcida">
-          <Bars rows={games} unit="votos por jogo, desde a abertura" />
-        </Card>
-        <Card title="Bastidores">
-          <Bars rows={[["Jogadores com foto", photos], ["Jogadores no elenco", squad]]} unit={`Última matéria: ${lastPost ? new Date(lastPost).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" }) : "nenhuma"}`} />
-        </Card>
-      </div>
+      {traffic ? (
+        <>
+          <Movement traffic={traffic} now={week.to} />
+          <Crowds traffic={traffic} />
+          <SiteHealth traffic={traffic} />
+        </>
+      ) : null}
+      <Fans {...report} />
     </AdminShell>
   );
 }
