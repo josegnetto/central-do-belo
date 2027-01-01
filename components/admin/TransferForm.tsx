@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock } from "lucide-react";
 import { createTransfer, updateTransfer } from "@/app/admin/mercado/actions";

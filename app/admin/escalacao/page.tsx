@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { requireAdminUser } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Pitch } from "@/components/lineup/Pitch";

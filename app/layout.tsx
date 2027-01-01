@@ -42,6 +42,8 @@ export const metadata: Metadata = {
   // URLs versionadas (?v=2): Safari e afins guardam o favicon num cache próprio
   // por URL que sobrevive à limpeza comum de dados do site; mudar a URL é a
   // única forma confiável de forçar todo mundo a baixar o ícone novo.
+  // Arquivo pronto (public/), e não app/manifest.ts: todo navegador pede, e assim não gasta o servidor.
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/favicon.ico?v=2", sizes: "any" },

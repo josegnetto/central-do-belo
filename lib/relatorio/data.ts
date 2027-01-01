@@ -64,8 +64,7 @@ interface Pageload {
   dimensions: Record<string, string>;
 }
 interface WorkerDay {
-  sum: { requests: number; errors: number };
-  quantiles: { cpuTimeP50: number };
+  sum: { requests: number };
 }
 interface ZoneDay {
   sum: { responseStatusMap: { edgeResponseStatus: number; requests: number }[] };
@@ -92,7 +91,9 @@ async function cloudflare(token: string, week: Period, before: Period) {
       online:${rum("o", online, "requestPath").slice(2)}
       hours:${rum("h", week, "datetimeHour", 200).slice(2)}
       vitals:rumWebVitalsEventsAdaptiveGroups(limit:1,filter:{${visitors(week)}}){quantiles{largestContentfulPaintP75 interactionToNextPaintP75 cumulativeLayoutShiftP75}}
-      worker:workersInvocationsAdaptive(limit:10,filter:{${span(week)},scriptName:"central-do-belo"}){sum{requests errors} quantiles{cpuTimeP50} dimensions{date}}
+      recent:workersInvocationsAdaptive(limit:1,filter:{${span({ from: week.to - DAY, to: week.to })},scriptName:"central-do-belo"}){quantiles{cpuTimeP50}}
+      failures:workersInvocationsAdaptive(limit:20,filter:{${span(week)},scriptName:"central-do-belo",status_notin:["success","clientDisconnected"]},orderBy:[datetimeHour_DESC]){sum{errors} dimensions{datetimeHour}}
+      worker:workersInvocationsAdaptive(limit:10,filter:{${span(week)},scriptName:"central-do-belo"}){sum{requests} dimensions{date}}
     }
     zones(filter:{zoneTag:"${ZONE}"}){
       status:httpRequests1dGroups(limit:10,filter:{date_geq:"${iso(week.from).slice(0, 10)}",date_leq:"${iso(week.to).slice(0, 10)}"}){sum{responseStatusMap{edgeResponseStatus requests}}}
@@ -119,6 +120,8 @@ async function cloudflare(token: string, week: Period, before: Period) {
     online: Pageload[];
     hours: Pageload[];
     vitals: { quantiles: Vitals }[];
+    recent: { quantiles: { cpuTimeP50: number } }[];
+    failures: { sum: { errors: number }; dimensions: { datetimeHour: string } }[];
     worker: WorkerDay[];
   };
   return { account, status: body.data.viewer.zones[0].status as ZoneDay[] };
@@ -212,16 +215,15 @@ export async function getReport() {
   if (access.data) {
     const { account, status } = access.data;
     const pageName = (path: string) => PAGES[path] ?? pageNames.get(path) ?? path.replace(/^\/noticias\//, "");
-    const calls = account.worker.reduce((n, r) => n + r.sum.requests, 0);
-    const cpuTypical = calls
-      ? account.worker.reduce((n, r) => n + r.quantiles.cpuTimeP50 * r.sum.requests, 0) / calls / 1000
-      : 0;
-    const errors =
-      account.worker.reduce((n, r) => n + r.sum.errors, 0) +
+    // A mesma falha aparece nas duas contas (a do programa e a do endereço): vale a maior, não a soma.
+    const failures = account.failures.filter((f) => f.sum.errors > 0);
+    const errors = Math.max(
+      failures.reduce((n, f) => n + f.sum.errors, 0),
       status
-        .flatMap((d) => d.sum.responseStatusMap)
+        .flatMap((day) => day.sum.responseStatusMap)
         .filter((c) => c.edgeResponseStatus >= 500)
-        .reduce((n, c) => n + c.requests, 0);
+        .reduce((n, c) => n + c.requests, 0),
+    );
     const byHour = new Map(account.hours.map((r) => [Date.parse(r.dimensions.datetimeHour), r]));
     const firstHour = Math.floor(week.to / HOUR) * HOUR - 23 * HOUR;
     traffic = {
@@ -244,8 +246,10 @@ export async function getReport() {
       countries: ranking(account.countries, "countryName", (c) => COUNTRIES[c] ?? c),
       vitals: account.vitals[0]?.quantiles ?? null,
       peak: Math.max(0, ...account.worker.map((r) => r.sum.requests)),
-      cpuTypical,
+      // Das últimas 24 horas: a média da semana esconderia uma melhora (ou piora) de hoje.
+      cpuTypical: (account.recent[0]?.quantiles.cpuTimeP50 ?? 0) / 1000,
       errors,
+      lastError: failures[0] ? Date.parse(failures[0].dimensions.datetimeHour) : null,
     };
   }
   return { week, traffic, missingToken: !token, diagnosis: token ? null : { empty, names }, error: access.error, ...site };

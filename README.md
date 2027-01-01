@@ -122,13 +122,13 @@ Cloudflare, onde algumas APIs do Node não existem. Vale usar antes de subir mud
 com renderização no servidor.
 
 **Páginas prontas.** Montar uma página custa mais processamento do que o plano gratuito garante
-por visita. Por isso o Worker guarda cada página montada na memória e entrega a mesma cópia a
-todos por até um minuto ([`lib/page-cache.ts`](lib/page-cache.ts), ligado em
-[`worker.mjs`](worker.mjs)). A Cloudflare roda várias instâncias do Worker, e cada uma monta a sua
-cópia: quanto mais movimento, mais visitas recebem a página pronta. Na prática:
+por visita. Por isso o Worker guarda cada página montada e entrega a mesma cópia a todos ([`lib/page-cache.ts`](lib/page-cache.ts), ligado em
+[`worker.mjs`](worker.mjs)). A cópia fica na memória e no cache do centro de dados, que
+todas as instâncias do Worker dividem (na prévia, só na memória). Na prática:
 
-- o que se publica, edita ou apaga no painel aparece na hora para quem está logado nele, e em até
-  um minuto para os leitores;
+- o que se publica, edita ou apaga no painel aparece na hora para quem está logado nele, e em
+  cerca de um minuto para os leitores. Se ninguém estava no site, o primeiro a chegar pode ver a
+  página de até dez minutos atrás;
 - se o Supabase sair do ar, a última cópia boa continua valendo por até uma hora;
 - painel, busca, votos e qualquer visita com login nunca usam cópia.
 
