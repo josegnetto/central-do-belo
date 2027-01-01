@@ -1,5 +1,6 @@
 import { Frown, Meh, Smile, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { healthLevel } from "@/lib/relatorio/saude";
 
 /**
  * Os desenhos do Relatório. A regra de todos: a pergunta no título, a resposta
@@ -209,7 +210,7 @@ export function Health({
   /** A explicação para bom, mais ou menos e ruim. */
   texts: [string, string, string];
 }) {
-  const level = value <= good ? 0 : value <= bad ? 1 : 2;
+  const level = healthLevel(value, { good, bad });
   const { Icon, label, tone } = MOODS[level];
   // Cada faixa ocupa um terço da pista, seja qual for a medida.
   const inside = [value / good, (value - good) / (bad - good), Math.min(1, (value - bad) / bad)][level];
