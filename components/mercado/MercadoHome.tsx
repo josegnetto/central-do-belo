@@ -3,7 +3,7 @@ import { TeamCrest } from "@/components/football/TeamCrest";
 import { DirectionMark, StatusTag } from "@/components/mercado/TransferRow";
 import { getMercado } from "@/lib/mercado/data";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { POSITION_LABEL, otherClub } from "@/lib/mercado/shared";
+import { NO_CLUB, POSITION_LABEL, UNKNOWN_CLUB, otherClub } from "@/lib/mercado/shared";
 
 /** Bloco "Mercado da Bola" da home: as últimas movimentações. */
 export async function MercadoHome() {
@@ -30,10 +30,15 @@ export async function MercadoHome() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display font-bold text-ink">{t.player_name}</p>
                   <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                    <span className="shrink-0">{POSITION_LABEL[t.position]} ·</span>
-                    <span className="shrink-0">{arriving ? "do" : "para o"}</span>
-                    <TeamCrest team={clubTeam(club)} size="xs" />
-                    <span className="truncate text-ink-soft">{club}</span>
+                    <span className="shrink-0">{POSITION_LABEL[t.position]}</span>
+                    {/* Sem o nome do outro clube, a posição já basta. */}
+                    {club === NO_CLUB || club === UNKNOWN_CLUB ? null : (
+                      <>
+                        <span className="shrink-0">· {arriving ? "do" : "para o"}</span>
+                        <TeamCrest team={clubTeam(club)} size="xs" />
+                        <span className="truncate text-ink-soft">{club}</span>
+                      </>
+                    )}
                   </p>
                   {/* Em linha estreita a etiqueta desce para baixo do nome, que ganha a largura toda. */}
                   <StatusTag status={t.status} className="mt-2 @min-[368px]:hidden" />

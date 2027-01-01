@@ -326,7 +326,7 @@ body {
 /* Fora da tela, a animação espera o bloco aparecer (components/ui/PlayOnView). */
 [data-wait] .count::before,
 [data-wait] .grow-x,
-[data-wait] .trophy path {
+[data-wait] .trophy {
   animation: none;
 }
 
@@ -334,13 +334,17 @@ body {
   visibility: hidden;
 }
 
-/* Troféu do campeão (components/football/Trophy): as facetas voam e se encaixam,
-   de baixo para cima, como a estrela da abertura. */
-.trophy path {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ab-faceta 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
-  animation-delay: calc(var(--i) * 38ms);
+/* Troféu do campeão (components/football/Trophy): é erguido uma vez, quando aparece. */
+.trophy {
+  transform-origin: bottom;
+  animation: trophy-lift 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+}
+
+@keyframes trophy-lift {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.9);
+  }
 }
 
 /* Listras verticais da camisa do Belo, quase no tom do fundo: só nos painéis de
@@ -467,7 +471,7 @@ body:has(.home-page) .match-bar {
   .title-rule::before,
   .count::before,
   .grow-x,
-  .trophy path,
+  .trophy,
   .swap-in,
   .spot-in,
   .ball-out,

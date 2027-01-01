@@ -27,6 +27,7 @@ export function Champion({ standings, matches }: { standings: Standings; matches
   return (
     <ChampionPanel
       champion={champion}
+      competition={competition.id}
       competitionName={competition.name}
       season={competition.season}
       campaign={campaign}

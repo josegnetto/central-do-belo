@@ -4,3 +4,7 @@
 # Escudos dos clubes: uma semana guardados no aparelho do leitor.
 /escudos/*
   Cache-Control: public,max-age=604800
+
+# Fotos dos troféus: também uma semana.
+/trofeus/*
+  Cache-Control: public,max-age=604800

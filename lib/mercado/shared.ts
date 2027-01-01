@@ -9,6 +9,8 @@ import { POSITION_LABEL, type PlayerPosition } from "@/lib/football/lineup";
 
 export const BELO = "Botafogo-PB";
 export const NO_CLUB = "Sem clube";
+/** O clube do outro lado ainda não foi divulgado. */
+export const UNKNOWN_CLUB = "Não informado";
 
 export type TransferDirection = "chegada" | "saida";
 export type TransferStatus = "negociando" | "confirmado" | "encerrado";

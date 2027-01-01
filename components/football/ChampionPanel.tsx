@@ -6,7 +6,7 @@ import { Count } from "@/components/ui/Count";
 import { PlayOnView } from "@/components/ui/PlayOnView";
 import type { Campaign } from "@/lib/football/campaign";
 import { isBotafogo } from "@/lib/football/fixture";
-import type { Fixture, Team } from "@/lib/football/types";
+import type { CompetitionId, Fixture, Team } from "@/lib/football/types";
 import { cn } from "@/lib/cn";
 
 const SPLIT = [
@@ -67,11 +67,12 @@ function FinalLink({ match, label }: { match: Fixture; label: string }) {
 
 /**
  * O campeão de uma edição encerrada: o troféu, o nome em letra grande e a
- * campanha do Belo nela. Com o título, o troféu é vermelho e a campanha é a do
- * campeão; sem ele, o painel conta até onde o Belo foi.
+ * campanha do Belo nela. Com o título, a campanha é a do campeão; sem ele,
+ * o painel conta até onde o Belo foi.
  */
 export function ChampionPanel({
   champion,
+  competition,
   competitionName,
   season,
   campaign,
@@ -79,6 +80,7 @@ export function ChampionPanel({
   reached,
 }: {
   champion: Team;
+  competition: CompetitionId;
   competitionName: string;
   season: number;
   campaign: Campaign;
@@ -128,7 +130,7 @@ export function ChampionPanel({
       </div>
 
       <div className="self-end pl-1 pr-5 pt-5 [grid-area:trofeu] md:self-center md:px-10 md:py-9">
-        <Trophy belo={belo} season={season} className="h-36 w-auto max-[359px]:h-28 md:h-60" />
+        <Trophy competition={competition} className="h-40 w-auto max-[359px]:h-32 md:h-64" />
       </div>
 
       <div className="border-t border-line bg-paper-muted p-5 [grid-area:campanha] md:px-10 md:py-6 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:px-7">

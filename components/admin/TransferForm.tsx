@@ -15,6 +15,7 @@ import {
   BELO,
   KINDS,
   NO_CLUB,
+  UNKNOWN_CLUB,
   POSITIONS,
   POSITION_LABEL,
   STATUS_HINT,
@@ -105,7 +106,7 @@ export function TransferForm({
   const [unknownName, setUnknownName] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const clubOptions = [...new Set([NO_CLUB, ...usedClubs, ...CLUB_NAMES])].filter(
+  const clubOptions = [...new Set([NO_CLUB, UNKNOWN_CLUB, ...usedClubs, ...CLUB_NAMES])].filter(
     (name) => name !== BELO,
   );
   const playerList = `${ids}-players`;
@@ -307,7 +308,7 @@ export function TransferForm({
           {direction === "chegada" ? <BeloSide label="Vai para o" /> : otherSide}
         </div>
         <p className="mt-1.5 text-xs text-muted">
-          Jogador sem clube (livre no mercado)? Escolha &ldquo;{NO_CLUB}&rdquo;.
+          Jogador sem clube (livre no mercado)? Escolha &ldquo;{NO_CLUB}&rdquo;. Ainda não se sabe o clube? &ldquo;{UNKNOWN_CLUB}&rdquo;.
         </p>
       </fieldset>
 

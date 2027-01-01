@@ -114,7 +114,7 @@ export async function HomeTable({ fixtures, next }: { fixtures: Fixture[]; next?
       {rows.length > 0 ? (
         <div className="mt-4 lg:mt-3">
           <Link href={competition.tablePath} className="group mb-1 flex items-center gap-2.5">
-            {ours ? <Trophy belo className="h-9 w-auto" /> : null}
+            {ours ? <Trophy mini competition={competition.id} className="h-11 w-auto" /> : null}
             <span className="min-w-0 flex-1 font-display text-sm font-bold text-ink transition-colors group-hover:text-accent">
               {ours ? "Campeão " : null}
               {competition.shortName} {competition.season}

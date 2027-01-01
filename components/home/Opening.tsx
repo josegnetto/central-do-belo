@@ -57,8 +57,8 @@ function whyClosed(voting?: Fixture, next?: Fixture) {
 }
 
 /**
- * A abertura da página inicial, dividida em três: as últimas notícias, o "Monte
- * sua escalação" para jogar ali mesmo e os jogos com a tabela. No celular as três
+ * A abertura da página inicial, dividida em três: as últimas notícias, os jogos com a
+ * tabela no meio e o "Monte sua escalação" para jogar ali mesmo. No celular as três
  * começam na primeira tela, com o próximo jogo em cima.
  */
 export async function Opening() {
@@ -76,8 +76,8 @@ export async function Opening() {
           "grid gap-x-8 gap-y-6 border-b border-line py-3",
           "[grid-template-areas:'jogo'_'escalacao'_'noticias'_'tabela']",
           "md:grid-cols-2 md:[grid-template-areas:'jogo_jogo'_'escalacao_noticias'_'tabela_tabela']",
-          "lg:min-h-[min(calc(100svh-4.5rem),47rem)] lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:gap-0 lg:py-0",
-          "lg:[grid-template-areas:'noticias_escalacao_jogo'_'noticias_escalacao_tabela']",
+          "lg:min-h-[min(calc(100svh-4.5rem),47rem)] lg:grid-cols-[1fr_1.09fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-0 lg:py-0",
+          "lg:[grid-template-areas:'noticias_jogo_escalacao'_'noticias_tabela_escalacao']",
         )}
       >
         <section aria-labelledby="abertura-noticias" className={cn(column, "[grid-area:noticias] lg:pr-6")}>
@@ -103,7 +103,7 @@ export async function Opening() {
 
         <section
           aria-labelledby="abertura-escalacao"
-          className={cn(column, "[grid-area:escalacao] lg:border-x lg:border-line lg:px-6")}
+          className={cn(column, "[grid-area:escalacao] lg:pl-6")}
         >
           {voting && squad.length >= 11 ? (
             <HomeLineup fixtureId={voting.id} squad={squad}>
@@ -126,7 +126,7 @@ export async function Opening() {
           )}
         </section>
 
-        <section aria-labelledby="abertura-jogos" className={cn(column, "[grid-area:jogo] lg:pb-0 lg:pl-6")}>
+        <section aria-labelledby="abertura-jogos" className={cn(column, "[grid-area:jogo] lg:border-x lg:border-line lg:px-6 lg:pb-0")}>
           <PartTitle id="abertura-jogos" className="mb-4 max-lg:hidden">
             Jogos e tabela
           </PartTitle>
@@ -139,7 +139,7 @@ export async function Opening() {
           )}
         </section>
 
-        <section aria-label="Tabela" className={cn(column, "[grid-area:tabela] lg:pl-6 lg:pt-1")}>
+        <section aria-label="Tabela" className={cn(column, "[grid-area:tabela] lg:border-x lg:border-line lg:px-6 lg:pt-1")}>
           <PartTitle id="abertura-tabela" className="mb-3 lg:hidden">
             Jogos e tabela
           </PartTitle>
