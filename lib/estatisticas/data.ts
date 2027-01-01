@@ -3,11 +3,11 @@ import { STARTING_SHEETS } from "@/lib/estatisticas/partida";
 import { countedSheets, sumLines, type PlayerTotal, type SheetRow, type StatLine } from "@/lib/estatisticas/shared";
 import { APP_TIME_ZONE } from "@/lib/format";
 import type { SquadPlayer } from "@/lib/football/lineup";
-import { findByName } from "@/lib/football/roster";
+import { findByName, findName } from "@/lib/football/roster";
 import { getKnownPlayers } from "@/lib/football/squad";
 import { normalize } from "@/lib/football/text";
 import type { Fixture } from "@/lib/football/types";
-import { builtInPhoto, closeUp } from "@/lib/mercado/fotos";
+import { PICTURED_NAMES, builtInPhoto, closeUp } from "@/lib/mercado/fotos";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -42,7 +42,7 @@ export function identifier(known: SquadPlayer[]) {
   const byId = new Map(known.map((p) => [p.id, p]));
   return (line: Pick<StatLine, "id" | "name">) => {
     const player = (line.id ? byId.get(line.id) : undefined) ?? findByName(known, line.name);
-    const name = player?.name ?? line.name;
+    const name = player?.name ?? findName(PICTURED_NAMES, line.name) ?? line.name;
     return { key: normalize(name), name, photo: player?.photo ? closeUp(player.photo) : builtInPhoto(name) };
   };
 }

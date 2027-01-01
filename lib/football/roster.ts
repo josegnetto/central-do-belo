@@ -36,14 +36,18 @@ function isShortFor(short: string, full: string): boolean {
   return a.length > 1 && b.length > 1 && a[0].length === 1 && a[0] === b[0][0] && a.slice(1).join(" ") === b.slice(1).join(" ");
 }
 
-/** O jogador com este nome; por abreviação, só se não houver dúvida (dois "R. Leal" não contam). */
-export function findByName(players: Iterable<SquadPlayer>, name: string): SquadPlayer | undefined {
-  const all = [...players];
-  const exact = all.find((p) => normalize(p.name) === normalize(name));
+/** O item com este nome; por abreviação, só se não houver dúvida (dois "R. Leal" não contam). */
+function findNamed<T>(items: T[], nameOf: (item: T) => string, name: string): T | undefined {
+  const exact = items.find((i) => normalize(nameOf(i)) === normalize(name));
   if (exact) return exact;
-  const similar = all.filter((p) => isShortFor(p.name, name) || isShortFor(name, p.name));
+  const similar = items.filter((i) => isShortFor(nameOf(i), name) || isShortFor(name, nameOf(i)));
   return similar.length === 1 ? similar[0] : undefined;
 }
+
+export const findByName = (players: Iterable<SquadPlayer>, name: string) => findNamed([...players], (p) => p.name, name);
+
+/** O mesmo, numa lista só de nomes. */
+export const findName = (names: string[], name: string) => findNamed(names, (n) => n, name);
 
 /**
  * Aplica as movimentações confirmadas, da mais antiga para a mais nova, sobre o
