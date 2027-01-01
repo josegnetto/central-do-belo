@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { StatusTag } from "@/components/mercado/TransferRow";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { playerMeta, type Transfer } from "@/lib/mercado/shared";
+import { BELO, UNKNOWN_CLUB, otherClub, playerMeta, type Transfer } from "@/lib/mercado/shared";
 
 /**
  * Último anúncio oficial, em destaque no topo, como a manchete do mercado: o
@@ -32,18 +32,25 @@ export function Featured({ transfer: t }: { transfer: Transfer }) {
       </div>
 
       <div className="flex items-center justify-center border-t border-line bg-paper-muted px-6 py-8 md:border-l md:border-t-0 md:px-8">
-        <div className="grid grid-cols-[minmax(0,7rem)_auto_minmax(0,7rem)] items-center gap-x-3 gap-y-3 text-center">
-          <span className="flex h-20 items-center justify-center">
-            <TeamCrest team={clubTeam(t.from_club)} size="lg" />
-          </span>
-          <ArrowRight aria-hidden className="h-6 w-6 text-accent" />
-          <span className="flex h-20 items-center justify-center">
-            <TeamCrest team={clubTeam(t.to_club)} size="lg" />
-          </span>
-          <span className="text-sm font-semibold leading-tight text-ink">{t.from_club}</span>
-          <span aria-hidden />
-          <span className="text-sm font-semibold leading-tight text-ink">{t.to_club}</span>
-        </div>
+        {otherClub(t) === UNKNOWN_CLUB ? (
+          <div className="flex flex-col items-center gap-3">
+            <TeamCrest team={clubTeam(BELO)} size="lg" />
+            <span className="text-sm font-semibold leading-tight text-ink">{BELO}</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-[minmax(0,7rem)_auto_minmax(0,7rem)] items-center gap-x-3 gap-y-3 text-center">
+            <span className="flex h-20 items-center justify-center">
+              <TeamCrest team={clubTeam(t.from_club)} size="lg" />
+            </span>
+            <ArrowRight aria-hidden className="h-6 w-6 text-accent" />
+            <span className="flex h-20 items-center justify-center">
+              <TeamCrest team={clubTeam(t.to_club)} size="lg" />
+            </span>
+            <span className="text-sm font-semibold leading-tight text-ink">{t.from_club}</span>
+            <span aria-hidden />
+            <span className="text-sm font-semibold leading-tight text-ink">{t.to_club}</span>
+          </div>
+        )}
       </div>
     </article>
   );

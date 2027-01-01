@@ -45,6 +45,7 @@ export const CLUBS: Club[] = [
   { name: "Confiança-PB", short: "CFP", color: "#dc2626" },
   // O Atlético Santa Rita de cara nova: em 2027 ainda joga com o nome e o escudo antigos.
   { name: "Itapororoca", short: "ITP", color: "#15803d", aliases: ["Itapororoca FC", "Itapororoca PB"] },
+  { name: "Desportiva Guarabira", short: "ADG", color: "#3b3a6e", aliases: ["Guarabira", "Desportiva Guarabira PB"] },
   // Nordeste
   { name: "Náutico", short: "NAU", color: "#b91c1c", aliases: ["Náutico Recife", "Náutico PE"] },
   { name: "Santa Cruz", short: "SCZ", color: "#dc2626", aliases: ["Santa Cruz PE", "Santa Cruz Recife"] },
@@ -98,6 +99,19 @@ export const CLUBS: Club[] = [
   { name: "Uberlândia", short: "UBE", color: "#15803d", aliases: ["Uberlândia EC"] },
   { name: "Volta Redonda", short: "VRE", color: "#ca8a04" },
   { name: "Ypiranga-RS", short: "YPI", color: "#facc15", aliases: ["Ypiranga Erechim", "Ypiranga FC"] },
+  // Clubes de onde vieram ou para onde foram jogadores do Belo (Mercado da Bola)
+  { name: "Água Santa", short: "AGS", color: "#1e2a5a", aliases: ["Água Santa SP", "EC Água Santa"] },
+  { name: "Blumenau", short: "BEC", color: "#6b0f24", aliases: ["Blumenau EC", "Blumenau SC"] },
+  { name: "Bom Jesus-GO", short: "BJE", color: "#14532d", aliases: ["Bom Jesus", "Bom Jesus EC"] },
+  { name: "Capital-DF", short: "CAP", color: "#0284c7", aliases: ["Capital CF", "Capital Brasília"] },
+  { name: "Capivariano", short: "CAP", color: "#dc2626", aliases: ["Capivariano SP", "Capivariano FC"] },
+  { name: "Grêmio Prudente", short: "GPR", color: "#1e2a5a", aliases: ["Grêmio Desportivo Prudente", "Prudente"] },
+  { name: "Paraná", short: "PAR", color: "#1d4ed8", aliases: ["Paraná Clube"] },
+  { name: "Porto Vitória", short: "PVI", color: "#15803d", aliases: ["Porto Vitória ES", "Porto Vitória FC"] },
+  { name: "Progreso", short: "PRO", color: "#ca8a04", aliases: ["CA Progreso", "Progreso URU"] },
+  { name: "Sol de América", short: "SOL", color: "#0284c7", aliases: ["Club Sol de América"] },
+  { name: "Tirol", short: "TIR", color: "#1d4ed8", aliases: ["Tirol CE", "CEFAT Tirol", "CEFAT"] },
+  { name: "Tombense", short: "TOM", color: "#dc2626", aliases: ["Tombense MG", "Tombense FC"] },
   // Séries A e B: adversários possíveis na Copa do Brasil e clubes do Mercado da Bola
   { name: "Athletico-PR", short: "CAP", color: "#b91c1c", aliases: ["Athletico Paranaense", "Atlético Paranaense"] },
   { name: "Atlético-GO", short: "ACG", color: "#b91c1c", aliases: ["Atlético Goianiense"] },

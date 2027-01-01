@@ -14,7 +14,7 @@ Clube de fora do cadastro fica com o escudo da API. A página **Dados da API** d
 - PNG quadrado, com fundo transparente e o escudo no centro.
 - Só o escudo, sem as estrelas de título em cima e sem texto solto em volta (as fontes não concordam no número de estrelas). A exceção é o Belo, que fica com a estrela do escudo oficial.
 - Todos com o mesmo tamanho para o olho: o desenho cobre 64% do quadrado, sem passar de 97% da largura ou da altura.
-- Escudo preto, que sumiria no fundo preto do site, usa a versão do próprio clube para fundo escuro, como o do Maringá.
+- Escudo preto, que sumiria no fundo preto do site, usa a versão do próprio clube para fundo escuro, como o do Maringá e o do Grêmio Prudente, que é todo branco nas camisas escuras.
 
 ## Trocar ou incluir um escudo
 
@@ -41,3 +41,4 @@ Levantamento de dezembro de 2026, conferido com o ge e a CBF.
 - **Arte de lançamento do escudo novo:** Barra-SC e Itapororoca.
 - **CBF:** Anápolis, com o fundo branco retirado.
 - **Redesenhado:** Itabaiana, a partir da imagem da API, porque só havia arquivo pequeno.
+- **Clubes do Mercado da Bola (janeiro de 2027):** Água Santa, Blumenau, Capivariano, Grêmio Prudente, Paraná, Porto Vitória, Progreso, Sol de América, Tirol e Tombense, do TheSportsDB; Bom Jesus-GO, Capital-DF e Desportiva Guarabira, da Wikipédia (o da Guarabira é igual ao da federação).

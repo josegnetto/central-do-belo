@@ -2,7 +2,7 @@ import Link from "@/components/ui/SiteLink";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ExternalLink, X } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
 import { clubTeam } from "@/lib/mercado/clubs";
-import { playerMeta, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
+import { BELO, UNKNOWN_CLUB, otherClub, playerMeta, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
 
 /**
@@ -88,9 +88,20 @@ function ClubName({ name, strong }: { name: string; strong?: boolean }) {
   );
 }
 
-/** Origem → destino, com o clube do outro lado (não o Belo) em destaque. */
+/**
+ * Origem → destino, com o clube do outro lado (não o Belo) em destaque. Se ele
+ * ainda não foi divulgado, fica só o Belo: um círculo vazio pareceria escudo faltando.
+ */
 export function ClubRoute({ transfer: t }: { transfer: Transfer }) {
   const arriving = t.direction === "chegada";
+  if (otherClub(t) === UNKNOWN_CLUB) {
+    return (
+      <span className="flex min-w-0 items-center gap-2 text-sm text-ink-soft">
+        <TeamCrest team={clubTeam(BELO)} size="sm" />
+        {arriving ? "Chega ao" : "Deixa o"} {BELO}
+      </span>
+    );
+  }
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <ClubName name={t.from_club} strong={arriving} />
