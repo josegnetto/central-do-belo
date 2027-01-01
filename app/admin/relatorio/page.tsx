@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { requireAdminUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { getReport, type Ranking, type Report } from "@/lib/relatorio/data";
@@ -10,6 +11,9 @@ const DAY = 86_400_000;
 const num = (n: number, digits = 0) => n.toLocaleString("pt-BR", { maximumFractionDigits: digits });
 const date = (ms: number, options: Intl.DateTimeFormatOptions) =>
   new Date(ms).toLocaleDateString("pt-BR", { timeZone: "UTC", ...options });
+// O relógio de João Pessoa.
+const clock = (ms: number, options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }) =>
+  new Date(ms).toLocaleTimeString("pt-BR", { timeZone: "America/Fortaleza", ...options });
 const dayMonth = (ms: number) => date(ms, { day: "2-digit", month: "2-digit" });
 const delta = (now: number, past: number) =>
   past
@@ -36,7 +40,7 @@ function Tile({ title, value, note }: { title: string; value: number; note: stri
 }
 
 function Bars({ rows, unit }: { rows: Ranking; unit: string }) {
-  if (rows.length === 0) return <p className="text-sm text-muted">Sem dados nesta semana.</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">Sem dados neste período.</p>;
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return (
     <>
@@ -144,6 +148,30 @@ function notes({ traffic, posts, photos, squad }: Report): string[] {
   return list;
 }
 
+function Hours({ rows }: { rows: { at: number; views: number }[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.views));
+  return (
+    <>
+      <ol className="flex h-28 items-end gap-0.5 border-b border-line">
+        {rows.map(({ at, views }) => {
+          const label = `${clock(at, { hour: "2-digit" })}h: ${num(views)} páginas`;
+          return (
+            <li key={at} title={label} className="flex h-full min-w-0 flex-1 items-end">
+              <span className="sr-only">{label}</span>
+              <span aria-hidden className="w-full rounded-t-sm bg-accent" style={{ height: `${(views / max) * 100}%` }} />
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-1 flex justify-between text-xs text-muted">
+        <span>há 24 horas</span>
+        <span>pico: {num(max)} por hora</span>
+        <span>agora</span>
+      </p>
+    </>
+  );
+}
+
 /** O que fazer enquanto a chave de leitura não está no servidor. */
 function MissingToken() {
   return (
@@ -176,10 +204,22 @@ export default async function AdminRelatorioPage() {
   return (
     <AdminShell email={user.email}>
       <h1 className="text-2xl font-bold text-ink">Relatório</h1>
+      <AutoRefresh updatedAt={clock(week.to)} />
       <p className="mt-1 text-sm text-muted">
-        Últimos sete dias fechados, de {dayMonth(week.from)} a {dayMonth(week.to - DAY)} (horário UTC), contra os sete
-        anteriores.
+        De {dayMonth(week.from)} até agora, contra o mesmo trecho da semana anterior.
       </p>
+
+      {traffic ? (
+        <section aria-label="Agora" className="mt-6 grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)]">
+          <Tile title="Agora" value={traffic.online} note="páginas abertas nos últimos 30 minutos" />
+          <Card title="Sendo vistas agora">
+            <Bars rows={traffic.onlinePages} unit="últimos 30 minutos" />
+          </Card>
+          <Card title="Últimas 24 horas">
+            <Hours rows={traffic.hours} />
+          </Card>
+        </section>
+      ) : null}
 
       {report.missingToken ? <MissingToken /> : null}
       {report.error ? (

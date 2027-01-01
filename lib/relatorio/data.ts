@@ -4,15 +4,17 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * Os números da página "Relatório" do painel: acessos e desempenho, pela
- * Cloudflare, e conteúdo e torcida, pelo banco. A mesma conta do relatório de
- * segunda (scripts/relatorio-semanal.mjs): sete dias fechados, em UTC, contra os
- * sete anteriores.
+ * Cloudflare, e conteúdo e torcida, pelo banco. Sete dias contando hoje, até
+ * agora, contra o mesmo trecho da semana anterior (dias em UTC). A Cloudflare
+ * leva alguns minutos para registrar cada visita. O relatório de segunda
+ * (scripts/relatorio-semanal.mjs) usa só dias fechados.
  */
 
 // Identificadores públicos do site na Cloudflare; quem dá acesso é o segredo.
 const ZONE = "6ff824d11edaf02774cdb0f1b7f852c8";
 const ACCOUNT = "012c3abfcd4fa052d88694bafbd2f349";
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 
 type Period = { from: number; to: number };
 export type Ranking = [name: string, count: number][];
@@ -47,7 +49,8 @@ const SOURCES: [RegExp, string][] = [
 const DEVICES: Record<string, string> = { mobile: "Celular", desktop: "Computador", tablet: "Tablet" };
 const COUNTRIES: Record<string, string> = { BR: "Brasil", US: "Estados Unidos", PT: "Portugal", CA: "Canadá" };
 
-const pageName = (path: string) => PAGES[path] ?? path.replace(/^\/noticias\//, "");
+const pageName = (path: string) =>
+  PAGES[path] ?? (path.startsWith("/jogo/") ? `Página de jogo (${path.slice(6)})` : path.replace(/^\/noticias\//, ""));
 const sourceName = (host: string) => {
   if (host === "centraldobelo.com.br") return null;
   if (!host) return "Direto (link ou endereço)";
@@ -74,6 +77,9 @@ export interface Vitals {
 
 /** Uma consulta só, com tudo: a página gasta o mínimo de chamadas. */
 async function cloudflare(token: string, week: Period, before: Period) {
+  const online = { from: week.to - 30 * 60_000, to: week.to };
+  // Hora cheia: 23 anteriores e a que está correndo.
+  const lastDay = { from: Math.floor(week.to / HOUR) * HOUR - 23 * HOUR, to: week.to };
   const rum = (alias: string, p: Period, dimension = "", limit = 12) =>
     `${alias}:rumPageloadEventsAdaptiveGroups(limit:${limit},filter:{${visitors(p)}},orderBy:[count_DESC]){count sum{visits}${dimension && ` dimensions{${dimension}}`}}`;
   const query = `{viewer{
@@ -86,11 +92,13 @@ async function cloudflare(token: string, week: Period, before: Period) {
       sources:${rum("s", week, "refererHost").slice(2)}
       devices:${rum("v", week, "deviceType").slice(2)}
       countries:${rum("c", week, "countryName").slice(2)}
+      online:${rum("o", online, "requestPath").slice(2)}
+      hours:${rum("h", lastDay, "datetimeHour", 30).slice(2)}
       vitals:rumWebVitalsEventsAdaptiveGroups(limit:1,filter:{${visitors(week)}}){quantiles{largestContentfulPaintP75 interactionToNextPaintP75 cumulativeLayoutShiftP75}}
       worker:workersInvocationsAdaptive(limit:10,filter:{${span(week)},scriptName:"central-do-belo"}){sum{requests errors} quantiles{cpuTimeP50 cpuTimeP99} dimensions{date}}
     }
     zones(filter:{zoneTag:"${ZONE}"}){
-      status:httpRequests1dGroups(limit:10,filter:{date_geq:"${iso(week.from).slice(0, 10)}",date_lt:"${iso(week.to).slice(0, 10)}"}){sum{responseStatusMap{edgeResponseStatus requests}}}
+      status:httpRequests1dGroups(limit:10,filter:{date_geq:"${iso(week.from).slice(0, 10)}",date_leq:"${iso(week.to).slice(0, 10)}"}){sum{responseStatusMap{edgeResponseStatus requests}}}
     }
   }}`;
   const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
@@ -113,6 +121,8 @@ async function cloudflare(token: string, week: Period, before: Period) {
     sources: Pageload[];
     devices: Pageload[];
     countries: Pageload[];
+    online: Pageload[];
+    hours: Pageload[];
     vitals: { quantiles: Vitals }[];
     worker: WorkerDay[];
   };
@@ -161,9 +171,10 @@ async function content(week: Period, before: Period) {
 export type Report = Awaited<ReturnType<typeof getReport>>;
 
 export async function getReport() {
-  const today = Date.parse(new Date().toISOString().slice(0, 10));
-  const week = { from: today - 7 * DAY, to: today };
-  const before = { from: today - 14 * DAY, to: week.from };
+  const now = Date.now();
+  const today = Date.parse(iso(now).slice(0, 10));
+  const week = { from: today - 6 * DAY, to: now };
+  const before = { from: week.from - 7 * DAY, to: now - 7 * DAY };
   const token = process.env.CF_ANALYTICS_TOKEN?.trim();
 
   const [access, site] = await Promise.all([
@@ -192,7 +203,13 @@ export async function getReport() {
         .flatMap((d) => d.sum.responseStatusMap)
         .filter((c) => c.edgeResponseStatus >= 500)
         .reduce((n, c) => n + c.requests, 0);
+    const byHour = new Map(account.hours.map((r) => [Date.parse(r.dimensions.datetimeHour), r.count]));
+    const firstHour = Math.floor(week.to / HOUR) * HOUR - 23 * HOUR;
     traffic = {
+      // Páginas abertas nos últimos 30 minutos.
+      online: account.online.reduce((n, r) => n + r.count, 0),
+      onlinePages: ranking(account.online, "requestPath", pageName),
+      hours: Array.from({ length: 24 }, (_, i) => ({ at: firstHour + i * HOUR, views: byHour.get(firstHour + i * HOUR) ?? 0 })),
       visits: account.total[0]?.sum.visits ?? 0,
       views: account.total[0]?.count ?? 0,
       pastVisits: account.past[0]?.sum.visits ?? 0,
