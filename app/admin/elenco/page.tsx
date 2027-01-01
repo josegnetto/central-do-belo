@@ -5,12 +5,23 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { SquadManager } from "@/components/admin/elenco/SquadManager";
 import { requireAdminUser } from "@/lib/auth";
 import { getSquadForAdmin } from "@/lib/elenco/data";
+import { normalize } from "@/lib/football/text";
+import { listTransfersForAdmin } from "@/lib/mercado/data";
 
 export const metadata: Metadata = { title: "Elenco" };
 
 export default async function AdminElencoPage() {
   const user = await requireAdminUser();
   const { players, editable, tableMissing } = await getSquadForAdmin();
+
+  // Quem saiu pelo Mercado sem nunca ter estado na lista: aparece lá no site, mas não tem onde receber foto.
+  const listed = new Set(players.map((p) => normalize(p.name)));
+  const { transfers } = await listTransfersForAdmin();
+  const unlisted = new Map(
+    transfers
+      .filter((t) => t.direction === "saida" && !listed.has(normalize(t.player_name)))
+      .map((t) => [normalize(t.player_name), { name: t.player_name, position: t.position }]),
+  );
 
   return (
     <AdminShell email={user.email}>
@@ -52,7 +63,7 @@ export default async function AdminElencoPage() {
         <p className="mt-6 text-sm text-muted">Modo de exemplo: sem Supabase, nada é salvo.</p>
       ) : null}
 
-      <SquadManager players={players} editable={editable} />
+      <SquadManager players={players} unlisted={[...unlisted.values()]} editable={editable} />
     </AdminShell>
   );
 }

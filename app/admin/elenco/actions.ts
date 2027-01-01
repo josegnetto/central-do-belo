@@ -17,7 +17,7 @@ const fail = (error: string): SquadActionResult => ({ ok: false, error });
 
 /** Mostra a mudança no painel e nas páginas que usam o elenco. */
 function done(): SquadActionResult {
-  for (const path of ["/admin/elenco", "/admin/escalacao", "/escalacao"]) revalidatePath(path);
+  for (const path of ["/admin/elenco", "/admin/escalacao", "/escalacao", "/mercado"]) revalidatePath(path);
   revalidatePath("/jogo/[id]", "page");
   return { ok: true };
 }
@@ -72,6 +72,23 @@ export async function addPlayer(input: SquadPlayerInput): Promise<SquadActionRes
   const { error } = await supabase
     .from("squad_players")
     .insert({ name, position, shirt_number: parsed.data.shirtNumber, photo_url: photoUrl, ...listing });
+  return error ? fail(FAILED) : done();
+}
+
+/** Foto de quem saiu pelo Mercado e não está na lista: entra já como "Fora do elenco". */
+export async function addDepartedPhoto(input: SquadPlayerInput): Promise<SquadActionResult> {
+  await requireAdminUser();
+  const parsed = squadPlayerSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  const { name, position, photoUrl } = parsed.data;
+
+  const { players } = await getSquadForAdmin();
+  const same = players.find((p) => normalize(p.name) === normalize(name));
+  if (same) return save(same.id, { photo_url: photoUrl });
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("squad_players")
+    .insert({ name, position, photo_url: photoUrl, active: false, listed_at: new Date().toISOString() });
   return error ? fail(FAILED) : done();
 }
 

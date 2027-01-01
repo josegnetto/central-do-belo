@@ -1,7 +1,7 @@
 import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
-import { StatusTag } from "@/components/mercado/TransferRow";
+import { PlayerCircle, StatusTag } from "@/components/mercado/TransferRow";
 import { clubTeam } from "@/lib/mercado/clubs";
 import { BELO, UNKNOWN_CLUB, otherClub, playerMeta, type Transfer } from "@/lib/mercado/shared";
 
@@ -20,7 +20,10 @@ export function Featured({ transfer: t }: { transfer: Transfer }) {
           <span aria-hidden className="h-3 w-px bg-ink-soft/40" />
           <StatusTag status={t.status} />
         </p>
-        <h2 className="display-title mt-4 text-[clamp(2rem,10vw,2.75rem)] text-ink md:text-6xl">{t.player_name}</h2>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
+          <PlayerCircle transfer={t} className="h-24 w-24 text-xl md:h-28 md:w-28" px={112} />
+          <h2 className="display-title text-[clamp(2rem,10vw,2.75rem)] text-ink md:text-6xl">{t.player_name}</h2>
+        </div>
         <p className="mt-3 text-base text-ink-soft md:text-lg">{playerMeta(t)}</p>
         {t.notes ? <p className="mt-2 max-w-xl text-sm text-ink-soft">{t.notes}</p> : null}
         {t.article_url ? (

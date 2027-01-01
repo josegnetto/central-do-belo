@@ -9,7 +9,7 @@ import { TransferRow } from "@/components/mercado/TransferRow";
 import { PageHeader } from "@/components/public/PageHeader";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { getFixtures, getVotingFixture } from "@/lib/football";
-import { getSquad } from "@/lib/football/squad";
+import { getSquad, withPlayerPhotos } from "@/lib/football/squad";
 import { getMercado } from "@/lib/mercado/data";
 import { cn } from "@/lib/cn";
 
@@ -28,11 +28,12 @@ interface PageProps {
 
 export default async function MercadoPage({ searchParams }: PageProps) {
   const { temporada } = await searchParams;
-  const [{ transfers, season, seasons, isSample }, squad, fixtures] = await Promise.all([
+  const [{ transfers: moves, season, seasons, isSample }, squad, fixtures] = await Promise.all([
     getMercado(Number(temporada) || undefined),
     getSquad(),
     getFixtures(),
   ]);
+  const transfers = await withPlayerPhotos(moves);
   const latestSeason = seasons[0] ?? season;
   const active = transfers.filter((t) => t.status !== "encerrado");
   const closed = transfers.filter((t) => t.status === "encerrado");
