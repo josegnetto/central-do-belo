@@ -78,7 +78,7 @@ from (
     ('Jhonata Varela', 15, 1051, 0, 0, 2, 0),
     ('PK', 12, 880, 0, 0, 3, 0),
     ('Diogo Mateus', 14, 838, 0, 1, 3, 0),
-    ('D. Nardini', 9, 799, 0, 0, 0, 0),
+    ('Dudu Nardini', 9, 799, 0, 0, 0, 0),
     ('Henrique Dourado', 15, 773, 0, 1, 1, 0),
     ('Dudu Hatamoto', 13, 770, 2, 0, 1, 0),
     ('Erick', 9, 597, 0, 0, 1, 0),
@@ -94,7 +94,7 @@ from (
     ('Giovanni', 11, 318, 2, 0, 1, 0),
     ('Lucas Cândido', 6, 286, 2, 0, 2, 0),
     ('Léo Pereira', 4, 193, 0, 0, 1, 0),
-    ('D. Tavares', 4, 142, 0, 1, 1, 0),
+    ('Diego Tavares', 4, 142, 0, 1, 1, 0),
     ('Jonas Toró', 4, 133, 0, 0, 0, 0),
     ('Júlio Vaz', 6, 118, 0, 0, 0, 0),
     ('Leandro', 1, 90, 0, 0, 1, 0),
@@ -104,6 +104,11 @@ from (
     ('Lucas Matheus', 1, 1, 0, 0, 0, 0)
 ) as sheet (name, games, minutes, goals, assists, yellow, red)
 on conflict (id) do nothing;
+
+-- Quem rodou a primeira versão deste arquivo tinha estes dois nomes abreviados.
+update stat_sheets
+set lines = replace(replace(lines::text, '"D. Nardini"', '"Dudu Nardini"'), '"D. Tavares"', '"Diego Tavares"')::jsonb
+where id = '2026:serie-c:total' and (lines::text like '%"D. Nardini"%' or lines::text like '%"D. Tavares"%');
 
 commit;
 

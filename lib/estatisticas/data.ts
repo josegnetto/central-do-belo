@@ -7,7 +7,7 @@ import { findByName } from "@/lib/football/roster";
 import { getKnownPlayers } from "@/lib/football/squad";
 import { normalize } from "@/lib/football/text";
 import type { Fixture } from "@/lib/football/types";
-import { builtInPhoto } from "@/lib/mercado/fotos";
+import { builtInPhoto, closeUp } from "@/lib/mercado/fotos";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -43,7 +43,7 @@ export function identifier(known: SquadPlayer[]) {
   return (line: Pick<StatLine, "id" | "name">) => {
     const player = (line.id ? byId.get(line.id) : undefined) ?? findByName(known, line.name);
     const name = player?.name ?? line.name;
-    return { key: normalize(name), name, photo: player?.photo ?? builtInPhoto(name) };
+    return { key: normalize(name), name, photo: player?.photo ? closeUp(player.photo) : builtInPhoto(name) };
   };
 }
 
