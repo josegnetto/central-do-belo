@@ -217,6 +217,9 @@ function Crowds({ traffic }: { traffic: Traffic }) {
 }
 
 function SiteHealth({ traffic }: { traffic: Traffic }) {
+  const failed = `Falhou ${plural(traffic.errors, "vez", "vezes")} nesta semana.${
+    traffic.lastError ? ` A última foi em ${time(traffic.lastError, { day: "numeric", month: "long" })}, por volta das ${time(traffic.lastError, { hour: "numeric", hour12: false })}h.` : ""
+  }`;
   const { vitals } = traffic;
   const seconds = (vitals?.largestContentfulPaintP75 ?? 0) / 1e6;
   const used = (traffic.peak / 100_000) * 100;
@@ -255,11 +258,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
             value={traffic.errors}
             good={0.5}
             bad={20}
-            texts={[
-              "Nenhum erro nesta semana.",
-              `Falhou ${plural(traffic.errors, "vez", "vezes")} nesta semana.`,
-              `Falhou ${num(traffic.errors)} vezes nesta semana.`,
-            ]}
+            texts={["Nenhum erro nesta semana.", failed, failed]}
           />
           <Health
             question="Aguenta mais gente?"
@@ -278,9 +277,9 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
             good={10}
             bad={50}
             texts={[
-              "Cada página dá pouco trabalho ao servidor.",
-              "Cada página dá mais trabalho do que o plano gratuito prevê. Em dia de muito movimento, pode falhar.",
-              "Cada página dá trabalho demais para o plano gratuito. Pode falhar em dia de jogo.",
+              "Nas últimas 24 horas, cada pedido deu pouco trabalho ao servidor.",
+              "Nas últimas 24 horas, cada pedido deu mais trabalho do que o plano gratuito prevê. Em dia de muito movimento, pode falhar.",
+              "Nas últimas 24 horas, cada pedido deu trabalho demais para o plano gratuito. Pode falhar em dia de jogo.",
             ]}
           />
           {vitals ? (

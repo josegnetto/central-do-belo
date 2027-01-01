@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowLeftRight, ChartColumn, Database, FilePlus2, LayoutDashboard, Shirt, Users } from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { Logo } from "@/components/ui/Logo";

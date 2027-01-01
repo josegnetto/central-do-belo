@@ -2,7 +2,7 @@ import NextLink from "next/link";
 import type { ComponentProps } from "react";
 
 /**
- * O link das páginas públicas: a página de destino só é pedida no clique.
+ * O link do site e do painel: a página de destino só é pedida no clique.
  *
  * O do Next baixa de antemão tudo o que aparece na tela (eram umas 50 chamadas
  * ao servidor por visita), e adiantar só quando o dedo encosta ainda custava de

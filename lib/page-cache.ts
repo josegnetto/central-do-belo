@@ -1,13 +1,16 @@
 /**
- * Página pronta, reaproveitada entre os visitantes por até um minuto.
+ * Página pronta, reaproveitada entre os visitantes.
  *
  * Montar uma página custa de 20 a 35 ms de processamento, e o plano gratuito da
  * Cloudflare garante 10 ms por visita, com tolerância só para quem passa disso
  * de vez em quando. Com movimento constante, como em dia de jogo, ela passaria a
  * recusar visitas (erro 1102). A cópia pronta custa uma fração disso.
  *
- * Fica na memória da instância: some a cada publicação do site ou troca de
- * segredo, e funciona igual na prévia e no domínio próprio.
+ * Fica em dois lugares. Na memória da instância, que é a mais rápida; e no cache
+ * do centro de dados da Cloudflare, dividido entre as instâncias: com pouco
+ * movimento, quase toda visita cai numa instância nova, de memória vazia. As duas
+ * somem a cada publicação do site ou troca de segredo (a chave leva a versão).
+ * Na prévia (workers.dev) a Cloudflare só oferece a memória.
  *
  * Por que não o cache oficial da Cloudflare (a opção "cache" do wrangler.jsonc):
  * com ele ligado, os arquivos estáticos, que são gratuitos e ilimitados, passam
@@ -24,7 +27,11 @@ interface Validity {
   usable: number;
 }
 
-const PAGE: Validity = { fresh: 20 * SECOND, usable: 60 * SECOND };
+/**
+ * Com movimento, a página nunca passa de um minuto e pouco. Sem ninguém no site, o
+ * primeiro a chegar pode ver a de até dez minutos atrás, e já deixa a nova pronta.
+ */
+const PAGE: Validity = { fresh: 60 * SECOND, usable: 10 * 60 * SECOND };
 /** Placar ao vivo: a resposta da API já é dividida por 30 s, e a página pergunta a cada 45 s. */
 const LIVE: Validity = { fresh: 10 * SECOND, usable: 20 * SECOND };
 /** Se a montagem falhar (banco fora do ar), a última cópia boa cobre a falha por até este tempo. */
@@ -66,6 +73,41 @@ interface Context {
 type Render<Env> = (request: Request, env: Env, ctx: Context) => Response | Promise<Response>;
 
 const copies = new Map<string, Copy>();
+
+/* ------------------------- Cache do centro de dados ------------------------ */
+
+const edge = (): Cache | undefined => (globalThis as { caches?: { default?: Cache } }).caches?.default;
+
+/** O endereço da cópia: muda a cada versão publicada, para não servir página de outra. */
+function edgeUrl(env: unknown, key: string): string | null {
+  const version = (env as { CF_VERSION_METADATA?: { id?: string } } | undefined)?.CF_VERSION_METADATA?.id;
+  const name = encodeURIComponent(key);
+  // Ao navegar dentro do site, a chave pode ficar comprida demais para um endereço.
+  return version && name.length < 4000 ? `https://centraldobelo.com.br/__pagina/${version}/${name}` : null;
+}
+
+async function readEdge(url: string | null): Promise<Copy | undefined> {
+  if (!url) return undefined;
+  try {
+    const hit = await edge()?.match(url);
+    if (!hit) return undefined;
+    const at = Number(hit.headers.get("x-cdb-at"));
+    const headers = JSON.parse(hit.headers.get("x-cdb-headers") ?? "") as [string, string][];
+    return { body: await hit.arrayBuffer(), headers, at, renewingSince: 0 };
+  } catch {
+    return undefined; // Sem o cache, a página é montada como antes.
+  }
+}
+
+async function writeEdge(url: string | null, copy: Copy): Promise<void> {
+  if (!url) return;
+  const headers = {
+    "cache-control": `public, max-age=${RESCUE / SECOND}`,
+    "x-cdb-at": String(copy.at),
+    "x-cdb-headers": JSON.stringify(copy.headers),
+  };
+  await edge()?.put(url, new Response(copy.body, { headers })).catch(() => {});
+}
 
 interface SharedPage {
   key: string;
@@ -147,14 +189,25 @@ function condition(body: ArrayBuffer): "whole" | "broken" | "gone" {
   return /data-dgst="(?!BAILOUT)|:E\{\\?"digest/.test(text) ? "broken" : "whole";
 }
 
-async function keep(key: string, response: Response, at: number): Promise<void> {
-  const body = await response.arrayBuffer();
-  const state = condition(body);
-  if (state === "gone") copies.delete(key);
-  if (state !== "whole" || body.byteLength > MAX_BYTES) return;
+async function forget(key: string, url: string | null): Promise<void> {
+  copies.delete(key);
+  if (url) await edge()?.delete(url).catch(() => false);
+}
+
+function remember(key: string, copy: Copy) {
   copies.delete(key);
   if (copies.size >= MAX_COPIES) copies.delete(copies.keys().next().value!);
-  copies.set(key, { body, headers: [...response.headers], at, renewingSince: 0 });
+  copies.set(key, copy);
+}
+
+async function keep(key: string, response: Response, at: number, url: string | null): Promise<void> {
+  const body = await response.arrayBuffer();
+  const state = condition(body);
+  if (state === "gone") await forget(key, url);
+  if (state !== "whole" || body.byteLength > MAX_BYTES) return;
+  const copy: Copy = { body, headers: [...response.headers], at, renewingSince: 0 };
+  remember(key, copy);
+  await writeEdge(url, copy);
 }
 
 /** Põe as cópias prontas na frente de quem monta as páginas (ver worker.mjs). */
@@ -170,7 +223,13 @@ export function withPageCache<Env>(render: Render<Env>): Render<Env> {
     const { key, validity } = page;
     const build = async () => askEveryTime(await render(page.toRequest(), env, ctx));
     const now = Date.now();
-    const copy = copies.get(key);
+    // O placar ao vivo muda rápido demais: só na memória.
+    const url = validity === PAGE ? edgeUrl(env, key) : null;
+    let copy = copies.get(key);
+    if (!copy || now - copy.at >= validity.fresh) {
+      const shared = await readEdge(url);
+      if (shared && shared.at > (copy?.at ?? 0)) remember(key, (copy = shared));
+    }
     const age = copy ? now - copy.at : Infinity;
 
     async function renew(old: Copy) {
@@ -178,9 +237,9 @@ export function withPageCache<Env>(render: Render<Env>): Render<Env> {
       // Primeiro a visita é atendida; a montagem começa logo em seguida.
       await new Promise((resolve) => setTimeout(resolve, 0));
       const response = await build();
-      if (canKeep(response)) return keep(key, response, now);
+      if (canKeep(response)) return keep(key, response, now, url);
       // Página que saiu do ar (matéria apagada): a cópia sai junto. Erro do servidor não conta.
-      if (response.status < 500) copies.delete(key);
+      if (response.status < 500) await forget(key, url);
       await response.body?.cancel();
     }
 
@@ -200,12 +259,12 @@ export function withPageCache<Env>(render: Render<Env>): Render<Env> {
       }
     }
     if (!canKeep(response)) {
-      if (response.status < 500) copies.delete(key);
+      if (response.status < 500) ctx.waitUntil(forget(key, url));
       return response;
     }
     // Uma via vai direto para o leitor, sem esperar a outra ser guardada.
     const [forReader, forCopy] = response.body!.tee();
-    ctx.waitUntil(keep(key, new Response(forCopy, response), now).catch(() => {}));
+    ctx.waitUntil(keep(key, new Response(forCopy, response), now, url).catch(() => {}));
     return new Response(forReader, response);
   };
 }

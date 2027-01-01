@@ -11,6 +11,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // O número da versão no ar: separa as páginas prontas de uma publicação para outra.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // O deploy não apaga as variáveis de texto criadas pelo painel (os segredos já
   // ficam de qualquer jeito).
   "keep_vars": true,

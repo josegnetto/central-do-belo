@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowLeftRight, ChevronRight, FilePlus2, Pencil, Shirt } from "lucide-react";
 import { requireAdminUser } from "@/lib/auth";
 import { listPostsForAdmin } from "@/lib/posts";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ExternalLink, Info } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SquadManager } from "@/components/admin/elenco/SquadManager";
@@ -31,7 +31,7 @@ export default async function AdminElencoPage() {
           <h1 className="text-2xl font-bold text-ink">Elenco</h1>
           <p className="mt-2 text-ink-soft">
             Quem está no Belo hoje. Toque no círculo para pôr a foto e escreva o número da camisa na caixinha: tudo é
-            salvo na hora e aparece no site em até 1 minuto.
+            salvo na hora e aparece no site em poucos minutos.
           </p>
           <p className="mt-2 text-sm text-muted">
             Ninguém daqui aparece como contratação. Quem chegar ou sair de agora em diante vai no{" "}

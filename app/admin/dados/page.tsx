@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { Check as CheckIcon, CircleAlert, X } from "lucide-react";
 import { requireAdminUser } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
