@@ -1,18 +1,22 @@
-import { ArrowLeftRight, ArrowRight, CalendarDays, ListOrdered, Shirt, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CalendarDays, ChartNoAxesColumn, ListOrdered, Shirt, type LucideIcon } from "lucide-react";
 import Link from "@/components/ui/SiteLink";
 import { MATCH_LINKS } from "@/lib/constants";
 import { normalize } from "@/lib/football/text";
 import { cn } from "@/lib/cn";
 
+type MatchLink = (typeof MATCH_LINKS)[number];
+
 /** Ícone de cada página do Belo em campo e as palavras de quem está procurando por ela. */
-const EXTRAS: Record<string, { icon: LucideIcon; words: string }> = {
+const EXTRAS: Record<MatchLink["href"], { icon: LucideIcon; words: string }> = {
   "/calendario": { icon: CalendarDays, words: "calendario jogo jogos proximo horario data agenda resultado resultados" },
   "/tabela": { icon: ListOrdered, words: "tabela classificacao pontos pontuacao grupo lider" },
+  "/estatisticas": {
+    icon: ChartNoAxesColumn,
+    words: "estatistica estatisticas artilheiro artilharia artilheiros assistencia assistencias garcom goleador cartoes",
+  },
   "/escalacao": { icon: Shirt, words: "escalacao escalar escale titular titulares" },
   "/mercado": { icon: ArrowLeftRight, words: "mercado elenco contratacao contratacoes reforco reforcos transferencia" },
 };
-
-type MatchLink = (typeof MATCH_LINKS)[number];
 
 /** A página que responde à busca melhor do que uma matéria ("tabela", "próximo jogo"). */
 export function shortcutFor(query: string): MatchLink | undefined {
@@ -37,7 +41,7 @@ export function Shortcut({ link: { href, label, description }, className }: { li
   );
 }
 
-/** Calendário, Tabela, Escalação e Mercado em lista: na busca, no 404 e na tela de erro. */
+/** As páginas do Belo em campo em lista: na busca, no 404 e na tela de erro. */
 export function Shortcuts({ className }: { className?: string }) {
   return (
     <ul className={cn("divide-y divide-line border-y border-line", className)}>

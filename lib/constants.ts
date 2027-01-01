@@ -132,9 +132,10 @@ export function resolveByline(authorName: string | null | undefined): {
 export const MATCH_LINKS = [
   { label: "Calendário", href: "/calendario", description: "Próximos jogos e resultados" },
   { label: "Tabela", href: "/tabela", description: "Classificação do Paraibano e da Série C" },
+  { label: "Estatísticas", href: "/estatisticas", description: "Gols, passes e minutos de cada jogador" },
   { label: "Escalação", href: "/escalacao", description: "Monte o time do Belo para o próximo jogo" },
   { label: "Mercado", href: "/mercado", description: "Chegadas, saídas e negociações do Belo" },
-];
+] as const;
 
 /** Páginas institucionais — aparecem no rodapé e no menu do celular. */
 export const INSTITUTIONAL_LINKS = [

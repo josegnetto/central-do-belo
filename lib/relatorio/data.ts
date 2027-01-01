@@ -34,6 +34,7 @@ const PAGES: Record<string, string> = {
   "/mercado": "Mercado",
   "/calendario": "Calendário",
   "/tabela": "Tabela",
+  "/estatisticas": "Estatísticas",
   "/escalacao": "Escalação",
   "/noticias": "Notícias",
   "/raio-x-pre-jogo": "Raio-X Pré-Jogo",
