@@ -38,6 +38,8 @@ export interface Transfer {
   seq: number;
   created_at: string;
   updated_at: string;
+  /** Foto do jogador, quando o Elenco do painel tem uma. Não é coluna da tabela. */
+  photo?: string;
 }
 
 export const POSITIONS = Object.keys(POSITION_LABEL) as PlayerPosition[];

@@ -1,6 +1,7 @@
 import Link from "@/components/ui/SiteLink";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ExternalLink, X } from "lucide-react";
 import { TeamCrest } from "@/components/football/TeamCrest";
+import { PlayerFace } from "@/components/lineup/PlayerFace";
 import { clubTeam } from "@/lib/mercado/clubs";
 import { BELO, UNKNOWN_CLUB, otherClub, playerMeta, type Transfer, type TransferStatus } from "@/lib/mercado/shared";
 import { cn } from "@/lib/cn";
@@ -111,6 +112,21 @@ export function ClubRoute({ transfer: t }: { transfer: Transfer }) {
   );
 }
 
+/** A foto do jogador num círculo; sem foto, as iniciais. */
+export function PlayerCircle({ transfer: t, className, px }: { transfer: Transfer; className?: string; px: number }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-paper-muted font-display text-sm font-black text-ink",
+        className,
+      )}
+    >
+      <PlayerFace player={{ name: t.player_name, number: 0, photo: t.photo }} px={px} />
+    </span>
+  );
+}
+
 /**
  * Uma movimentação numa linha do rastreador. No computador, colunas: etiqueta
  * (chega/sai), jogador, clubes, status. No celular, empilha: etiqueta e status
@@ -129,7 +145,9 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
         <DirectionMark direction={t.direction} />
       </div>
 
-      <div className="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
+      <div className="col-span-2 row-start-2 flex min-w-0 items-start gap-3 md:col-span-1 md:row-start-auto md:gap-4">
+        <PlayerCircle transfer={t} className="h-14 w-14" px={56} />
+        <div className="min-w-0">
         <h3 className={cn("font-display text-lg font-bold leading-tight text-ink md:text-xl", settled && "line-through decoration-white/30")}>
           {t.player_name}
         </h3>
@@ -158,6 +176,7 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
             ) : null}
           </p>
         ) : null}
+        </div>
       </div>
 
       <div className="col-span-2 row-start-3 min-w-0 md:col-span-1 md:row-start-auto">

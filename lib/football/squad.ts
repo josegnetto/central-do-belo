@@ -3,7 +3,9 @@ import { getBaseSquad } from "@/lib/elenco/data";
 import { getAllTransfers } from "@/lib/mercado/data";
 import type { SquadPlayer } from "./lineup";
 import { isSampleData } from "./mode";
-import { applyTransfers, type Roster } from "./roster";
+import { applyTransfers, findByName, type Roster } from "./roster";
+import { builtInPhoto } from "@/lib/mercado/fotos";
+import type { Transfer } from "@/lib/mercado/shared";
 import { SAMPLE_SQUAD } from "./sample";
 
 /**
@@ -33,4 +35,11 @@ export async function getSquad(): Promise<SquadPlayer[]> {
 /** Elenco atual e quem já saiu: para ler votos e links compartilhados antigos. */
 export async function getKnownPlayers(): Promise<SquadPlayer[]> {
   return (await loadRoster()).known;
+}
+
+/** As movimentações com a foto de cada jogador, para o Mercado da Bola. */
+export async function withPlayerPhotos(transfers: Transfer[]): Promise<Transfer[]> {
+  const { known } = await loadRoster();
+  const pictured = known.filter((p) => p.photo);
+  return transfers.map((t) => ({ ...t, photo: findByName(pictured, t.player_name)?.photo ?? builtInPhoto(t.player_name) }));
 }

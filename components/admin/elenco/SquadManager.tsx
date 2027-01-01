@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UserPlus } from "lucide-react";
-import type { SquadActionResult } from "@/app/admin/elenco/actions";
+import { addDepartedPhoto, type SquadActionResult } from "@/app/admin/elenco/actions";
 import { AddPlayer } from "@/components/admin/elenco/AddPlayer";
+import { PhotoPicker } from "@/components/admin/elenco/PhotoPicker";
 import { GoneRow, PlayerRow } from "@/components/admin/elenco/PlayerRow";
 import { Button } from "@/components/ui/Button";
 import type { PanelPlayer } from "@/lib/elenco/shared";
@@ -33,7 +34,16 @@ function summary(squad: PanelPlayer[]): string {
 }
 
 /** A página "Elenco": quem está no Belo, por posição, com a foto e a camisa à mão. */
-export function SquadManager({ players, editable }: { players: PanelPlayer[]; editable: boolean }) {
+export function SquadManager({
+  players,
+  unlisted,
+  editable,
+}: {
+  players: PanelPlayer[];
+  /** Saíram pelo Mercado e não estão em nenhuma lista daqui. */
+  unlisted: { name: string; position: PlayerPosition }[];
+  editable: boolean;
+}) {
   const addButton = useRef<HTMLButtonElement>(null);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
@@ -89,6 +99,31 @@ export function SquadManager({ players, editable }: { players: PanelPlayer[]; ed
             requestAnimationFrame(() => addButton.current?.focus());
           }}
         />
+      ) : null}
+
+      {editable && unlisted.length > 0 ? (
+        <section className="mt-6 border border-line p-4 sm:p-6">
+          <h2 className="text-lg font-bold text-ink">Quem saiu e está sem foto no Mercado</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Toque no círculo para pôr a foto. Ela aparece no Mercado da Bola; o jogador continua fora do elenco.
+          </p>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {unlisted.map(({ name, position }) => (
+              <li key={name} className="flex items-center gap-3">
+                <PhotoPicker
+                  name={name}
+                  photoUrl={null}
+                  onError={onError}
+                  onPhoto={async (photoUrl) => {
+                    await save(addDepartedPhoto({ name, position, shirtNumber: null, photoUrl }), `Foto de ${name} salva.`);
+                    return null;
+                  }}
+                />
+                <span className="font-semibold text-ink">{name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-2">

@@ -37,7 +37,7 @@ function isShortFor(short: string, full: string): boolean {
 }
 
 /** O jogador com este nome; por abreviação, só se não houver dúvida (dois "R. Leal" não contam). */
-function findByName(players: Iterable<SquadPlayer>, name: string): SquadPlayer | undefined {
+export function findByName(players: Iterable<SquadPlayer>, name: string): SquadPlayer | undefined {
   const all = [...players];
   const exact = all.find((p) => normalize(p.name) === normalize(name));
   if (exact) return exact;
