@@ -298,24 +298,18 @@ export async function getSummary() {
   if (!token) return null;
   const { week, before } = periods();
   const supabase = await createClient();
-  const [data, posts, fixtures] = await Promise.all([
-    cloudflare(token, week, before),
-    supabase
-      .from("posts")
-      .select("slug, title")
-      .eq("status", "published")
-      .lte("published_at", new Date().toISOString())
-      .order("published_at", { ascending: false })
-      .limit(100),
-    getFixtures(),
-  ]);
-  const names = new Map<string, string>([
-    ...Object.entries(PAGES),
-    ...fixtures.map((f): [string, string] => [`/jogo/${f.id}`, `${f.home.name} × ${f.away.name}`]),
-    ...(posts.data ?? []).map((post): [string, string] => [`/noticias/${post.slug}`, post.title]),
-  ]);
-  const traffic = toTraffic(data, week, names);
+  const [data, fixtures] = await Promise.all([cloudflare(token, week, before), getFixtures()]);
+  const games = new Map(fixtures.map((f) => [`/jogo/${f.id}`, `${f.home.name} × ${f.away.name}`]));
+  const traffic = toTraffic(data, week, games);
   const lineups = await countLineups(supabase, fixtures);
+  // Título de matéria não cabe no widget: cada matéria conta para a sua seção.
+  const pages = new Map<string, { name: string; path: string; count: number }>();
+  for (const { dimensions, count } of data.account.pages) {
+    const game = games.get(dimensions.requestPath);
+    const path = game ? dimensions.requestPath : `/${dimensions.requestPath.split("/")[1]}`;
+    const name = game ?? PAGES[path];
+    if (name) pages.set(path, { name, path, count: count + (pages.get(path)?.count ?? 0) });
+  }
   const { vitals } = traffic;
   const check = (id: keyof typeof HEALTH, value: number) => ({ id, value, level: healthLevel(value, HEALTH[id]) });
   return {
@@ -327,12 +321,7 @@ export async function getSummary() {
     /** Escalações enviadas pela torcida até hoje; null se o banco não respondeu. */
     lineups,
     days: traffic.days,
-    pages: data.account.pages
-      .flatMap(({ dimensions: { requestPath: path }, count }) => {
-        const name = names.get(path);
-        return name ? [{ name, path, count }] : [];
-      })
-      .slice(0, 8),
+    pages: [...pages.values()].sort((a, b) => b.count - a.count).slice(0, 8),
     health: [
       ...(vitals ? [check("speed", vitals.largestContentfulPaintP75 / 1e6)] : []),
       check("errors", traffic.errors),
