@@ -1,0 +1,214 @@
+import "server-only";
+import { getFixtures } from "@/lib/football";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * Os números da página "Relatório" do painel: acessos e desempenho, pela
+ * Cloudflare, e conteúdo e torcida, pelo banco. A mesma conta do relatório de
+ * segunda (scripts/relatorio-semanal.mjs): sete dias fechados, em UTC, contra os
+ * sete anteriores.
+ */
+
+// Identificadores públicos do site na Cloudflare; quem dá acesso é o segredo.
+const ZONE = "6ff824d11edaf02774cdb0f1b7f852c8";
+const ACCOUNT = "012c3abfcd4fa052d88694bafbd2f349";
+const DAY = 86_400_000;
+
+type Period = { from: number; to: number };
+export type Ranking = [name: string, count: number][];
+
+const iso = (ms: number) => new Date(ms).toISOString();
+const span = (p: Period) => `datetime_geq:"${iso(p.from)}",datetime_lt:"${iso(p.to)}"`;
+// O navegador dos testes automáticos não conta como visitante.
+const visitors = (p: Period) => `${span(p)},userAgentBrowser_neq:"ChromeHeadless"`;
+
+const PAGES: Record<string, string> = {
+  "/": "Início",
+  "/mercado": "Mercado",
+  "/calendario": "Calendário",
+  "/tabela": "Tabela",
+  "/escalacao": "Escalação",
+  "/noticias": "Notícias",
+  "/raio-x-pre-jogo": "Raio-X Pré-Jogo",
+  "/analise-pos-jogo": "Análise Pós-Jogo",
+  "/contratacoes": "Contratações",
+  "/busca": "Busca",
+  "/contato": "Contato",
+  "/sobre": "Sobre",
+};
+const SOURCES: [RegExp, string][] = [
+  [/instagram/, "Instagram"],
+  [/google/, "Google"],
+  [/facebook/, "Facebook"],
+  [/bing/, "Bing"],
+  [/whatsapp|wa\.me/, "WhatsApp"],
+  [/(^|\.)(t\.co|x\.com)$|twitter/, "X (Twitter)"],
+];
+const DEVICES: Record<string, string> = { mobile: "Celular", desktop: "Computador", tablet: "Tablet" };
+const COUNTRIES: Record<string, string> = { BR: "Brasil", US: "Estados Unidos", PT: "Portugal", CA: "Canadá" };
+
+const pageName = (path: string) => PAGES[path] ?? path.replace(/^\/noticias\//, "");
+const sourceName = (host: string) => {
+  if (host === "centraldobelo.com.br") return null;
+  if (!host) return "Direto (link ou endereço)";
+  return SOURCES.find(([re]) => re.test(host))?.[1] ?? host;
+};
+
+interface Pageload {
+  count: number;
+  sum: { visits: number };
+  dimensions: Record<string, string>;
+}
+interface WorkerDay {
+  sum: { requests: number; errors: number };
+  quantiles: { cpuTimeP50: number; cpuTimeP99: number };
+}
+interface ZoneDay {
+  sum: { responseStatusMap: { edgeResponseStatus: number; requests: number }[] };
+}
+export interface Vitals {
+  largestContentfulPaintP75: number;
+  interactionToNextPaintP75: number;
+  cumulativeLayoutShiftP75: number;
+}
+
+/** Uma consulta só, com tudo: a página gasta o mínimo de chamadas. */
+async function cloudflare(token: string, week: Period, before: Period) {
+  const rum = (alias: string, p: Period, dimension = "", limit = 12) =>
+    `${alias}:rumPageloadEventsAdaptiveGroups(limit:${limit},filter:{${visitors(p)}},orderBy:[count_DESC]){count sum{visits}${dimension && ` dimensions{${dimension}}`}}`;
+  const query = `{viewer{
+    accounts(filter:{accountTag:"${ACCOUNT}"}){
+      total:${rum("t", week).slice(2)}
+      past:${rum("p", before).slice(2)}
+      days:${rum("d", week, "date").slice(2)}
+      pastDays:${rum("e", before, "date").slice(2)}
+      pages:${rum("a", week, "requestPath").slice(2)}
+      sources:${rum("s", week, "refererHost").slice(2)}
+      devices:${rum("v", week, "deviceType").slice(2)}
+      countries:${rum("c", week, "countryName").slice(2)}
+      vitals:rumWebVitalsEventsAdaptiveGroups(limit:1,filter:{${visitors(week)}}){quantiles{largestContentfulPaintP75 interactionToNextPaintP75 cumulativeLayoutShiftP75}}
+      worker:workersInvocationsAdaptive(limit:10,filter:{${span(week)},scriptName:"central-do-belo"}){sum{requests errors} quantiles{cpuTimeP50 cpuTimeP99} dimensions{date}}
+    }
+    zones(filter:{zoneTag:"${ZONE}"}){
+      status:httpRequests1dGroups(limit:10,filter:{date_geq:"${iso(week.from).slice(0, 10)}",date_lt:"${iso(week.to).slice(0, 10)}"}){sum{responseStatusMap{edgeResponseStatus requests}}}
+    }
+  }}`;
+  const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  const body = await response.json();
+  if (!response.ok || body.errors?.length) {
+    throw new Error(body.errors?.[0]?.message ?? `resposta ${response.status}`);
+  }
+  const account = body.data.viewer.accounts[0] as {
+    total: Pageload[];
+    past: Pageload[];
+    days: Pageload[];
+    pastDays: Pageload[];
+    pages: Pageload[];
+    sources: Pageload[];
+    devices: Pageload[];
+    countries: Pageload[];
+    vitals: { quantiles: Vitals }[];
+    worker: WorkerDay[];
+  };
+  return { account, status: body.data.viewer.zones[0].status as ZoneDay[] };
+}
+
+function ranking(rows: Pageload[], dimension: string, label: (value: string) => string | null): Ranking {
+  const sum = new Map<string, number>();
+  for (const row of rows) {
+    const name = label(row.dimensions[dimension]);
+    if (name) sum.set(name, (sum.get(name) ?? 0) + row.count);
+  }
+  return [...sum].sort((a, b) => b[1] - a[1]).slice(0, 7);
+}
+
+async function content(week: Period, before: Period) {
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const published = () => supabase.from("posts").select("published_at").eq("status", "published").lte("published_at", now);
+  const [posts, squad, fixtures] = await Promise.all([
+    published().order("published_at", { ascending: false }).limit(100),
+    supabase.from("squad_players").select("photo_url").eq("active", true),
+    getFixtures(),
+  ]);
+  const dates = (posts.data ?? []).map((post) => post.published_at!);
+  const within = (p: Period) => dates.filter((d) => Date.parse(d) >= p.from && Date.parse(d) < p.to).length;
+  // Os próximos jogos e os últimos: é neles que a torcida vota.
+  const ahead = fixtures.findIndex((f) => f.status !== "finished");
+  const start = Math.max(0, (ahead < 0 ? fixtures.length : ahead) - 3);
+  const games: Ranking = await Promise.all(
+    fixtures.slice(start, start + 6).map(async (f): Promise<[string, number]> => {
+      const { data } = await supabase.rpc("fan_lineup_votes", { p_fixture_id: f.id });
+      return [`${f.home.name} × ${f.away.name}`, data?.length ?? 0];
+    }),
+  );
+  return {
+    posts: within(week),
+    pastPosts: within(before),
+    lastPost: dates[0] ?? null,
+    games,
+    squad: squad.data?.length ?? 0,
+    photos: squad.data?.filter((p) => p.photo_url).length ?? 0,
+  };
+}
+
+export type Report = Awaited<ReturnType<typeof getReport>>;
+
+export async function getReport() {
+  const today = Date.parse(new Date().toISOString().slice(0, 10));
+  const week = { from: today - 7 * DAY, to: today };
+  const before = { from: today - 14 * DAY, to: week.from };
+  const token = process.env.CF_ANALYTICS_TOKEN?.trim();
+
+  const [access, site] = await Promise.all([
+    token
+      ? cloudflare(token, week, before).then(
+          (data) => ({ data, error: null }),
+          (error: Error) => ({ data: null, error: error.message }),
+        )
+      : { data: null, error: null },
+    content(week, before),
+  ]);
+
+  let traffic = null;
+  if (access.data) {
+    const { account, status } = access.data;
+    const byDay = (rows: Pageload[], p: Period) => {
+      const visits = new Map(rows.map((r) => [r.dimensions.date, r.sum.visits]));
+      return Array.from({ length: 7 }, (_, i) => visits.get(iso(p.from + i * DAY).slice(0, 10)) ?? 0);
+    };
+    const calls = account.worker.reduce((n, r) => n + r.sum.requests, 0);
+    const cpu = (key: "cpuTimeP50" | "cpuTimeP99") =>
+      calls ? account.worker.reduce((n, r) => n + r.quantiles[key] * r.sum.requests, 0) / calls / 1000 : 0;
+    const errors =
+      account.worker.reduce((n, r) => n + r.sum.errors, 0) +
+      status
+        .flatMap((d) => d.sum.responseStatusMap)
+        .filter((c) => c.edgeResponseStatus >= 500)
+        .reduce((n, c) => n + c.requests, 0);
+    traffic = {
+      visits: account.total[0]?.sum.visits ?? 0,
+      views: account.total[0]?.count ?? 0,
+      pastVisits: account.past[0]?.sum.visits ?? 0,
+      pastViews: account.past[0]?.count ?? 0,
+      days: byDay(account.days, week),
+      pastDays: byDay(account.pastDays, before),
+      pages: ranking(account.pages, "requestPath", pageName),
+      sources: ranking(account.sources, "refererHost", sourceName),
+      devices: ranking(account.devices, "deviceType", (d) => DEVICES[d] ?? d),
+      countries: ranking(account.countries, "countryName", (c) => COUNTRIES[c] ?? c),
+      vitals: account.vitals[0]?.quantiles ?? null,
+      peak: Math.max(0, ...account.worker.map((r) => r.sum.requests)),
+      cpuTypical: cpu("cpuTimeP50"),
+      cpuHeavy: cpu("cpuTimeP99"),
+      errors,
+    };
+  }
+  return { week, traffic, missingToken: !token, error: access.error, ...site };
+}

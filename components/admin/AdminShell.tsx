@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, Database, FilePlus2, LayoutDashboard, Shirt, Users } from "lucide-react";
+import { ArrowLeftRight, ChartColumn, Database, FilePlus2, LayoutDashboard, Shirt, Users } from "lucide-react";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { Logo } from "@/components/ui/Logo";
 
@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/elenco", label: "Elenco", Icon: Shirt },
   { href: "/admin/mercado", label: "Mercado da Bola", Icon: ArrowLeftRight },
   { href: "/admin/escalacao", label: "Escalação da torcida", Icon: Users },
+  { href: "/admin/relatorio", label: "Relatório", Icon: ChartColumn },
   { href: "/admin/dados", label: "Dados da API", Icon: Database },
 ];
 
