@@ -2,7 +2,7 @@ import type { Competition, CompetitionId, FixtureCompetition, StandingZone } fro
 
 /**
  * As competições do Belo: as duas com página de classificação (Paraibano e
- * Série C) e as copas, que aparecem no calendário, na barra do topo e na página
+ * Série C) e as copas (a Recopa entre elas), que aparecem no calendário, na barra do topo e na página
  * do jogo, mas não têm tabela no site.
  */
 
@@ -55,6 +55,9 @@ const CUPS: Record<number, FixtureCompetition> = {
   612: { id: "copa-do-nordeste", name: "Copa do Nordeste", shortName: "Copa do Nordeste", table: null },
 };
 
+/** O jogo único que abre o ano. Sem id: a API não o publicava em janeiro de 2027. */
+const RECOPA: FixtureCompetition = { id: "recopa", name: "Recopa Paraíba", shortName: "Recopa", table: null };
+
 function withTable(id: CompetitionId): FixtureCompetition {
   const { name, shortName } = COMPETITIONS[id];
   return { id, name, shortName, table: id };
@@ -62,7 +65,7 @@ function withTable(id: CompetitionId): FixtureCompetition {
 
 /** Todas as competições que o site conhece pelo nome curto ("paraibano", "copa-do-brasil"...). */
 export const FIXTURE_COMPETITIONS: Record<string, FixtureCompetition> = Object.fromEntries(
-  [withTable("paraibano"), withTable("serie-c"), ...Object.values(CUPS)].map((c) => [c.id, c]),
+  [withTable("paraibano"), withTable("serie-c"), RECOPA, ...Object.values(CUPS)].map((c) => [c.id, c]),
 );
 
 /** As ligas da API-Football que o site acompanha: id lá e competição aqui. */
@@ -80,5 +83,7 @@ export function competitionForLeague(league: { id: number; name?: string | null 
   if (known) return known[1];
   const name = league.name?.trim();
   if (!name || /friendl|amisto/i.test(name)) return null;
+  // Se a API publicar a Recopa, é o mesmo jogo cadastrado à mão (ver api/ajustes.ts).
+  if (/recopa (da )?para/i.test(name)) return RECOPA;
   return { id: `liga-${league.id}`, name, shortName: name, table: null };
 }

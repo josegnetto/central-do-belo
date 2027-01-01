@@ -53,7 +53,7 @@ export interface ManualFixture {
    * do jogo e os votos da torcida ficam ligados a ele.
    */
   id: number;
-  /** "paraibano", "serie-c", "copa-do-brasil" ou "copa-do-nordeste". */
+  /** "recopa", "paraibano", "serie-c", "copa-do-brasil" ou "copa-do-nordeste". */
   competition: string;
   season: number;
   round: string;
@@ -75,10 +75,14 @@ export interface ManualFixture {
  * data. Quando ela publicar o mesmo jogo, vale o que vier dela (horário,
  * estádio, placar) e o número daqui continua, para não perder votos nem links.
  *
+ * Recopa: mando sorteado na federação em 23/12/2026; empate vai aos pênaltis.
+ * Depois do jogo, ponha o placar em `score`.
+ *
  * Primeira fase do Paraibano de 2027, conforme a tabela básica da federação
  * (as datas ainda não tinham saído em 31/12/2026).
  */
 export const MANUAL_FIXTURES: ManualFixture[] = [
+  { id: 2700, competition: "recopa", season: 2027, round: "Jogo único", date: "2027-01-13T20:00", home: "Botafogo-PB", away: "Treze", venue: "Almeidão", city: "João Pessoa" },
   { id: 2701, competition: "paraibano", season: 2027, round: "1ª rodada", date: null, home: "Botafogo-PB", away: "Nacional de Patos" },
   { id: 2702, competition: "paraibano", season: 2027, round: "2ª rodada", date: null, home: "Serra Branca", away: "Botafogo-PB" },
   { id: 2703, competition: "paraibano", season: 2027, round: "3ª rodada", date: null, home: "Treze", away: "Botafogo-PB" },

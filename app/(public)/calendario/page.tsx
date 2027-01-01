@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 /** A ordem dos filtros é a do ano: estadual, copas, brasileiro; outra competição vai para o fim. */
-const FILTER_ORDER = ["paraibano", "copa-do-nordeste", "copa-do-brasil", "serie-c"];
+const FILTER_ORDER = ["recopa", "paraibano", "copa-do-nordeste", "copa-do-brasil", "serie-c"];
 
 function competitionOptions(fixtures: Fixture[]): CompetitionOption[] {
   const place = ({ id }: CompetitionOption) => FILTER_ORDER.indexOf(id) + 1 || FILTER_ORDER.length + 1;
