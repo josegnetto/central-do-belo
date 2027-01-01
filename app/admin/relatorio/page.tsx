@@ -16,6 +16,7 @@ import {
 } from "@/components/admin/relatorio/charts";
 import { requireAdminUser } from "@/lib/auth";
 import { getReport, type Ranking as Counts, type Report } from "@/lib/relatorio/data";
+import { DAILY_REQUESTS, HEALTH } from "@/lib/relatorio/saude";
 
 export const metadata: Metadata = { title: "Relatório" };
 
@@ -222,7 +223,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
   }`;
   const { vitals } = traffic;
   const seconds = (vitals?.largestContentfulPaintP75 ?? 0) / 1e6;
-  const used = (traffic.peak / 100_000) * 100;
+  const used = (traffic.peak / DAILY_REQUESTS) * 100;
   return (
     <Chapter title="Saúde do site" text="Como num exame: a carinha diz se está tudo bem.">
       <Card
@@ -236,8 +237,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
               <Health
                 question="Abre rápido?"
                 value={seconds}
-                good={2.5}
-                bad={4}
+                {...HEALTH.speed}
                 texts={[
                   `A página aparece em até ${num(seconds, 1)} segundos para a maioria.`,
                   `A página leva até ${num(seconds, 1)} segundos para aparecer. O ideal é até 2,5.`,
@@ -247,8 +247,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
               <Health
                 question="Responde quando a pessoa toca?"
                 value={vitals.interactionToNextPaintP75 / 1000}
-                good={200}
-                bad={500}
+                {...HEALTH.touch}
                 texts={["Na hora: tocou, respondeu.", "Demora um pouquinho depois do toque.", "Parece travado depois do toque."]}
               />
             </>
@@ -256,15 +255,13 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
           <Health
             question="Deu erro para alguém?"
             value={traffic.errors}
-            good={0.5}
-            bad={20}
+            {...HEALTH.errors}
             texts={["Nenhum erro nesta semana.", failed, failed]}
           />
           <Health
             question="Aguenta mais gente?"
             value={used}
-            good={60}
-            bad={85}
+            {...HEALTH.room}
             texts={[
               `Sobra espaço: o dia mais cheio usou ${num(Math.max(1, used))}% do que o plano gratuito permite.`,
               `O dia mais cheio já usou ${num(used)}% do que o plano gratuito permite.`,
@@ -274,8 +271,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
           <Health
             question="O servidor trabalha folgado?"
             value={traffic.cpuTypical}
-            good={10}
-            bad={50}
+            {...HEALTH.effort}
             texts={[
               "Nas últimas 24 horas, cada pedido deu pouco trabalho ao servidor.",
               "Nas últimas 24 horas, cada pedido deu mais trabalho do que o plano gratuito prevê. Em dia de muito movimento, pode falhar.",
@@ -286,8 +282,7 @@ function SiteHealth({ traffic }: { traffic: Traffic }) {
             <Health
               question="A tela fica parada enquanto carrega?"
               value={vitals.cumulativeLayoutShiftP75}
-              good={0.1}
-              bad={0.25}
+              {...HEALTH.shift}
               texts={["Sim, nada pula de lugar.", "Algumas coisas pulam de lugar.", "Muita coisa pula de lugar e atrapalha o toque."]}
             />
           ) : null}

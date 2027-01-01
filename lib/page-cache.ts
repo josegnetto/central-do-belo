@@ -34,10 +34,13 @@ interface Validity {
 const PAGE: Validity = { fresh: 60 * SECOND, usable: 10 * 60 * SECOND };
 /** Placar ao vivo: a resposta da API já é dividida por 30 s, e a página pergunta a cada 45 s. */
 const LIVE: Validity = { fresh: 10 * SECOND, usable: 20 * SECOND };
+/** Números do widget do celular: a Cloudflare leva minutos para contar cada visita, e cada consulta gasta cota. */
+const SUMMARY: Validity = { fresh: 5 * 60 * SECOND, usable: 15 * 60 * SECOND };
 /** Se a montagem falhar (banco fora do ar), a última cópia boa cobre a falha por até este tempo. */
 const RESCUE = 60 * 60 * SECOND;
 
 const LIVE_ROUTE = /^\/api\/jogo\/\d+\/ao-vivo$/;
+const SUMMARY_ROUTE = "/api/resumo";
 /** Painel, votos, busca e imagens: ou mudam de pessoa para pessoa, ou não compensa guardar. */
 const NOT_SHARED = /^\/(?:admin|api|busca|covers|_next|cdn-cgi)(?:\/|$)/;
 /** Sessão do painel (Supabase). */
@@ -125,25 +128,29 @@ interface SharedPage {
  * também, porque criaria uma cópia por visita.
  */
 function sharedPage(request: Request): SharedPage | null {
-  if (request.method !== "GET" || request.headers.has("authorization")) return null;
-  // Quem publica está logado no painel e vê sempre a versão do momento.
-  if (SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return null;
-
   const url = new URL(request.url);
+  // O resumo é igual para todos, com login ou não: nada no pedido força uma consulta nova.
+  const summary = url.pathname === SUMMARY_ROUTE && ["GET", "HEAD"].includes(request.method);
+  if (!summary) {
+    if (request.method !== "GET" || request.headers.has("authorization")) return null;
+    // Quem publica está logado no painel e vê sempre a versão do momento.
+    if (SESSION_COOKIE.test(request.headers.get("cookie") ?? "")) return null;
+  }
+
   const live = LIVE_ROUTE.test(url.pathname);
-  if (!live && NOT_SHARED.test(url.pathname)) return null;
+  if (!live && !summary && NOT_SHARED.test(url.pathname)) return null;
 
   if (url.search) {
     const asked = url.searchParams;
     const kept = new URLSearchParams();
-    for (const name of PARAMS) if (asked.has(name)) kept.set(name, asked.get(name)!);
+    for (const name of summary ? [] : PARAMS) if (asked.has(name)) kept.set(name, asked.get(name)!);
     url.search = kept.toString();
   }
-  const navigation = NAVIGATION_HEADERS.map((name) => request.headers.get(name));
+  const navigation = NAVIGATION_HEADERS.map((name) => (summary ? null : request.headers.get(name)));
 
   return {
     key: JSON.stringify([url.href, ...navigation]),
-    validity: live ? LIVE : PAGE,
+    validity: summary ? SUMMARY : live ? LIVE : PAGE,
     toRequest() {
       const headers = new Headers({ host: url.host, "user-agent": "central-do-belo" });
       NAVIGATION_HEADERS.forEach((name, i) => navigation[i] !== null && headers.set(name, navigation[i]));
@@ -224,7 +231,7 @@ export function withPageCache<Env>(render: Render<Env>): Render<Env> {
     const build = async () => askEveryTime(await render(page.toRequest(), env, ctx));
     const now = Date.now();
     // O placar ao vivo muda rápido demais: só na memória.
-    const url = validity === PAGE ? edgeUrl(env, key) : null;
+    const url = validity !== LIVE ? edgeUrl(env, key) : null;
     let copy = copies.get(key);
     if (!copy || now - copy.at >= validity.fresh) {
       const shared = await readEdge(url);

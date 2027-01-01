@@ -2,6 +2,7 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getFixtures } from "@/lib/football";
 import { createClient } from "@/lib/supabase/server";
+import { DAILY_REQUESTS, HEALTH, healthLevel } from "./saude";
 
 /**
  * Os números da página "Relatório" do painel: acessos e desempenho, pela
@@ -192,13 +193,61 @@ function readToken() {
   return { token, empty: raw !== undefined && !token, names };
 }
 
-export type Report = Awaited<ReturnType<typeof getReport>>;
+type Access = Awaited<ReturnType<typeof cloudflare>>;
 
-export async function getReport() {
+/** Hoje e os seis dias anteriores, e o mesmo trecho da semana passada. */
+function periods() {
   const now = Date.now();
   const today = Math.floor((now - LOCAL) / DAY) * DAY + LOCAL;
   const week = { from: today - 6 * DAY, to: now };
-  const before = { from: week.from - 7 * DAY, to: now - 7 * DAY };
+  return { week, before: { from: week.from - 7 * DAY, to: now - 7 * DAY } };
+}
+
+function toTraffic(data: Access, week: Period, pageNames: Map<string, string>) {
+  const { account, status } = data;
+  const pageName = (path: string) => PAGES[path] ?? pageNames.get(path) ?? path.replace(/^\/noticias\//, "");
+  // A mesma falha aparece nas duas contas (a do programa e a do endereço): vale a maior, não a soma.
+  const failures = account.failures.filter((f) => f.sum.errors > 0);
+  const errors = Math.max(
+    failures.reduce((n, f) => n + f.sum.errors, 0),
+    status
+      .flatMap((day) => day.sum.responseStatusMap)
+      .filter((c) => c.edgeResponseStatus >= 500)
+      .reduce((n, c) => n + c.requests, 0),
+  );
+  const byHour = new Map(account.hours.map((r) => [Date.parse(r.dimensions.datetimeHour), r]));
+  const firstHour = Math.floor(week.to / HOUR) * HOUR - 23 * HOUR;
+  return {
+    // Páginas abertas nos últimos 30 minutos.
+    online: account.online.reduce((n, r) => n + r.count, 0),
+    onlinePages: ranking(account.online, "requestPath", pageName),
+    hours: Array.from({ length: 24 }, (_, i) => ({ at: firstHour + i * HOUR, views: byHour.get(firstHour + i * HOUR)?.count ?? 0 })),
+    visits: account.total[0]?.sum.visits ?? 0,
+    views: account.total[0]?.count ?? 0,
+    pastVisits: account.past[0]?.sum.visits ?? 0,
+    pastViews: account.past[0]?.count ?? 0,
+    days: Array.from({ length: 7 }, (_, d) => {
+      const at = week.from + d * DAY;
+      const hours = Array.from({ length: 24 }, (_, h) => byHour.get(at + h * HOUR)?.sum.visits ?? 0);
+      return { at, visits: hours.reduce((a, b) => a + b, 0) };
+    }),
+    pages: ranking(account.pages, "requestPath", pageName),
+    sources: ranking(account.sources, "refererHost", sourceName),
+    devices: ranking(account.devices, "deviceType", (d) => DEVICES[d] ?? d),
+    countries: ranking(account.countries, "countryName", (c) => COUNTRIES[c] ?? c),
+    vitals: account.vitals[0]?.quantiles ?? null,
+    peak: Math.max(0, ...account.worker.map((r) => r.sum.requests)),
+    // Das últimas 24 horas: a média da semana esconderia uma melhora (ou piora) de hoje.
+    cpuTypical: (account.recent[0]?.quantiles.cpuTimeP50 ?? 0) / 1000,
+    errors,
+    lastError: failures[0] ? Date.parse(failures[0].dimensions.datetimeHour) : null,
+  };
+}
+
+export type Report = Awaited<ReturnType<typeof getReport>>;
+
+export async function getReport() {
+  const { week, before } = periods();
   const { token, empty, names } = readToken();
 
   const [access, { names: pageNames, ...site }] = await Promise.all([
@@ -213,44 +262,57 @@ export async function getReport() {
 
   let traffic = null;
   if (access.data) {
-    const { account, status } = access.data;
-    const pageName = (path: string) => PAGES[path] ?? pageNames.get(path) ?? path.replace(/^\/noticias\//, "");
-    // A mesma falha aparece nas duas contas (a do programa e a do endereço): vale a maior, não a soma.
-    const failures = account.failures.filter((f) => f.sum.errors > 0);
-    const errors = Math.max(
-      failures.reduce((n, f) => n + f.sum.errors, 0),
-      status
-        .flatMap((day) => day.sum.responseStatusMap)
-        .filter((c) => c.edgeResponseStatus >= 500)
-        .reduce((n, c) => n + c.requests, 0),
-    );
-    const byHour = new Map(account.hours.map((r) => [Date.parse(r.dimensions.datetimeHour), r]));
-    const firstHour = Math.floor(week.to / HOUR) * HOUR - 23 * HOUR;
-    traffic = {
-      // Páginas abertas nos últimos 30 minutos.
-      online: account.online.reduce((n, r) => n + r.count, 0),
-      onlinePages: ranking(account.online, "requestPath", pageName),
-      hours: Array.from({ length: 24 }, (_, i) => ({ at: firstHour + i * HOUR, views: byHour.get(firstHour + i * HOUR)?.count ?? 0 })),
-      visits: account.total[0]?.sum.visits ?? 0,
-      views: account.total[0]?.count ?? 0,
-      pastVisits: account.past[0]?.sum.visits ?? 0,
-      pastViews: account.past[0]?.count ?? 0,
-      days: Array.from({ length: 7 }, (_, d) => {
-        const at = week.from + d * DAY;
-        const hours = Array.from({ length: 24 }, (_, h) => byHour.get(at + h * HOUR)?.sum.visits ?? 0);
-        return { at, visits: hours.reduce((a, b) => a + b, 0) };
-      }),
-      pages: ranking(account.pages, "requestPath", pageName),
-      sources: ranking(account.sources, "refererHost", sourceName),
-      devices: ranking(account.devices, "deviceType", (d) => DEVICES[d] ?? d),
-      countries: ranking(account.countries, "countryName", (c) => COUNTRIES[c] ?? c),
-      vitals: account.vitals[0]?.quantiles ?? null,
-      peak: Math.max(0, ...account.worker.map((r) => r.sum.requests)),
-      // Das últimas 24 horas: a média da semana esconderia uma melhora (ou piora) de hoje.
-      cpuTypical: (account.recent[0]?.quantiles.cpuTimeP50 ?? 0) / 1000,
-      errors,
-      lastError: failures[0] ? Date.parse(failures[0].dimensions.datetimeHour) : null,
-    };
+    traffic = toTraffic(access.data, week, pageNames);
   }
   return { week, traffic, missingToken: !token, diagnosis: token ? null : { empty, names }, error: access.error, ...site };
+}
+
+/**
+ * O resumo público, para o widget do celular: só totais. Página que não é do site
+ * (endereço inventado por robô) fica de fora. Sem a chave, devolve null.
+ */
+export async function getSummary() {
+  const { token } = readToken();
+  if (!token) return null;
+  const { week, before } = periods();
+  const supabase = await createClient();
+  const [data, posts, fixtures] = await Promise.all([
+    cloudflare(token, week, before),
+    supabase
+      .from("posts")
+      .select("slug, title")
+      .eq("status", "published")
+      .lte("published_at", new Date().toISOString())
+      .order("published_at", { ascending: false })
+      .limit(100),
+    getFixtures(),
+  ]);
+  const names = new Map<string, string>([
+    ...Object.entries(PAGES),
+    ...fixtures.map((f): [string, string] => [`/jogo/${f.id}`, `${f.home.name} × ${f.away.name}`]),
+    ...(posts.data ?? []).map((post): [string, string] => [`/noticias/${post.slug}`, post.title]),
+  ]);
+  const traffic = toTraffic(data, week, names);
+  const { vitals } = traffic;
+  const check = (id: keyof typeof HEALTH, value: number) => ({ id, value, level: healthLevel(value, HEALTH[id]) });
+  return {
+    at: week.to,
+    visits: traffic.visits,
+    views: traffic.views,
+    /** Páginas abertas nos últimos 30 minutos. */
+    online: traffic.online,
+    days: traffic.days,
+    pages: data.account.pages
+      .flatMap(({ dimensions: { requestPath: path }, count }) => {
+        const name = names.get(path);
+        return name ? [{ name, path, count }] : [];
+      })
+      .slice(0, 8),
+    health: [
+      ...(vitals ? [check("speed", vitals.largestContentfulPaintP75 / 1e6)] : []),
+      check("errors", traffic.errors),
+      check("room", (traffic.peak / DAILY_REQUESTS) * 100),
+      check("effort", traffic.cpuTypical),
+    ],
+  };
 }
