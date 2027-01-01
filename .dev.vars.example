@@ -16,3 +16,5 @@ NEXT_PUBLIC_ADSENSE_CLIENT_ID=
 # Sem a chave da API-Football, o site usa os dados de exemplo.
 API_FOOTBALL_KEY=
 VOTE_SALT=
+# Só leitura (Account Analytics e Zone Analytics): página "Relatório" do painel.
+CF_ANALYTICS_TOKEN=
