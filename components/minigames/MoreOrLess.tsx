@@ -93,14 +93,18 @@ function Side({ player, question, answered, right, picked, top, red, onPick }: {
           !answered && "group-hover:scale-[1.04] group-active:scale-[0.98]",
         )}
       />
-      <span className="relative flex w-full items-start justify-between gap-2 p-3 md:p-5">
-        <span className="display-title min-w-0 text-[clamp(1.25rem,5.6vw,2.75rem)] [overflow-wrap:anywhere]">{player.name}</span>
-        {answered && (picked || right) ? (
-          <span className={cn("spot-in flex h-9 w-9 shrink-0 items-center justify-center rounded-full", right ? "bg-black text-white" : "bg-white text-black")}>
-            {right ? <Check aria-hidden className="h-5 w-5" /> : <X aria-hidden className="h-5 w-5" />}
-          </span>
-        ) : null}
-      </span>
+      <span className="display-title relative block w-full p-3 text-[clamp(1.25rem,5.6vw,2.75rem)] md:p-5">{player.name}</span>
+      {/* A marca fica junto do número: ao lado do nome, ela partia a palavra no celular. */}
+      {answered && (picked || right) ? (
+        <span
+          className={cn(
+            "spot-in absolute bottom-[5rem] right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full md:bottom-[7rem] md:right-5 md:h-11 md:w-11",
+            right ? "bg-black text-white" : "bg-white text-black",
+          )}
+        >
+          {right ? <Check aria-hidden className="h-5 w-5" /> : <X aria-hidden className="h-5 w-5" />}
+        </span>
+      ) : null}
       {answered ? (
         <span className="swap-in absolute inset-x-0 bottom-0 flex flex-wrap items-baseline gap-x-2 bg-black px-3 py-3 text-white md:px-5 md:py-4">
           <span className="display-title text-4xl md:text-6xl">{value < 1000 ? <Count value={value} /> : number(value)}</span>
