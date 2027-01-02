@@ -1,4 +1,12 @@
 @import "tailwindcss";
+
+/* Tela deitada: computador, e tablet ou celular virado. O resto é tela em pé. */
+@custom-variant wide (@media (min-width: 640px) and (orientation: landscape));
+/* Celular deitado: muita largura e quase nenhuma altura. */
+@custom-variant flat (@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px));
+/* Celular pequeno, com a barra do navegador aberta: sobra pouco para o desenho. */
+@custom-variant short (@media (max-height: 600px) and (orientation: portrait));
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
 @plugin "@tailwindcss/typography";
 /* O aplicativo mora nesta pasta, mas não usa Tailwind. */
 @source not "../aplicativo";
@@ -1299,72 +1307,312 @@ body:has(.home-page) .match-bar {
   }
 }
 
-/* A viagem de tela cheia, no computador (components/historia/voyage). */
+/* A viagem de tela cheia (components/historia/posters). */
+body:has(.voyage) .match-bar {
+  display: none;
+}
+
+/* --cab: a altura do cabeçalho. O palco tem a altura da tela sem a barra do navegador,
+   e o texto acompanha a barra quando ela some. */
+.voyage {
+  --cab: 72px;
+  --long: 992vh;
+  height: calc(100lvh + var(--long));
+}
+
 @media (min-width: 1024px) {
-  body:has(.voyage) .match-bar {
-    display: none;
+  .voyage {
+    --cab: 66px;
   }
 }
 
 .voyage-stage {
-  top: 66px;
-  height: calc(100svh - 66px);
-  cursor: crosshair;
+  top: var(--cab);
+  height: calc(100lvh - var(--cab));
 }
 
-/* A cor nova se abre a partir do ano, na régua. */
-@keyframes voyage-flood {
-  from {
-    clip-path: circle(0% at var(--from) 100%);
+.voyage-ui {
+  height: calc(100dvh - var(--cab));
+}
+
+/* No dedo, a rolagem encaixa em cada ano. */
+.voyage-snap {
+  top: calc((var(--long) + var(--cab)) * var(--i) / 16);
+}
+
+@media (pointer: coarse) {
+  html:has(.voyage) {
+    scroll-snap-type: y proximity;
   }
-  to {
-    clip-path: circle(150% at var(--from) 100%);
+
+  .voyage-snap {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--cab);
   }
 }
 
-.voyage-flood {
-  animation: voyage-flood 1.1s var(--ease-smooth) both;
-}
-
-.voyage-story {
+/* Cartazes da história. Só o da vez e o que está se abrindo aparecem. */
+.poster {
   visibility: hidden;
-  transition: visibility 0s 0.3s;
 }
 
-.voyage-story[data-on="true"] {
+.poster[data-show="true"] {
   visibility: visible;
-  transition-delay: 0s;
 }
 
-.voyage-line {
+/* Enquanto a estrela cresce, ela é só cor: o cartaz aparece quando chega a vez dele. */
+.poster-body {
   opacity: 0;
-  transform: translateY(-1.5rem);
-  transition:
-    opacity 0.25s,
-    transform 0.3s;
+  transition: opacity 0.2s;
 }
 
-.voyage-story[data-on="true"] .voyage-line {
+.poster[data-on="true"] .poster-body {
   opacity: 1;
-  transform: none;
-  animation: voyage-line 0.8s var(--ease-smooth) both;
 }
 
-.voyage-story[data-on="true"] .voyage-line:nth-child(1) {
-  animation-delay: 0.3s;
-}
-.voyage-story[data-on="true"] .voyage-line:nth-child(2) {
-  animation-delay: 0.4s;
-}
-.voyage-story[data-on="true"] .voyage-line:nth-child(n + 3) {
-  animation-delay: 0.52s;
+.poster-art {
+  container-type: size;
 }
 
-@keyframes voyage-line {
+/* O desenho acompanha o mouse, de leve. */
+.poster-lean {
+  transform: translate(calc(var(--mx, 0) * -2.4rem), calc(var(--my, 0) * -1.6rem));
+  transition: transform 0.4s ease-out;
+}
+
+.poster-first {
+  translate: -50% -50%;
+}
+
+.poster[data-on="true"] .poster-first {
+  animation: poster-first 1s var(--ease-smooth) backwards;
+}
+
+@keyframes poster-first {
+  from {
+    transform: scale(0) rotate(-72deg);
+  }
+}
+
+.poster[data-on="true"] .poster-line {
+  animation: poster-line 0.7s var(--ease-smooth) backwards;
+}
+
+.poster[data-on="true"] .poster-line:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.poster[data-on="true"] .poster-line:nth-child(n + 3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes poster-line {
   from {
     opacity: 0;
-    transform: translateY(3rem);
+    transform: translateY(2.5rem);
   }
+}
+
+.poster[data-on="true"] .poster-swing {
+  transform-origin: 50% 0;
+  animation: poster-swing 2.6s ease-out backwards;
+}
+
+@keyframes poster-swing {
+  0% {
+    transform: rotate(13deg);
+  }
+  18% {
+    transform: rotate(-10deg);
+  }
+  38% {
+    transform: rotate(7deg);
+  }
+  58% {
+    transform: rotate(-4deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+}
+
+.poster[data-on="true"] .poster-lift {
+  animation: poster-lift 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-lift {
+  from {
+    opacity: 0;
+    transform: translateY(45%) rotate(-7deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-7%) rotate(3deg);
+  }
+}
+
+.poster[data-on="true"] .poster-pour {
+  animation: poster-pour 1.5s cubic-bezier(0.6, 0, 0.2, 1) 0.45s backwards;
+}
+
+@keyframes poster-pour {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.poster[data-on="true"] .poster-spin {
+  animation: poster-spin 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes poster-spin {
+  from {
+    transform: rotateY(-400deg) scale(0.6);
+  }
+}
+
+.poster[data-on="true"] .poster-flip {
+  transform-origin: 50% 0;
+  animation: poster-flip 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-flip {
+  from {
+    transform: perspective(700px) rotateX(-95deg);
+  }
+}
+
+.poster-shout {
+  rotate: -4deg;
+}
+
+.poster[data-on="true"] .poster-shout {
+  animation: poster-shout 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes poster-shout {
+  from {
+    transform: scale(0.2) rotate(14deg);
+  }
+}
+
+.poster[data-on="true"] .poster-pop {
+  animation: poster-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+.poster[data-on="true"] .poster-light {
+  animation: poster-light 0.45s steps(1) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-light {
+  0%,
+  55% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.poster[data-on="true"] .poster-ola {
+  animation: poster-ola 0.9s ease-in-out var(--wait, 0ms) 2;
+}
+
+@keyframes poster-ola {
+  40% {
+    transform: translateY(-34%);
+  }
+}
+
+.poster[data-on="true"] .poster-grow {
+  transform-origin: 50% 100%;
+  animation: poster-grow 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.06) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.poster[data-on="true"] .poster-hint {
+  animation: poster-hint 1.2s ease-in-out infinite;
+}
+
+@keyframes poster-hint {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+
+.poster[data-on="true"] .poster-miss {
+  animation: poster-miss 1.1s cubic-bezier(0.3, 0, 0.4, 1);
+}
+
+@keyframes poster-miss {
+  40% {
+    transform: translateY(-115%) rotate(72deg);
+  }
+  55% {
+    transform: translateY(-108%) rotate(66deg);
+  }
+  85% {
+    transform: translateY(6%);
+  }
+}
+
+.poster[data-on="true"] .poster-slide {
+  animation: poster-slide 0.7s var(--ease-smooth) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+}
+
+.poster[data-on="true"] .poster-rays {
+  animation: poster-rays 60s linear infinite;
+}
+
+@keyframes poster-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Parede de títulos: a coluna e a linha do ano da vez crescem. */
+.title-wall {
+  grid-template: var(--rows) / var(--cols);
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    grid-template-columns 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) and (orientation: landscape) {
+  .title-wall {
+    grid-template: var(--rows-wide) / var(--cols-wide);
+  }
+}
+
+@keyframes wall-open {
+  from {
+    opacity: 0;
+  }
+}
+
+.wall-open {
+  animation: wall-open 0.3s 0.18s backwards;
 }
 
 /* Armário: a camisa vira para o lado do mouse. */
@@ -1377,36 +1625,14 @@ body:has(.home-page) .match-bar {
   transition: transform 0.25s ease-out;
 }
 
-/* Fila de taças: cada uma cresce conforme o mouse chega perto. */
-.trophy-slot {
-  flex-grow: var(--grow);
-  transition: flex-grow 0.16s ease-out;
+/* O monte de figurinhas: a de cima segue o dedo. */
+.deck-card {
+  transform: translate(calc(var(--dx, 0px) + var(--rest-x, 0px)), var(--rest-y, 0px)) rotate(calc(var(--lean, 0deg) + var(--dx, 0px) / 1px * 0.05deg));
+  transition: transform 0.35s var(--ease-smooth);
 }
 
-@keyframes trophy-year {
-  from {
-    transform: translateY(0.12em);
-    opacity: 0.3;
-  }
-}
-
-.trophy-year {
-  animation: trophy-year 0.35s var(--ease-smooth) both;
-}
-
-/* A bolinha que anda com o mouse e diz o que dá para fazer. */
-.voyage-ring > span {
-  translate: -50% -50%;
-  scale: 0;
-  transition: scale 0.35s var(--ease-spring);
-}
-
-.voyage-ring[data-on="true"] > span {
-  scale: 1;
-}
-
-.voyage-stage:active .voyage-ring[data-on="true"] > span {
-  scale: 0.8;
+.deck-card[data-held="true"] {
+  transition: none;
 }
 
 /* Painel de aeroporto do "Onde Anda?": cada letra cai no lugar. */
@@ -1448,14 +1674,13 @@ body:has(.home-page) .match-bar {
     transition: none;
   }
 
-  .trophy-year,
-  .voyage-flood,
-  .voyage-story[data-on="true"] .voyage-line {
-    animation: none;
+  .poster *,
+  .wall-open {
+    animation: none !important;
   }
 
-  .voyage-line {
-    transform: none;
+  .title-wall {
+    transition: none;
   }
 }
 

@@ -13,7 +13,7 @@ export function HistoriaHome() {
             História do Belo<span className="text-black">.</span>
           </h2>
           <p className="mt-3 max-w-sm leading-relaxed md:text-lg">
-            De uma casa de estudantes, em 1931, a {STATE_TITLES.length} vezes campeão da Paraíba. Gire os anos e veja acontecer.
+            De uma casa de estudantes, em 1931, a {STATE_TITLES.length} vezes campeão da Paraíba. Abra cada ano e veja acontecer.
           </p>
           <span className="mt-5 inline-flex min-h-12 items-center gap-2 bg-white px-5 font-display font-bold text-black">
             Voltar a 1931

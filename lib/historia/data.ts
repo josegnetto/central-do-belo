@@ -139,7 +139,7 @@ export const MOMENTS: Moment[] = [
   {
     year: 1980,
     title: "O matador de tricampeões",
-    text: "No mesmo Brasileirão, o Belo venceu o Flamengo de Zico no Maracanã e o Inter de Falcão no Almeidão. Os dois eram tricampeões do Brasil, e a revista Placar deu o apelido. Foi a melhor campanha do clube na elite: 20º entre 44.",
+    text: "No mesmo Brasileirão, o Belo venceu o Flamengo de Zico no Maracanã e o Inter de Falcão no Almeidão, os dois tricampeões do Brasil. A revista Placar deu o apelido. Foi a melhor campanha do clube na elite: 20º.",
     art: {
       kind: "score",
       games: [
