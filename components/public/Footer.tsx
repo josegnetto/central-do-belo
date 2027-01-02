@@ -28,7 +28,7 @@ function LinkColumn({
   wide = false,
 }: {
   title: string;
-  items: { label: string; href: string }[];
+  items: readonly { label: string; href: string }[];
   wide?: boolean;
 }) {
   return (

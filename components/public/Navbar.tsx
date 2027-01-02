@@ -66,7 +66,7 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
             mesma altura das letras do menu. */}
         <Logo className="lg:-translate-y-[6px]" />
 
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-7">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-5">
           {CATEGORIES.map((category) => (
             <Link
               key={category.value}

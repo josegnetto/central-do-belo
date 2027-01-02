@@ -1,3 +1,4 @@
+import type { SheetRow } from "@/lib/estatisticas/shared";
 import type { JSONContent } from "@tiptap/core";
 import type { PostCategory, PostStatus } from "@/lib/constants";
 import type { SquadRow } from "@/lib/elenco/shared";
@@ -84,6 +85,12 @@ export type Database = {
         Row: SquadPlayerRow;
         Insert: Partial<SquadPlayerRow> & Pick<SquadPlayerRow, "name" | "position">;
         Update: Partial<Omit<SquadPlayerRow, "id" | "created_at" | "updated_at">>;
+        Relationships: [];
+      };
+      stat_sheets: {
+        Row: SheetRow;
+        Insert: Omit<SheetRow, "created_at" | "updated_at">;
+        Update: Partial<Omit<SheetRow, "id" | "created_at" | "updated_at">>;
         Relationships: [];
       };
     };
