@@ -1353,6 +1353,7 @@ body:has(.voyage) .match-bar {
 
 /* Cartazes da história. Só o da vez e o que está se abrindo aparecem. */
 .poster {
+  isolation: isolate;
   visibility: hidden;
 }
 

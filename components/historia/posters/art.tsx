@@ -267,7 +267,7 @@ const SKINS = ["#c68a5e", "#8a5a3a", "#e0ac83", "#6b432b", "#a8714a"];
 export function Crowd({ step }: { step: number }) {
   return (
     <div key={step} aria-hidden className="flex h-full w-full flex-col overflow-hidden">
-      <div className="relative mt-auto h-full max-h-[46vw] min-h-[24vw] w-full shrink-0">
+      <div className="relative mt-auto h-full max-h-[46vw] flat:min-h-[24vw] w-full shrink-0">
       {ROWS.map((row, r) => (
         <div key={r} className="absolute inset-x-[-3%] flex" style={{ top: `${[2, 20, 41, 64][r]}%`, height: `${row.tall + 14}%` }}>
           {Array.from({ length: row.many }, (_, i) => {
