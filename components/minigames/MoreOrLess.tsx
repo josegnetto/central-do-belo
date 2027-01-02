@@ -93,7 +93,7 @@ function Side({ player, question, answered, right, picked, top, red, onPick }: {
           !answered && "group-hover:scale-[1.04] group-active:scale-[0.98]",
         )}
       />
-      <span className="display-title relative block w-full p-3 text-[clamp(1.25rem,5.6vw,2.75rem)] md:p-5">{player.name}</span>
+      <span className="display-title relative block w-full p-3 text-[clamp(1.05rem,5.6vw,2.75rem)] md:p-5">{player.name}</span>
       {/* A marca fica junto do número: ao lado do nome, ela partia a palavra no celular. */}
       {answered && (picked || right) ? (
         <span
