@@ -138,6 +138,14 @@ export const MATCH_LINKS = [
   { label: "Minigames", href: "/minigames", description: "Jogador do dia, pênalti e escalações históricas" },
 ] as const;
 
+/** Páginas sobre o clube e a torcida ("O Belo"): no menu, no rodapé e na busca. */
+export const CLUB_LINKS = [
+  { label: "História do Belo", href: "/historia", description: "De 1931 até hoje, para girar e mexer" },
+  { label: "Arquibancada", href: "/arquibancada", description: "Uma pergunta por semana para a torcida" },
+  { label: "Onde Anda?", href: "/onde-anda", description: "Por onde estão os ex-jogadores do Belo" },
+  { label: "Belo de A a Z", href: "/belo-de-a-a-z", description: "Um guia para quem começou a torcer" },
+] as const;
+
 /** Páginas institucionais — aparecem no rodapé e no menu do celular. */
 export const INSTITUTIONAL_LINKS = [
   { label: "Sobre", href: "/sobre" },

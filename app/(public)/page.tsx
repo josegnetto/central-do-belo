@@ -7,6 +7,7 @@ import { ErrorShield } from "@/components/home/ErrorShield";
 import { MatchByMatch, coveredMatches } from "@/components/home/MatchByMatch";
 import { MORE_NEWS, MoreNews } from "@/components/home/MoreNews";
 import { OPENING_POSTS, Opening } from "@/components/home/Opening";
+import { HistoriaHome } from "@/components/historia/HistoriaHome";
 import { MinigamesHome } from "@/components/minigames/MinigamesHome";
 import { MercadoHome } from "@/components/mercado/MercadoHome";
 import { AdSlot } from "@/components/public/AdSlot";
@@ -59,6 +60,7 @@ async function Below() {
   return (
     <>
       {news.length === MORE_NEWS ? <MoreNews posts={news} /> : null}
+      <HistoriaHome />
       <Suspense fallback={null}>
         <MinigamesHome />
       </Suspense>

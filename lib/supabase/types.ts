@@ -93,9 +93,23 @@ export type Database = {
         Update: Partial<Omit<SheetRow, "id" | "created_at" | "updated_at">>;
         Relationships: [];
       };
+      polls: {
+        Row: { id: number; question: string; options: string[]; created_at: string };
+        Insert: { question: string; options: string[] };
+        Update: Record<never, never>;
+        Relationships: [];
+      };
     };
     Views: Record<never, never>;
     Functions: {
+      poll_results: {
+        Args: Record<never, never>;
+        Returns: { id: number; question: string; options: string[]; created_at: string; counts: number[] }[];
+      };
+      submit_poll_vote: {
+        Args: { p_poll_id: number; p_choice: number; p_voter_hash: string; p_ip_hash: string };
+        Returns: string;
+      };
       submit_fan_lineup: {
         Args: {
           p_fixture_id: number;

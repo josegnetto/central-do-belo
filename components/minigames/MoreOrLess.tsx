@@ -330,7 +330,7 @@ function Match({ seed, pool, source, best, onAgain }: { seed: number; pool: Pool
               Jogar de novo
             </button>
             <ShareResult
-              slug={SLUG}
+              path={`/minigames/${SLUG}`}
               text={`Mais ou menos: fiz ${score === 1 ? "1 acerto" : `${score} acertos`}. Consegue mais?`}
               className="share-quiet w-full max-w-80 justify-center [&_.btn-solid]:flex-1"
             />

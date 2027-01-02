@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, CLUB_LINKS } from "@/lib/constants";
 import { MINIGAMES } from "@/lib/minigames/games";
 import { getAllLivePostsForSitemap } from "@/lib/posts";
 import { getSiteUrl } from "@/lib/seo";
@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.6,
     })),
+    ...CLUB_LINKS.map(({ href }) => ({ url: `${siteUrl}${href}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${siteUrl}/sobre`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/contato`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${siteUrl}/politica-editorial`, changeFrequency: "monthly", priority: 0.3 },

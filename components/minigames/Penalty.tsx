@@ -344,7 +344,7 @@ export function Penalty() {
               Bater de novo
             </button>
             <ShareResult
-              slug={SLUG}
+              path={`/minigames/${SLUG}`}
               className="share-quiet"
               text={`Pênalti: fiz ${goals} de ${KICKS}\n${kicks.map((k) => (k === "goal" ? "⚽" : "❌")).join("")}`}
             />

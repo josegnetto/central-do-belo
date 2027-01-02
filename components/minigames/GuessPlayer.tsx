@@ -193,7 +193,7 @@ export function GuessPlayer({ pool, source }: { pool: PoolPlayer[]; source: stri
         {over && answer ? (
           <div className="swap-in mt-5 space-y-5">
             <ShareResult
-              slug={SLUG}
+              path={`/minigames/${SLUG}`}
               text={`Quem é o jogador? ${won ? guesses.length : "X"}/${CHANCES}\n${marks.map((m) => (m === "right" ? "🟩" : m === "wrong" ? "🟥" : "⬛")).join("")}`}
             />
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-line py-4">
