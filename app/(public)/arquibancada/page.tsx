@@ -30,7 +30,15 @@ export default async function ArquibancadaPage() {
       <FanBar className="mt-7" />
       <div className="mt-9 md:mt-14">
         {open ? (
-          <Ballot key={open.id} poll={open} />
+          <>
+            <Ballot key={open.id} poll={open} />
+            <figure className="mt-12 md:mt-16">
+              <div className="h-64 overflow-hidden md:h-[26rem]">
+                <HistoryPhoto id="torcida-2026" sizes="(min-width: 1152px) 1104px, 130vw" lazy />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted">A torcida do Belo na final de 2026. Foto: João Neto/Botafogo-PB.</figcaption>
+            </figure>
+          </>
         ) : (
           <div>
             <div className="h-[22rem] overflow-hidden md:h-[30rem]">

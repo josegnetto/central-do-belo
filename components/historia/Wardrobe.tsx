@@ -78,7 +78,7 @@ export function Wardrobe() {
                 <Shirt id={shirt.id} className={cn("transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "w-[min(60vw,25rem)] wide:w-[min(36vw,64svh)]" : "w-28 wide:w-[13vw]")} />
               </span>
             </span>}
-            <span aria-hidden={on} className={cn("absolute left-5 top-0 flex h-16 items-center font-display text-2xl font-black transition-opacity wide:bottom-8 wide:left-0 wide:top-auto wide:block wide:h-auto wide:w-full wide:text-center wide:text-xl xl:text-2xl", worn && "wide:bottom-0 wide:bg-black wide:py-3 wide:text-white", on ? "opacity-0 duration-100" : "delay-300 duration-300")}>
+            <span aria-hidden={on} className={cn("absolute left-5 top-0 flex h-16 items-center font-display text-2xl font-black transition-opacity wide:left-0 wide:top-auto wide:block wide:h-auto wide:w-full wide:text-center wide:text-xl xl:text-2xl", worn ? "wide:bottom-0 wide:bg-black wide:py-3 wide:text-white" : "wide:bottom-3", on ? "opacity-0 duration-100" : "delay-300 duration-300")}>
               {shirt.label}
             </span>
             <span className={cn("absolute inset-x-5 bottom-6 block transition-[opacity,transform] wide:inset-x-auto wide:bottom-10 wide:left-8 wide:w-[min(20vw,19rem)] xl:left-12", on ? "delay-300 duration-500" : "translate-y-6 opacity-0 duration-100")}>
