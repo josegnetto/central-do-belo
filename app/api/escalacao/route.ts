@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getFixtureById, isVotingOpen } from "@/lib/football";
 import { getSquad } from "@/lib/football/squad";
 import { checkLineup, submissionSchema, submitFanLineup } from "@/lib/football/votes";
-
-const VOTER_COOKIE = "cdb_torcedor";
+import { readVoter, rememberVoter } from "@/lib/voter";
 
 /**
  * Recebe a escalação de um torcedor. Um voto por aparelho e por jogo, ligado a
@@ -38,16 +37,11 @@ export async function POST(request: NextRequest) {
   const problem = checkLineup(parsed.data, await getSquad());
   if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
 
-  const existing = request.cookies.get(VOTER_COOKIE)?.value;
-  const voterId = existing && /^[0-9a-f-]{36}$/.test(existing) ? existing : crypto.randomUUID();
-  const ip =
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "desconhecido";
+  const voter = readVoter(request);
 
   let status;
   try {
-    status = await submitFanLineup(parsed.data, voterId, ip);
+    status = await submitFanLineup(parsed.data, voter.id, voter.ip);
   } catch {
     return NextResponse.json(
       { ok: false, error: "Não deu para registrar agora. Tente de novo em instantes." },
@@ -63,12 +57,6 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ ok: true, stored: status === "ok" });
-  response.cookies.set(VOTER_COOKIE, voterId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 365,
-    path: "/",
-  });
+  rememberVoter(response, voter.id);
   return response;
 }

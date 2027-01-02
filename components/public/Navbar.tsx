@@ -3,8 +3,9 @@
 import Link from "@/components/ui/SiteLink";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, Shirt, X } from "lucide-react";
-import { CATEGORIES, INSTITUTIONAL_LINKS, MATCH_LINKS } from "@/lib/constants";
+import { ArrowRight, Landmark, Menu, Shirt, X } from "lucide-react";
+import { CATEGORIES, CLUB_LINKS, INSTITUTIONAL_LINKS, MATCH_LINKS } from "@/lib/constants";
+import { ClubMenu } from "@/components/public/ClubMenu";
 import { SearchBox } from "@/components/public/SearchBox";
 import { Logo } from "@/components/ui/Logo";
 import { StarMark } from "@/components/ui/StarMark";
@@ -66,20 +67,15 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
             mesma altura das letras do menu. */}
         <Logo className="lg:-translate-y-[6px]" />
 
-        <nav className="hidden items-center gap-6 lg:flex xl:gap-5">
-          {CATEGORIES.map((category) => (
-            <Link
-              key={category.value}
-              href={`/${category.slug}`}
-              aria-current={current(`/${category.slug}`)}
-              className={DESKTOP_LINK}
-            >
-              {category.label}
-            </Link>
-          ))}
-          {/* Só a partir de 1280px: entre 1024 e 1280 não cabem, e a barra de
-              jogo logo abaixo já tem os mesmos atalhos. */}
-          <span aria-hidden className="hidden h-4 w-px bg-line xl:block" />
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
+          {/* Raio-X e Análise ficam dentro de Notícias, que abre com os botões das três. */}
+          <Link
+            href={`/${CATEGORIES[0].slug}`}
+            aria-current={CATEGORIES.some((category) => current(`/${category.slug}`)) ? "page" : undefined}
+            className={DESKTOP_LINK}
+          >
+            {CATEGORIES[0].label}
+          </Link>
           {/* "● AO VIVO" só aparece com jogo rolando (do notebook para cima). */}
           {live ? <LiveNavLink fixture={live} variant="desktop" /> : null}
           {matchLinks.map((item) => (
@@ -87,11 +83,13 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
               key={item.href}
               href={item.href}
               aria-current={current(item.href)}
-              className={cn(DESKTOP_LINK, "hidden xl:inline")}
+              // Entre 1024 e 1280 não cabem todos: estes dois ficam para a gaveta e o rodapé.
+              className={cn(DESKTOP_LINK, (item.href === "/estatisticas" || item.href === "/mercado") && "hidden xl:inline")}
             >
               {item.label}
             </Link>
           ))}
+          <ClubMenu key={pathname} current={CLUB_LINKS.some((item) => current(item.href))} className={DESKTOP_LINK} />
         </nav>
 
         {/* Só a partir de 1024px: no tablet, logo + quatro editorias em
@@ -182,6 +180,20 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
               <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-ink-soft" />
             </Link>
 
+            <Link
+              href="/historia"
+              onClick={() => setOpen(false)}
+              aria-current={current("/historia")}
+              className="mt-2 flex items-center gap-3 bg-accent-deep px-4 py-3.5 text-white transition-colors active:bg-accent"
+            >
+              <Landmark aria-hidden className="h-6 w-6 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-sm font-black">História do Belo</span>
+                <span className="block text-xs">De 1931 até hoje, para girar e mexer</span>
+              </span>
+              <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />
+            </Link>
+
             <nav aria-label="Editorias" className="mt-5 flex flex-col">
               {CATEGORIES.map((category) => (
                 <Link
@@ -204,6 +216,27 @@ export function Navbar({ live }: { live?: LiveTarget | null }) {
               <nav aria-label="Belo em campo" className="mt-2 flex flex-col">
                 {live ? <LiveNavLink fixture={live} variant="mobile" onNavigate={() => setOpen(false)} /> : null}
                 {MATCH_LINKS.filter((item) => item.href !== "/escalacao").map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={current(item.href)}
+                    className="drawer-link py-2.5"
+                  >
+                    <span className="block font-display text-base font-bold text-ink">{item.label}</span>
+                    <span className="block text-xs text-muted">{item.description}</span>
+                  </Link>
+                ))}
+              </nav>
+            </div>
+
+            <div className="mt-5 border-t border-line pt-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-ink-soft">
+                <StarMark className="h-3 w-3" />
+                O Belo
+              </h2>
+              <nav aria-label="O Belo" className="mt-2 flex flex-col">
+                {CLUB_LINKS.filter((item) => item.href !== "/historia").map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}

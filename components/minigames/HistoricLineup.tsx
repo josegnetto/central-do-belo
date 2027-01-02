@@ -252,7 +252,7 @@ function Board({ match, round, onAgain, onNext, onDone }: {
             </button>
           </div>
           <ShareResult
-            slug={SLUG}
+            path={`/minigames/${SLUG}`}
             className="share-quiet"
             text={`Escalação histórica, ${match.year}: ${won ? `completei o time com ${plural(wrong.length, "erro", "erros")}` : `acertei ${found.length} de ${missing.size}`}`}
           />

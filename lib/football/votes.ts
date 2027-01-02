@@ -2,6 +2,7 @@ import { createClient as createPublicClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/types";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/env";
+import { hashed } from "@/lib/voter";
 import { FORMATIONS, FORMATION_IDS, type FanVote, type SquadPlayer } from "./lineup";
 import { sampleFanVotes } from "./sample";
 import { isSampleData } from "./mode";
@@ -35,19 +36,6 @@ export function checkLineup(submission: Submission, squad: SquadPlayer[]): strin
   return null;
 }
 
-async function sha256(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * O sal impede que alguém recupere o IP ou o cookie a partir do resumo gravado.
- * Defina VOTE_SALT nos segredos do Worker; o valor padrão serve para a prévia.
- */
-function salt(): string {
-  return process.env.VOTE_SALT || "central-do-belo-escalacao";
-}
-
 export type SubmitStatus = "ok" | "limite" | "nao_gravado";
 
 /**
@@ -68,8 +56,8 @@ export async function submitFanLineup(
     p_formation: submission.formation,
     p_players: submission.players,
     p_captain: submission.captain ?? null,
-    p_voter_hash: await sha256(`${voterId}|${salt()}`),
-    p_ip_hash: await sha256(`${ip}|${salt()}`),
+    p_voter_hash: await hashed(voterId),
+    p_ip_hash: await hashed(ip),
   });
 
   if (error) {

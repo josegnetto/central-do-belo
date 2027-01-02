@@ -1,4 +1,14 @@
 @import "tailwindcss";
+
+/* Tela deitada: computador, e tablet ou celular virado. O resto é tela em pé. */
+@custom-variant wide (@media (min-width: 640px) and (orientation: landscape));
+/* Celular deitado: muita largura e quase nenhuma altura. */
+@custom-variant flat (@media (min-width: 640px) and (orientation: landscape) and (max-height: 500px));
+/* Celular pequeno, com a barra do navegador aberta: sobra pouco para o desenho. */
+@custom-variant short (@media (max-height: 600px) and (orientation: portrait));
+/* low: celular em pé com pouca altura, em que a foto precisa de cada linha. */
+@custom-variant low (@media (orientation: portrait) and (max-width: 639px) and (max-height: 720px));
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
 @plugin "@tailwindcss/typography";
 /* O aplicativo mora nesta pasta, mas não usa Tailwind. */
 @source not "../aplicativo";
@@ -15,6 +25,8 @@
   /* Vermelho mais fechado para botões sólidos: o branco sobre ele passa do
      contraste mínimo de leitura, o que não acontece com o vermelho vivo. */
   --color-accent-deep: #c0231b;
+  /* Painel vermelho com texto pequeno em cima: um fio mais fechado que o vivo, para o branco ser lido. */
+  --color-accent-fill: #d92d24;
   /* Certo, nos minigames. */
   --color-hit: #2fb866;
   --color-line: #2a2a2a;
@@ -36,6 +48,7 @@
   --color-accent-dark: var(--color-accent-dark);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-deep: var(--color-accent-deep);
+  --color-accent-fill: var(--color-accent-fill);
   --color-hit: var(--color-hit);
   --color-line: var(--color-line);
   --color-muted: var(--color-muted);
@@ -1246,6 +1259,394 @@ body:has(.home-page) .match-bar {
 
   .group:hover .poster-ball {
     transform: translate(84px, 128px) scale(0.6) rotate(-420deg);
+  }
+}
+
+/* ---------------------------- História do Belo ---------------------------- */
+
+/* O desenho de cada momento da linha do tempo chega girando um pouco. */
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: translateY(12%) rotate(-7deg) scale(0.8);
+  }
+}
+
+.art-in {
+  animation: art-in 0.6s var(--ease-spring) both;
+}
+
+/* Figurinha do álbum: o verso vira e mostra a frente. */
+.sticker {
+  perspective: 1100px;
+}
+
+.sticker-turn {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-smooth);
+}
+
+.sticker[data-glued="true"] .sticker-turn {
+  transform: rotateY(180deg);
+}
+
+.sticker-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.sticker-front {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+  .sticker[data-glued="false"]:hover .sticker-turn {
+    transform: rotateY(18deg) scale(1.02);
+  }
+}
+
+/* A viagem de tela cheia (components/historia/posters). */
+body:has(.voyage) .match-bar {
+  display: none;
+}
+
+/* --cab: a altura do cabeçalho. O palco tem a altura da tela sem a barra do navegador,
+   e o texto acompanha a barra quando ela some. */
+.voyage {
+  --cab: 72px;
+  /* --stops: quantos anos (vem do componente). */
+  --long: calc(var(--stops) * 62vh);
+  height: calc(100lvh + var(--long));
+}
+
+@media (min-width: 1024px) {
+  .voyage {
+    --cab: 66px;
+  }
+}
+
+.voyage-stage {
+  top: var(--cab);
+  height: calc(100lvh - var(--cab));
+}
+
+.voyage-ui {
+  height: calc(100dvh - var(--cab));
+}
+
+/* No dedo, a rolagem encaixa em cada ano. */
+.voyage-snap {
+  top: calc((var(--long) + var(--cab)) * var(--i) / var(--stops));
+}
+
+@media (pointer: coarse) {
+  html:has(.voyage) {
+    scroll-snap-type: y proximity;
+  }
+
+  .voyage-snap {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--cab);
+  }
+}
+
+/* Cartazes da história. Só o da vez e o que está se abrindo aparecem. */
+.poster {
+  isolation: isolate;
+  visibility: hidden;
+}
+
+.poster[data-show="true"] {
+  visibility: visible;
+}
+
+/* Enquanto a estrela cresce, dá para ver a foto lá dentro. O texto espera a vez dele. */
+.poster-text {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.poster[data-on="true"] .poster-text {
+  opacity: 1;
+}
+
+/* A foto larga passeia de um lado ao outro, começando pelo meio. */
+.photo-box {
+  container-type: size;
+}
+
+.photo-pan {
+  transform: translateX(min(0px, 50cqw - 50%));
+}
+
+.poster[data-on="true"] .photo-pan {
+  animation: photo-pan 26s ease-in-out -13s infinite alternate;
+}
+
+@keyframes photo-pan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(min(0px, 100cqw - 100%));
+  }
+}
+
+/* A próxima foto se abre pela estrela do Belo. */
+.star-open {
+  animation: star-open 0.95s cubic-bezier(0.55, 0, 0.3, 1) backwards;
+}
+
+@keyframes star-open {
+  from {
+    clip-path: polygon(50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%, 50% 46%);
+  }
+  to {
+    clip-path: polygon(
+      calc(50% + 0.0cqmax) calc(46% + -175.0cqmax),
+      calc(50% + 43.2cqmax) calc(46% + -59.5cqmax),
+      calc(50% + 166.4cqmax) calc(46% + -54.1cqmax),
+      calc(50% + 69.9cqmax) calc(46% + 22.7cqmax),
+      calc(50% + 102.9cqmax) calc(46% + 141.6cqmax),
+      calc(50% + 0.0cqmax) calc(46% + 73.5cqmax),
+      calc(50% + -102.9cqmax) calc(46% + 141.6cqmax),
+      calc(50% + -69.9cqmax) calc(46% + 22.7cqmax),
+      calc(50% + -166.4cqmax) calc(46% + -54.1cqmax),
+      calc(50% + -43.2cqmax) calc(46% + -59.5cqmax)
+    );
+  }
+}
+
+/* A tinta que toma a foto inteira quando a estrela fica pronta. */
+.ink-flood {
+  animation: ink-flood 1s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+@keyframes ink-flood {
+  from {
+    r: 90px;
+  }
+}
+
+/* A torcida em faixas: juntas, formam uma foto só. */
+.crowd-box {
+  container-type: size;
+  --full: max(100cqw, 130cqh * var(--ratio));
+}
+
+.crowd-strip {
+  background-image: var(--small);
+  background-size: var(--full) auto;
+  background-position: calc((100cqw - var(--full)) / 2 - var(--i) * 100cqw) 38%;
+}
+
+@media (min-width: 640px) {
+  .crowd-strip {
+    background-image: var(--big);
+  }
+}
+
+.poster-art {
+  container-type: size;
+}
+
+/* O desenho acompanha o mouse, de leve. */
+.poster-lean {
+  transform: translate(calc(var(--mx, 0) * -2.4rem), calc(var(--my, 0) * -1.6rem));
+  transition: transform 0.4s ease-out;
+}
+
+.poster-first {
+  translate: -50% -50%;
+}
+
+.poster[data-on="true"] .poster-first {
+  animation: poster-first 1s var(--ease-smooth) backwards;
+}
+
+@keyframes poster-first {
+  from {
+    transform: scale(0) rotate(-72deg);
+  }
+}
+
+.poster[data-on="true"] .poster-line {
+  animation: poster-line 0.7s var(--ease-smooth) backwards;
+}
+
+.poster[data-on="true"] .poster-line:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.poster[data-on="true"] .poster-line:nth-child(n + 3) {
+  animation-delay: 0.14s;
+}
+
+@keyframes poster-line {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+.poster[data-on="true"] .poster-swing {
+  transform-origin: 50% 0;
+  animation: poster-swing 2.6s ease-out backwards;
+}
+
+@keyframes poster-swing {
+  0% {
+    transform: rotate(13deg);
+  }
+  18% {
+    transform: rotate(-10deg);
+  }
+  38% {
+    transform: rotate(7deg);
+  }
+  58% {
+    transform: rotate(-4deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+}
+
+.poster[data-on="true"] .poster-flip {
+  transform-origin: 50% 0;
+  animation: poster-flip 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait, 0ms) backwards;
+}
+
+@keyframes poster-flip {
+  from {
+    transform: perspective(700px) rotateX(-95deg);
+  }
+}
+
+.poster-shout {
+  rotate: -4deg;
+}
+
+.poster[data-on="true"] .poster-shout {
+  animation: poster-shout 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes poster-shout {
+  from {
+    transform: scale(0.2) rotate(14deg);
+  }
+}
+
+.poster[data-on="true"] .poster-ola {
+  animation: poster-ola 0.9s ease-in-out var(--wait, 0ms) 2;
+}
+
+@keyframes poster-ola {
+  40% {
+    transform: translateY(-14%);
+  }
+}
+
+/* Parede de títulos: a coluna e a linha do ano da vez crescem. */
+.title-wall {
+  grid-template: var(--rows) / var(--cols);
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    grid-template-columns 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) and (orientation: landscape) {
+  .title-wall {
+    grid-template: var(--rows-wide) / var(--cols-wide);
+  }
+}
+
+@keyframes wall-open {
+  from {
+    opacity: 0;
+  }
+}
+
+.wall-open {
+  animation: wall-open 0.3s 0.18s backwards;
+}
+
+/* Armário: a camisa vira para o lado do mouse. */
+.wardrobe-door {
+  perspective: 1100px;
+}
+
+.wardrobe-shirt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+/* A foto do armário acompanha o mouse. */
+.wardrobe-photo {
+  transform: scale(1.08) translate(calc(var(--ry, 0deg) / 1deg * -0.1%), calc(var(--rx, 0deg) / 1deg * 0.15%));
+  transition: transform 0.4s ease-out;
+}
+
+/* O monte de figurinhas: a de cima segue o dedo. */
+.deck-card {
+  transform: translate(calc(var(--dx, 0px) + var(--rest-x, 0px)), var(--rest-y, 0px)) rotate(calc(var(--lean, 0deg) + var(--dx, 0px) / 1px * 0.05deg));
+  transition: transform 0.35s var(--ease-smooth);
+}
+
+.deck-card[data-held="true"] {
+  transition: none;
+}
+
+/* Painel de aeroporto do "Onde Anda?": cada letra cai no lugar. */
+@keyframes flap {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0.2;
+  }
+  60% {
+    transform: rotateX(18deg);
+  }
+}
+
+.flap {
+  transform-origin: top;
+  animation: flap 0.34s ease-out both;
+}
+
+/* Arquibancada: cada torcedor da barra levanta na sua vez. */
+@keyframes stand-up {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+.stand-up {
+  animation: stand-up 0.36s var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-in,
+  .flap,
+  .stand-up {
+    animation: none;
+  }
+
+  .sticker-turn {
+    transition: none;
+  }
+
+  .poster *,
+  .wall-open {
+    animation: none !important;
+  }
+
+  .title-wall {
+    transition: none;
   }
 }
 

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUp } from "lucide-react";
 import {
   CATEGORIES,
+  CLUB_LINKS,
   DEVELOPER,
   INSTITUTIONAL_LINKS,
   MATCH_LINKS,
@@ -92,8 +93,8 @@ export function Footer() {
   return (
     <footer className="mt-20 border-t border-line">
       <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[1.5fr_1fr_1fr_1.1fr] md:gap-x-10">
-          <div className="col-span-2 md:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4 md:gap-x-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.1fr]">
+          <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <Logo layout="stacked" size="sm" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{SITE_DESCRIPTION}</p>
             <div className="mt-5 flex items-center gap-2.5">
@@ -113,11 +114,15 @@ export function Footer() {
             </div>
           </div>
 
-          <LinkColumn
-            title="Editorias"
-            items={CATEGORIES.map((category) => ({ label: category.label, href: `/${category.slug}` }))}
-          />
           <LinkColumn title="Belo em campo" items={MATCH_LINKS} />
+          {/* No celular, as duas listas curtas dividem a coluna ao lado da comprida. */}
+          <div className="flex flex-col gap-y-7 md:contents">
+            <LinkColumn title="O Belo" items={CLUB_LINKS} />
+            <LinkColumn
+              title="Editorias"
+              items={CATEGORIES.map((category) => ({ label: category.label, href: `/${category.slug}` }))}
+            />
+          </div>
           <LinkColumn title="Institucional" items={INSTITUTIONAL_LINKS} wide />
         </div>
 

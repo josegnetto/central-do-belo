@@ -57,4 +57,10 @@ export interface Saved {
   /** Pontos somados em todos os jogos: dão o nível de torcedor. */
   pontos: { total: number };
   som: { off: boolean };
+  /** Anos vistos na linha do tempo e figurinhas coladas no álbum. */
+  historia: { seen?: number[]; stickers?: string[]; quiz?: number };
+  /** O voto de cada semana na Arquibancada: semana e opção. */
+  arquibancada: Record<string, number>;
+  /** Letras já lidas no Belo de A a Z. */
+  letras: { read: string[] };
 }

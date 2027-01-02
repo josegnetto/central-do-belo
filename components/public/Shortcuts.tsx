@@ -1,12 +1,25 @@
-import { ArrowLeftRight, ArrowRight, CalendarDays, ChartNoAxesColumn, Gamepad2, ListOrdered, Shirt, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  BookOpenText,
+  CalendarDays,
+  ChartNoAxesColumn,
+  Gamepad2,
+  Landmark,
+  ListOrdered,
+  PlaneTakeoff,
+  Shirt,
+  Vote,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "@/components/ui/SiteLink";
-import { MATCH_LINKS } from "@/lib/constants";
+import { CLUB_LINKS, MATCH_LINKS } from "@/lib/constants";
 import { normalize } from "@/lib/football/text";
 import { cn } from "@/lib/cn";
 
-type MatchLink = (typeof MATCH_LINKS)[number];
+type MatchLink = (typeof MATCH_LINKS)[number] | (typeof CLUB_LINKS)[number];
 
-/** Ícone de cada página do Belo em campo e as palavras de quem está procurando por ela. */
+/** Ícone de cada página do menu e as palavras de quem está procurando por ela. */
 const EXTRAS: Record<MatchLink["href"], { icon: LucideIcon; words: string }> = {
   "/calendario": { icon: CalendarDays, words: "calendario jogo jogos proximo horario data agenda resultado resultados" },
   "/tabela": { icon: ListOrdered, words: "tabela classificacao pontos pontuacao grupo lider" },
@@ -17,12 +30,16 @@ const EXTRAS: Record<MatchLink["href"], { icon: LucideIcon; words: string }> = {
   "/escalacao": { icon: Shirt, words: "escalacao escalar escale titular titulares" },
   "/mercado": { icon: ArrowLeftRight, words: "mercado elenco contratacao contratacoes reforco reforcos transferencia" },
   "/minigames": { icon: Gamepad2, words: "minigame minigames game games jogar penalti quiz adivinhar desafio" },
+  "/historia": { icon: Landmark, words: "historia fundacao titulos titulo trofeu trofeus idolo idolos camisas estrela 1931 1980" },
+  "/arquibancada": { icon: Vote, words: "arquibancada votacao votar voto enquete pesquisa opiniao" },
+  "/onde-anda": { icon: PlaneTakeoff, words: "anda paradeiro ex exjogador exjogadores aposentado" },
+  "/belo-de-a-a-z": { icon: BookOpenText, words: "guia glossario apelido apelidos mascote rival rivais classico significado" },
 };
 
 /** A página que responde à busca melhor do que uma matéria ("tabela", "próximo jogo"). */
 export function shortcutFor(query: string): MatchLink | undefined {
   const asked = normalize(query).split(" ");
-  return MATCH_LINKS.find(({ href }) => EXTRAS[href].words.split(" ").some((word) => asked.includes(word)));
+  return [...MATCH_LINKS, ...CLUB_LINKS].find(({ href }) => EXTRAS[href].words.split(" ").some((word) => asked.includes(word)));
 }
 
 export function Shortcut({ link: { href, label, description }, className }: { link: MatchLink; className?: string }) {
