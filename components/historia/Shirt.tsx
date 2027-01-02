@@ -1,8 +1,8 @@
 import { useId } from "react";
 import type { ShirtId } from "@/lib/historia/data";
 
-const BODY = "M70 20 38 32 8 78l32 20 12-15v99h96V83l12 15 32-20-30-46-32-12c-6 17-54 17-60 0z";
-const STAR = "M0-16 4.2-5.2 15.4-5 6.5 2.1 9.6 13 0 6.6-9.6 13-6.5 2.1-15.4-5-4.2-5.2z";
+export const BODY = "M70 20 38 32 8 78l32 20 12-15v99h96V83l12 15 32-20-30-46-32-12c-6 17-54 17-60 0z";
+export const STAR = "M0-16 4.2-5.2 15.4-5 6.5 2.1 9.6 13 0 6.6-9.6 13-6.5 2.1-15.4-5-4.2-5.2z";
 
 const BLACK = "#141414";
 const WHITE = "#fbfaf8";

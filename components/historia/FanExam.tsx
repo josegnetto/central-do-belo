@@ -97,15 +97,15 @@ export function FanExam() {
 
   const question = questions[step];
   return (
-    <div className="border border-line p-4 md:p-8">
+    <div className="border border-line p-4 md:p-8 lg:border-0 lg:p-0">
       <ol aria-label={`Pergunta ${step + 1} de ${ROUND}`} className="flex gap-1.5">
         {questions.map((q, i) => (
           <li key={q.ask} className={cn("h-2 flex-1 transition-colors", i < marks.length ? (marks[i] ? "bg-hit" : "bg-accent") : i === step ? "bg-ink" : "bg-white/15")} />
         ))}
       </ol>
       <div key={`${round}${step}`} className="swap-in">
-        <h3 className="mt-5 min-h-[3.75rem] font-display text-2xl font-black leading-tight text-ink md:mt-7 md:min-h-0 md:text-4xl">{question.ask}</h3>
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2 md:mt-7 md:gap-3">
+        <h3 className="mt-5 min-h-[3.75rem] font-display text-2xl font-black leading-tight text-ink md:mt-7 md:min-h-0 md:text-4xl lg:mt-9 lg:text-5xl xl:text-6xl">{question.ask}</h3>
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2 md:mt-7 md:gap-3 lg:mt-9 lg:grid-cols-4 lg:gap-0">
           {question.shown.map((option) => {
             const right = option === question.options[0];
             const shown = picked !== null;
@@ -116,8 +116,8 @@ export function FanExam() {
                 disabled={shown || seed === null}
                 onClick={(event) => answer(option, event.currentTarget)}
                 className={cn(
-                  "flex min-h-14 items-center justify-between gap-3 border px-4 py-3 text-left font-display font-bold transition-colors md:min-h-16 md:text-lg",
-                  !shown && "cursor-pointer border-line text-ink hover:border-ink",
+                  "flex min-h-14 items-center justify-between gap-3 border px-4 py-3 text-left font-display font-bold transition-colors md:min-h-16 md:text-lg lg:min-h-48 lg:flex-col lg:items-start lg:justify-between lg:p-7 lg:text-2xl lg:font-black xl:min-h-56 xl:text-3xl",
+                  !shown && "cursor-pointer border-line text-ink hover:border-ink lg:hover:bg-[#f4f2ef] lg:hover:text-black",
                   shown && right && "border-hit bg-hit text-black",
                   shown && !right && option === picked && "border-accent-deep bg-accent-deep text-white",
                   shown && !right && option !== picked && "border-line text-muted",
@@ -132,7 +132,7 @@ export function FanExam() {
         </div>
       </div>
       <div className="mt-4 flex min-h-[6.5rem] flex-col justify-between gap-3 sm:min-h-12 sm:flex-row sm:items-center">
-        <p aria-live="polite" className="text-ink-soft">{picked ? question.why : ""}</p>
+        <p aria-live="polite" className="text-ink-soft lg:text-xl">{picked ? question.why : ""}</p>
         {picked ? (
           <button type="button" onClick={next} className="btn btn-solid shrink-0">
             {step + 1 === ROUND ? "Ver minha nota" : "Próxima"}
