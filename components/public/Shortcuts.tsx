@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowRight, CalendarDays, ChartNoAxesColumn, ListOrdered, Shirt, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, CalendarDays, ChartNoAxesColumn, Gamepad2, ListOrdered, Shirt, type LucideIcon } from "lucide-react";
 import Link from "@/components/ui/SiteLink";
 import { MATCH_LINKS } from "@/lib/constants";
 import { normalize } from "@/lib/football/text";
@@ -16,6 +16,7 @@ const EXTRAS: Record<MatchLink["href"], { icon: LucideIcon; words: string }> = {
   },
   "/escalacao": { icon: Shirt, words: "escalacao escalar escale titular titulares" },
   "/mercado": { icon: ArrowLeftRight, words: "mercado elenco contratacao contratacoes reforco reforcos transferencia" },
+  "/minigames": { icon: Gamepad2, words: "minigame minigames game games jogar penalti quiz adivinhar desafio" },
 };
 
 /** A página que responde à busca melhor do que uma matéria ("tabela", "próximo jogo"). */

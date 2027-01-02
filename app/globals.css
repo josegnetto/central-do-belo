@@ -15,6 +15,8 @@
   /* Vermelho mais fechado para botões sólidos: o branco sobre ele passa do
      contraste mínimo de leitura, o que não acontece com o vermelho vivo. */
   --color-accent-deep: #c0231b;
+  /* Certo, nos minigames. */
+  --color-hit: #2fb866;
   --color-line: #2a2a2a;
   --color-muted: #9c9a95;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0);
@@ -34,6 +36,7 @@
   --color-accent-dark: var(--color-accent-dark);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-deep: var(--color-accent-deep);
+  --color-hit: var(--color-hit);
   --color-line: var(--color-line);
   --color-muted: var(--color-muted);
 
@@ -1036,5 +1039,241 @@ body:has(.home-page) .match-bar {
 @media (prefers-reduced-motion: no-preference) {
   .stats-ring {
     animation: stats-ring 1.1s var(--ease-smooth) 0.2s both;
+  }
+}
+
+/* ------------------------------- Minigames ------------------------------- */
+
+/* A torcida pula no gol e a rede balança. */
+@keyframes fan-jump {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-7px);
+  }
+}
+
+.fan-jump {
+  animation: fan-jump 0.42s ease-in-out 3;
+}
+
+@keyframes net-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-3px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+}
+
+.net-shake {
+  animation: net-shake 0.35s ease-out 2;
+}
+
+/* O goleiro se mexe na linha enquanto espera. A posição fica no style; aqui, só o balanço. */
+@keyframes keeper-sway {
+  0%,
+  100% {
+    translate: -5px 0;
+  }
+  50% {
+    translate: 5px 0;
+  }
+}
+
+.keeper-sway {
+  animation: keeper-sway 1.1s ease-in-out infinite;
+}
+
+@keyframes aim-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.aim-breathe {
+  animation: aim-breathe 1.4s ease-in-out infinite;
+}
+
+/* "Mais ou menos": cada rodada entra de fora, um jogador de cada lado. */
+@keyframes duel-left {
+  from {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+}
+
+@keyframes duel-right {
+  from {
+    opacity: 0;
+    transform: translateX(60%);
+  }
+}
+
+.duel-left {
+  animation: duel-left 0.45s var(--ease-smooth) both;
+}
+
+.duel-right {
+  animation: duel-right 0.45s var(--ease-smooth) both;
+}
+
+/* A pergunta nova aparece com um salto, para ninguém responder a anterior. */
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.ask-in {
+  animation: ask-in 0.45s var(--ease-spring) 0.1s both;
+}
+
+/* O carimbo do resultado. */
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(6deg);
+  }
+}
+
+.stamp {
+  transform: rotate(-4deg);
+  animation: stamp 0.3s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+
+@keyframes score-pop {
+  from {
+    color: var(--color-hit);
+    transform: scale(1.9);
+  }
+}
+
+.score-pop {
+  animation: score-pop 0.6s var(--ease-smooth);
+}
+
+@keyframes life-lost {
+  from {
+    color: #fff;
+    transform: scale(2) rotate(-20deg);
+  }
+}
+
+.life-lost {
+  animation: life-lost 0.5s var(--ease-smooth);
+}
+
+@keyframes over-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.over-in {
+  animation: over-in 0.35s ease both;
+}
+
+@keyframes level-up {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  12%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.level-up {
+  animation: level-up 3.2s var(--ease-smooth) both;
+}
+
+/* A vaga que espera um nome, na "Escalação histórica". */
+@keyframes slot-wait {
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.18);
+  }
+}
+
+.slot-wait {
+  animation: slot-wait 2s ease-in-out infinite;
+}
+
+/* Errou: o botão faz que não. */
+@keyframes nope {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.nope {
+  animation: nope 0.35s ease-in-out;
+}
+
+/* Cartaz do pênalti: com o mouse em cima, o goleiro pula para um lado e a bola vai no outro. */
+.poster-keeper {
+  transform: translate(200px, 156px);
+  transition: transform 0.55s var(--ease-smooth);
+}
+
+.poster-ball {
+  transform: translate(200px, 252px);
+  transition: transform 0.5s var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .group:hover .poster-keeper {
+    transform: translate(262px, 180px) rotate(74deg);
+  }
+
+  .group:hover .poster-ball {
+    transform: translate(84px, 128px) scale(0.6) rotate(-420deg);
+  }
+}
+
+/* Depois do resultado, compartilhar é a segunda opção: o botão fica só no contorno. */
+.share-quiet .btn-solid {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-jump,
+  .net-shake,
+  .keeper-sway,
+  .aim-breathe,
+  .duel-left,
+  .duel-right,
+  .ask-in,
+  .stamp,
+  .score-pop,
+  .life-lost,
+  .slot-wait,
+  .nope {
+    animation: none;
+  }
+
+  .poster-keeper,
+  .poster-ball {
+    transition: none;
   }
 }

@@ -135,6 +135,7 @@ export const MATCH_LINKS = [
   { label: "Estatísticas", href: "/estatisticas", description: "Gols, passes e minutos de cada jogador" },
   { label: "Escalação", href: "/escalacao", description: "Monte o time do Belo para o próximo jogo" },
   { label: "Mercado", href: "/mercado", description: "Chegadas, saídas e negociações do Belo" },
+  { label: "Minigames", href: "/minigames", description: "Jogador do dia, pênalti e escalações históricas" },
 ] as const;
 
 /** Páginas institucionais — aparecem no rodapé e no menu do celular. */
