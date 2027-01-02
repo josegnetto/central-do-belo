@@ -9,6 +9,7 @@ import { Wardrobe } from "@/components/historia/Wardrobe";
 import { FanBar } from "@/components/minigames/FanBar";
 import Link from "@/components/ui/SiteLink";
 import { SOURCES, STATE_TITLES } from "@/lib/historia/data";
+import { AUTHORS } from "@/lib/historia/photos";
 
 export const revalidate = 60;
 
@@ -30,7 +31,7 @@ function Head({ label, touch, mouse }: { label: string; touch: string; mouse: st
         {label}
         <span className="text-accent">.</span>
       </h2>
-      <p className="mt-3 max-w-sm text-base leading-snug text-ink-soft wide:mt-0 wide:text-lg xl:text-xl">
+      <p className="mt-3 max-w-sm text-base leading-snug text-ink-soft wide:mt-0 wide:text-lg flat:text-sm xl:text-xl">
         <span className="mouse:hidden">{touch}</span>
         <span className="hidden mouse:inline">{mouse}</span>
       </p>
@@ -83,7 +84,7 @@ export default function HistoriaPage() {
       <ClubNext current="/historia" />
       <div className="mt-10 text-sm leading-relaxed text-muted">
         <p>
-          Os desenhos das camisas são ilustrações. Os fatos vêm do Jornal da Paraíba:{" "}
+          Fotos: {AUTHORS.join("; ")}. Os fatos vêm do Jornal da Paraíba:{" "}
           {SOURCES.map((source, i) => (
             <span key={source.href}>
               <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline underline-offset-2 hover:text-ink">
@@ -96,7 +97,7 @@ export default function HistoriaPage() {
           <Link href="/contato" className="text-ink underline underline-offset-2 hover:text-accent">
             Conte para a gente
           </Link>
-          .
+          . É o autor de uma das fotos e quer falar com a gente? O caminho é o mesmo.
         </p>
       </div>
       </div>

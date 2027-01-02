@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { HistoryPhoto } from "@/components/historia/HistoryPhoto";
 import { DISPUTED_TITLE, STATE_TITLES, TITLE_NOTES } from "@/lib/historia/data";
+import { PHOTOS, TITLE_PHOTOS } from "@/lib/historia/photos";
 import { burst, centerOf } from "@/lib/minigames/juice";
 import { sound } from "@/lib/minigames/sound";
 import { cn } from "@/lib/cn";
@@ -23,18 +25,19 @@ export function TitleWall() {
   const [open, setOpen] = useState(0);
   const shape = {
     "--cols": tracks(4, open % 4, 5.6),
-    "--rows": tracks(8, Math.floor(open / 4), 4.2),
-    "--cols-wide": tracks(8, open % 8, 4.4),
-    "--rows-wide": tracks(4, Math.floor(open / 8), 3),
+    "--rows": tracks(8, Math.floor(open / 4), 6.4),
+    "--cols-wide": tracks(8, open % 8, 5.4),
+    "--rows-wide": tracks(4, Math.floor(open / 8), 4),
   } as React.CSSProperties;
 
   return (
     <div>
-      <ul className="title-wall grid h-[max(46rem,125vw)] gap-[3px] wide:h-[max(25rem,calc(100svh-15rem))]" style={shape}>
+      <ul className="title-wall grid h-[max(50rem,142vw)] gap-[3px] wide:h-[max(25rem,calc(100svh-15rem))]" style={shape}>
         {ALL.map((year, i) => {
           const on = i === open;
           const disputed = year === DISPUTED_TITLE.year;
           const run = streak(year) > 2;
+          const photo = TITLE_PHOTOS[year];
           return (
             <li key={year} className="min-h-0 min-w-0">
               <button
@@ -57,7 +60,20 @@ export function TitleWall() {
                   on ? "bg-[#f4f2ef] text-black" : disputed ? "border-2 border-dashed border-[#5a5a5a] text-ink-soft" : run ? "bg-accent-fill text-white" : "bg-[#1f1f1f] text-white",
                 )}
               >
-                {on ? (
+                {on && photo ? (
+                  <span key={year} className="wall-open absolute inset-0 flex flex-col">
+                    <span className="relative block min-h-0 flex-1 overflow-hidden bg-black">
+                      <HistoryPhoto id={photo} sizes="(min-width: 640px) 45vw, 80vw" className="absolute inset-0 object-[50%_30%]" />
+                    </span>
+                    <span className="block shrink-0 px-3.5 py-2.5 wide:flex wide:items-center wide:gap-[1.4vw] wide:px-[1.2vw] wide:py-[1.6svh]">
+                      <span className="display-title block text-[11vw] leading-[0.86] tabular-nums text-accent-deep wide:text-[min(4.6vw,9svh)]">{year}</span>
+                      <span className="block min-w-0">
+                        <span className="block font-display font-black leading-tight wide:text-[clamp(0.9375rem,min(1.35vw,2.6svh),1.375rem)]">{STATE_TITLES.indexOf(year) + 1}º título paraibano</span>
+                        <span className="mt-0.5 block text-sm leading-snug wide:text-[clamp(0.8125rem,min(0.95vw,1.9svh),1rem)]">{TITLE_NOTES[year] ?? PHOTOS[photo].note}</span>
+                      </span>
+                    </span>
+                  </span>
+                ) : on ? (
                   <span key={year} className="wall-open absolute inset-0 flex flex-col justify-between p-3.5 wide:p-[min(1.6vw,3svh)]">
                     <span className={cn("display-title block text-[19vw] leading-[0.8] tabular-nums wide:text-[min(9.4vw,17svh)]", disputed ? "text-black" : "text-accent-deep")}>{year}</span>
                     <span className="block">

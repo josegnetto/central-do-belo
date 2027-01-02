@@ -8,3 +8,7 @@
 # Fotos dos troféus: também uma semana.
 /trofeus/*
   Cache-Control: public,max-age=604800
+
+# Fotos da História: também uma semana.
+/historia/*.webp
+  Cache-Control: public,max-age=604800

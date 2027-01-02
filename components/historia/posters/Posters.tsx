@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { HistoryPhoto } from "@/components/historia/HistoryPhoto";
 import { Star } from "@/components/historia/Shirt";
 import Link from "@/components/ui/SiteLink";
 import { FIRST_YEAR, LAST_YEAR, MOMENTS, STATE_TITLES, type Moment } from "@/lib/historia/data";
@@ -10,29 +11,38 @@ import { addPoints } from "@/lib/minigames/points";
 import { sound } from "@/lib/minigames/sound";
 import { load, save } from "@/lib/minigames/store";
 import { cn } from "@/lib/cn";
-import { ART, Crowd } from "./art";
+import { Board, Credit, Crowd, House, PaintStar, Photos, Shout, type Frame } from "./art";
 
 type Ground = "red" | "black" | "white";
 
-/** A cor de cada cartaz (nunca igual à do vizinho) e o que dá para fazer nele. */
-const HOW: Record<number, { ground: Ground; act: string[]; party?: boolean }> = {
+interface How {
+  ground: Ground;
+  /** As fotos, em ordem. O texto do botão é o que leva à próxima. */
+  frames?: Frame[];
+  /** O texto do botão dos cartazes que não trocam de foto. */
+  act?: string[];
+  party?: boolean;
+}
+
+/** A cor de cada cartaz (nunca igual à do vizinho), as fotos e o que dá para fazer nele. */
+const HOW: Record<number, How> = {
   1931: { ground: "red", act: ["Apagar a luz", "Acender a luz"] },
-  1932: { ground: "black", act: ["Levantar a taça"], party: true },
-  1936: { ground: "red", act: ["Levantar as três"], party: true },
-  1937: { ground: "white", act: ["Pôr o vermelho de novo"] },
-  1944: { ground: "red", act: ["Girar a camisa"] },
+  1936: { ground: "white", frames: [{ id: "trio-anos-30", next: "" }] },
+  1944: { ground: "red", frames: [{ id: "time-1944", next: "Ver o goleiro Pagé" }, { id: "goleiro-page", next: "Ver o time todo" }] },
   1951: { ground: "black", act: ["Virar o placar"] },
   1955: { ground: "red", act: ["Grite com Tonico", "Mais alto", "Mais alto ainda", "Grite outra vez"], party: true },
-  1970: { ground: "black", act: ["Contar as quinze"] },
-  1973: { ground: "white", act: ["Pintar de uma vez", "Essa é a do Belo"], party: true },
-  1975: { ground: "black", act: ["Apagar os refletores", "Acender os refletores"] },
-  1980: { ground: "red", act: ["Ver o do Inter", "Ver o do Flamengo"] },
+  1970: { ground: "white", frames: [{ id: "tri-1970", next: "Ver o goleiro Fernando" }, { id: "fernando", next: "Ver Chico Matemático" }, { id: "chico", color: true, next: "Ver o time todo" }] },
+  1973: { ground: "black", act: ["Pintar de uma vez", "Essa é a do Belo"], party: true },
+  1975: { ground: "red", frames: [{ id: "almeidao-1975", next: "Ver a placa" }, { id: "placa-satyrao", color: true, next: "Ver como é hoje" }, { id: "almeidao", color: true, next: "Voltar a 1975" }] },
+  1980: { ground: "white", frames: [{ id: "placar-1980", next: "Ver o jornal do dia" }, { id: "a-uniao-1980", color: true, next: "Ver o pôster em cores" }, { id: "placar-1980", color: true, next: "Ver o jornal do dia" }] },
   1998: { ground: "black", act: ["Puxar a ola"] },
-  2003: { ground: "white", act: ["Tentar subir", "Quase. Tente de novo"] },
-  2013: { ground: "red", act: ["Gritar campeão"], party: true },
-  2019: { ground: "black", act: ["Ver de novo"] },
-  2026: { ground: "red", act: ["Soltar o grito"], party: true },
+  2003: { ground: "red", frames: [{ id: "time-2003", next: "Ver em cores" }, { id: "time-2003", color: true, next: "Ver o time de 2004" }, { id: "time-2004", color: true, next: "Voltar a 2003" }] },
+  2013: { ground: "black", party: true, frames: [{ id: "taca-2013", next: "Gritar campeão" }, { id: "taca-2013", color: true, next: "Ver o beijo na taça" }, { id: "beijo-2013", color: true, next: "Ver os campeões" }, { id: "festa-2013", color: true, next: "Levantar de novo" }] },
+  2019: { ground: "white", frames: [{ id: "taca-2019", next: "Ver 2017" }, { id: "rafael-2017", color: true, next: "Ver 2018" }, { id: "nando-2018", color: true, next: "Ver 2019" }, { id: "taca-2019", color: true, next: "Ver 2017" }] },
+  2026: { ground: "red", party: true, frames: [{ id: "taca-2026", next: "Soltar o grito" }, { id: "taca-2026", color: true, next: "Ver a torcida" }, { id: "torcida-2026", color: true, next: "Ver Nenê" }, { id: "nene-10", color: true, next: "Levantar de novo" }] },
 };
+/** Os cartazes em que o botão para na última palavra, em vez de voltar à primeira. */
+const ENDS = [1955, 1973];
 const GROUND: Record<Ground, string> = { red: "bg-accent-fill text-white", black: "bg-paper text-white", white: "bg-[#f4f2ef] text-black" };
 
 const STOPS: (Moment | null)[] = [null, ...MOMENTS];
@@ -72,9 +82,9 @@ function starWindow(size: number, turn: number, x: number, y: number) {
   }).join()})`;
 }
 
-function Chapters({ first }: { first: boolean }) {
+function Chapters({ first, left }: { first: boolean; left: boolean }) {
   return (
-    <nav aria-label="Partes da história" className={cn("absolute inset-x-5 top-0 z-20 justify-between font-display text-sm font-bold wide:flex wide:inset-x-auto wide:right-[5vw] wide:top-2 wide:gap-7 flat:hidden xl:text-base", first ? "flex" : "hidden")}>
+    <nav aria-label="Partes da história" className={cn("absolute inset-x-5 top-0 z-20 justify-between font-display text-sm font-bold wide:flex wide:inset-x-auto wide:top-2 wide:gap-7 flat:hidden xl:text-base", left ? "wide:left-[4vw]" : "wide:right-[4vw]", first ? "flex" : "hidden")}>
       {SECTIONS.map((section) => (
         <a key={section.href} href={section.href} className="flex h-11 items-center underline decoration-transparent decoration-2 underline-offset-8 transition-colors hover:decoration-current">
           {section.label}
@@ -130,51 +140,84 @@ const TITLE = "text-balance font-display font-black leading-[1.02] tracking-tigh
 interface PosterProps {
   index: number;
   on: boolean;
+  /** Perto da vez: já dá para carregar as fotos. */
+  near: boolean;
   step: number;
   onAct: (index: number, step: number, el: Element) => void;
   onNext: () => void;
 }
 
 /** Um cartaz. Só se refaz quando chega, sai ou alguém mexe nele. */
-const Poster = memo(function Poster({ index, on, step, onAct, onNext }: PosterProps) {
+const Poster = memo(function Poster({ index, on, near, step, onAct, onNext }: PosterProps) {
   const moment = STOPS[index];
   const how = moment && HOW[moment.year];
   const ground = how?.ground ?? "black";
+  const frames = how?.frames;
   const won = moment && !moment.decade ? STATE_TITLES.indexOf(moment.year) + 1 : 0;
-  const games = moment?.art.kind === "score" ? moment.art.games : [];
-  const place = games[step % Math.max(1, games.length)]?.place;
-  const Art = moment ? ART[moment.year] : null;
-  const label = how?.act[step < how.act.length ? step : moment?.year === 1955 || moment?.year === 1973 || moment?.year === 2003 ? how.act.length - 1 : step % how.act.length];
+  const act = how?.act ?? [];
+  const label = frames ? frames[step % frames.length].next : act[moment && ENDS.includes(moment.year) ? Math.min(step, act.length - 1) : step % act.length];
+  /** As fotos ficam ora de um lado, ora do outro. */
+  const flipped = index % 2 === 0;
 
-  const buttons = moment ? (
+  const buttons = moment && (label || moment.link) ? (
     <div className="poster-line mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 wide:mt-6 wide:gap-x-7 flat:mt-2">
-      <button
-        type="button"
-        onClick={(event) => onAct(index, step, event.currentTarget)}
-        className={cn("btn h-11 px-4 text-[0.9375rem] transition-colors wide:h-13 wide:px-6 wide:text-base flat:h-9 flat:px-4 flat:text-sm", ground === "white" ? "bg-black text-white hover:bg-accent-deep" : ground === "red" ? "bg-white text-black hover:bg-black hover:text-white" : "bg-accent-deep text-white hover:bg-white hover:text-black")}
-      >
-        {label}
-      </button>
+      {label ? (
+        <button
+          type="button"
+          onClick={(event) => onAct(index, step, event.currentTarget)}
+          className={cn("btn h-11 px-4 text-[0.9375rem] transition-colors wide:h-13 wide:px-6 wide:text-base flat:h-9 flat:px-4 flat:text-sm", ground === "white" ? "bg-black text-white hover:bg-accent-deep" : ground === "red" ? "bg-white text-black hover:bg-black hover:text-white" : "bg-accent-deep text-white hover:bg-white hover:text-black")}
+        >
+          {label}
+        </button>
+      ) : null}
       {moment.link ? (
-        <Link href={moment.link.href} className="group inline-flex min-h-11 items-center gap-2 short:hidden flat:hidden font-display text-[0.9375rem] font-bold underline decoration-2 underline-offset-4 wide:text-base">
+        <Link href={moment.link.href} className="group inline-flex min-h-11 items-center gap-2 low:hidden flat:hidden font-display text-[0.9375rem] font-bold underline decoration-2 underline-offset-4 wide:text-base">
           {moment.link.label}
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
       ) : null}
     </div>
   ) : null;
-  const tag = won || place ? (
-    <p className="poster-line mt-2 flex flex-wrap items-center gap-x-3 font-display text-sm font-bold short:hidden wide:mt-4 wide:text-lg flat:hidden">
-      {won ? `${won}º título paraibano` : place}
-    </p>
+  const tag = won || moment?.game ? (
+    <p className="poster-line mt-2 font-display text-sm font-bold short:hidden wide:mt-4 wide:text-lg flat:hidden">{won ? `${won}º título paraibano` : moment?.game?.place}</p>
   ) : null;
+
+  /** O que enche o lado da imagem. Os três primeiros são fotos, de ponta a ponta. */
+  const art = !moment ? null : frames ? (
+    <>
+      <Photos frames={frames} step={step} />
+      <Credit id={frames[step % frames.length].id} className="absolute bottom-0 left-0 max-w-[92%]" />
+    </>
+  ) : moment.year === 1973 ? (
+    <>
+      <PaintStar step={step} onDone={() => onAct(index, step, document.querySelector('[data-art="1973"]')!)} />
+      <Credit id="estrela" className="pointer-events-none absolute bottom-0 left-0 max-w-[92%]" />
+    </>
+  ) : moment.year === 1955 ? (
+    <>
+      <div className="photo-box absolute inset-0 overflow-hidden">
+        <HistoryPhoto id="torcida-serie-c" sizes="(min-width: 640px) 60vw, 110vw" pan />
+      </div>
+      <div className="poster-art absolute inset-x-[6%] bottom-[16%] top-[6%]">
+        <Shout step={step} />
+      </div>
+      <Credit keep id="torcida-serie-c" className="absolute bottom-0 left-0 max-w-[92%]" />
+    </>
+  ) : (
+    <div className="poster-art poster-text absolute inset-x-5 bottom-0 top-5 wide:inset-x-[4vw] wide:inset-y-[8svh] flat:inset-y-3">
+      <div className="poster-lean h-full w-full">{moment.game ? <Board moment={moment} step={step} /> : <House moment={moment} step={step} />}</div>
+    </div>
+  );
 
   return (
     <article aria-hidden={!on} inert={!on} data-on={on} data-show={index === 0 ? "true" : undefined} className={cn("poster absolute inset-0", GROUND[ground])}>
-      <div className="voyage-ui poster-body relative flex flex-col pb-[5.75rem] wide:pb-32 flat:pb-16">
-        <Chapters first={!moment} />
+      <div className="voyage-ui relative flex flex-col pb-[4.5rem] wide:pb-24 flat:pb-14">
+        <Chapters first={!moment} left={flipped && !!moment && moment.year !== 1998} />
         {!moment ? (
           <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-5 text-center wide:px-[5vw]">
+            <div className="photo-box absolute inset-0 overflow-hidden opacity-40">
+              <HistoryPhoto id="torcida-2026" sizes="(min-width: 640px) 100vw, 170vw" alt="" />
+            </div>
             <Star fill="var(--color-accent-fill)" className="poster-first pointer-events-none absolute left-1/2 top-1/2 h-[min(118vw,74svh)] w-[min(118vw,74svh)] wide:h-[88svh] wide:w-[88svh]" />
             <h1 className="poster-line display-title relative text-[16.4vw] leading-[0.86] wide:whitespace-nowrap wide:text-[min(11.4vw,30vh)] flat:text-[16vh]">
               História <span className="block">do Belo.</span>
@@ -190,7 +233,7 @@ const Poster = memo(function Poster({ index, on, step, onAct, onNext }: PosterPr
           </div>
         ) : moment.year === 1998 ? (
           <>
-            <div className="px-5 pt-6 wide:grid wide:grid-cols-[auto_minmax(0,1fr)] wide:items-end wide:gap-[4vw] wide:px-[5vw] wide:pt-[9svh] flat:items-start flat:pt-3">
+            <div className="poster-text px-5 pt-6 wide:grid wide:grid-cols-[auto_minmax(0,1fr)] wide:items-end wide:gap-[4vw] wide:px-[5vw] wide:pt-[9svh] flat:items-start flat:pt-3">
               <div>
                 <p className="poster-line font-display text-lg font-black text-accent wide:text-2xl flat:text-base">1998</p>
                 <p className="poster-line display-title mt-1 text-[24vw] leading-[0.82] tabular-nums wide:mt-2 wide:text-[min(14vw,26svh)] flat:mt-1 flat:text-[20vh]">
@@ -203,22 +246,23 @@ const Poster = memo(function Poster({ index, on, step, onAct, onNext }: PosterPr
                 {buttons}
               </div>
             </div>
-            <div className="-mb-5 mt-4 min-h-0 flex-1 cursor-pointer wide:-mb-8 wide:mt-7 flat:-mb-2" onClick={(event) => onAct(index, step, event.currentTarget)}>
-              <Crowd step={step} />
+            <div className="relative mt-5 min-h-0 flex-1 cursor-pointer wide:mt-8 flat:mt-3" onClick={(event) => onAct(index, step, event.currentTarget)}>
+              {near ? <Crowd step={step} /> : null}
+              <Credit keep id="torcida-2026" className="absolute bottom-0 left-0 max-w-[92%]" />
             </div>
           </>
         ) : (
-          <div className={cn("flex min-h-0 flex-1 flex-col px-5 pt-5 wide:items-center wide:gap-[5vw] wide:px-[5vw] wide:pt-14 flat:pt-3", index % 2 ? "wide:flex-row-reverse" : "wide:flex-row")}>
+          <div className={cn("flex min-h-0 flex-1 flex-col", flipped ? "wide:flex-row-reverse" : "wide:flex-row")}>
             <div
               data-art={moment.year}
-              className={cn("poster-art min-h-0 flex-1 cursor-pointer wide:h-full wide:min-w-0", moment.year === 1973 && !step && "touch-none")}
+              className={cn("relative min-h-0 flex-1 wide:h-full wide:min-w-0", label && moment.year !== 1973 && "cursor-pointer", moment.year === 1973 && !step && "touch-none")}
               onClick={(event) => {
-                if (moment.year !== 1973) onAct(index, step, event.currentTarget);
+                if (label && moment.year !== 1973) onAct(index, step, event.currentTarget);
               }}
             >
-              <div className="poster-lean h-full w-full">{Art ? <Art moment={moment} step={step} onDone={() => onAct(index, step, document.querySelector('[data-art="1973"]')!)} /> : null}</div>
+              {near ? art : null}
             </div>
-            <div className="relative z-10 mt-4 shrink-0 wide:mt-0 wide:w-[38vw]">
+            <div className="poster-text relative z-10 shrink-0 px-5 pb-4 pt-4 wide:flex wide:w-[43vw] flat:w-[52vw] flat:px-[3vw] wide:flex-col wide:justify-center wide:px-[4vw] wide:pb-4 wide:pt-14 flat:py-2">
               <Year moment={moment} ground={ground} />
               {tag}
               <h2 className={cn("poster-line mt-2 wide:mt-4 flat:mt-1", TITLE)}>{moment.title}</h2>
@@ -325,7 +369,8 @@ export function Posters() {
     if (moment.year === 1973 && step) return;
     setSteps((all) => ({ ...all, [index]: step + 1 }));
     navigator.vibrate?.(20);
-    const { ground, party } = HOW[moment.year];
+    const { ground, party, frames } = HOW[moment.year];
+    if (frames && !frames[step % frames.length].next) return;
     if (moment.year === 1955) sound.goal(Math.min(4, step));
     else if (party) sound.win();
     else sound.kick();
@@ -343,7 +388,7 @@ export function Posters() {
   }
 
   return (
-    <section ref={track} aria-label="Linha do tempo" className="voyage relative">
+    <section ref={track} aria-label="Linha do tempo" className="voyage relative" style={{ "--stops": LAST } as React.CSSProperties}>
       <div
         ref={stage}
         className="voyage-stage sticky select-none overflow-hidden bg-paper"
@@ -354,7 +399,7 @@ export function Posters() {
         }}
       >
         {STOPS.map((_, i) => (
-          <Poster key={i} index={i} on={i === stop} step={steps[i] ?? 0} onAct={act} onNext={begin} />
+          <Poster key={i} index={i} on={i === stop} near={Math.abs(i - stop) < 2} step={steps[i] ?? 0} onAct={act} onNext={begin} />
         ))}
 
         <div className="voyage-ui pointer-events-none absolute inset-x-0 top-0">

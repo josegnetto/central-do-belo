@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Shirt, Star } from "@/components/historia/Shirt";
 import { IDOLS, type Idol } from "@/lib/historia/data";
+import { FACES } from "@/lib/historia/photos";
 import { burst, centerOf } from "@/lib/minigames/juice";
 import { addPoints } from "@/lib/minigames/points";
 import { sound } from "@/lib/minigames/sound";
@@ -51,7 +52,14 @@ export function Card({ idol, index, glued, wait }: { idol: Idol; index: number; 
         <span aria-hidden={!glued} className={cn("sticker-side sticker-front flex flex-col overflow-hidden p-4 xl:p-5", TONES[idol.tone])}>
           <span className="display-title text-5xl leading-none xl:text-6xl">{idol.big}</span>
           <span className="mt-1 text-sm font-semibold leading-tight">{idol.bigLabel}</span>
-          <Shirt id={idol.shirt} className="my-1 min-h-0 w-full flex-1" />
+          {FACES[idol.id] ? (
+            <span className="relative -mx-4 my-2.5 block min-h-0 flex-1 xl:-mx-5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- já sai pronta */}
+              <img src={`/historia/rosto-${idol.id}.webp`} alt="" draggable={false} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
+            </span>
+          ) : (
+            <Shirt id={idol.shirt} className="my-1 min-h-0 w-full flex-1" />
+          )}
           <span className="block font-display text-xl font-black leading-[1.05]">{idol.name}</span>
           <span className="mt-0.5 block text-sm font-semibold">{idol.role}</span>
           <span className="mt-2 block text-sm leading-snug">{idol.story}</span>

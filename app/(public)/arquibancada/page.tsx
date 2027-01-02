@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Ballot } from "@/components/arquibancada/Ballot";
 import { Stand } from "@/components/arquibancada/Stand";
+import { HistoryPhoto } from "@/components/historia/HistoryPhoto";
 import { ClubNext } from "@/components/clube/ClubNext";
 import { FanBar } from "@/components/minigames/FanBar";
 import { PageHeader } from "@/components/public/PageHeader";
@@ -31,9 +32,15 @@ export default async function ArquibancadaPage() {
         {open ? (
           <Ballot key={open.id} poll={open} />
         ) : (
-          <div className="stripes border border-line px-5 py-14 text-center md:py-24">
-            <p className="display-title text-3xl text-ink md:text-5xl">A pergunta está a caminho</p>
-            <p className="mx-auto mt-3 max-w-md text-ink-soft">A próxima votação abre em breve. Volte daqui a pouco para dar o seu voto.</p>
+          <div>
+            <div className="h-[22rem] overflow-hidden md:h-[30rem]">
+              <HistoryPhoto id="torcida-2026" sizes="(min-width: 1152px) 1104px, 130vw" />
+            </div>
+            <div className="bg-accent-deep px-5 py-6 text-white md:flex md:items-end md:justify-between md:gap-10 md:px-9 md:py-8">
+              <p className="display-title text-3xl md:text-5xl">A pergunta está a caminho</p>
+              <p className="mt-2 max-w-sm leading-relaxed md:mt-0">A próxima votação abre em breve. Volte daqui a pouco para dar o seu voto.</p>
+            </div>
+            <p className="mt-2 text-xs text-muted">A torcida do Belo na final de 2026. Foto: João Neto/Botafogo-PB.</p>
           </div>
         )}
       </div>

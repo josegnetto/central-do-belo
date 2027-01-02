@@ -37,23 +37,13 @@ interface Side {
   goals: number;
 }
 
-export type MomentArt =
-  | { kind: "shirt"; shirt: ShirtId }
-  | { kind: "cup"; label: string; total: string }
-  | { kind: "score"; games: { place: string; home: Side; away: Side }[] }
-  | { kind: "crowd"; people: number }
-  | { kind: "shout" }
-  | { kind: "star" }
-  | { kind: "stadium" };
-
 export interface Moment {
   year: number;
   /** Quando a fonte só diz a década, o último número do ano vira estrela. */
   decade?: boolean;
   title: string;
   text: string;
-  art: MomentArt;
-  tone: "paper" | "red" | "black";
+  game?: { place: string; home: Side; away: Side };
   link?: { href: string; label: string };
 }
 
@@ -63,131 +53,78 @@ export const MOMENTS: Moment[] = [
   {
     year: 1931,
     title: "Tudo começou numa casa",
-    text: "Em 28 de setembro, um grupo de estudantes se reuniu na casa de Beraldo de Oliveira, de 18 anos, em João Pessoa. Saiu de lá com um time e um presidente: ele mesmo. O primeiro jogo foi 1 a 0 no Triunpho.",
-    art: { kind: "shirt", shirt: "1931" },
-    tone: "red",
-  },
-  {
-    year: 1932,
-    title: "A primeira taça",
-    text: "O time de amigos entrou na Liga Suburbana, com equipes de João Pessoa, Santa Rita e Barreiras, hoje Bayeux. Na primeira tentativa, foi campeão.",
-    art: { kind: "cup", label: "Campeonato Suburbano", total: "1ª taça" },
-    tone: "paper",
+    text: "Em 28 de setembro, um grupo de estudantes se reuniu na casa de Beraldo de Oliveira, de 18 anos, em João Pessoa. Saiu de lá com um time e um presidente: ele mesmo. Um ano depois veio a primeira taça, a da Liga Suburbana.",
   },
   {
     year: 1936,
     title: "O dono da Paraíba",
-    text: "O empresário Antônio Tourinho assumiu o futebol e montou o primeiro time campeão paraibano do clube. Vieram logo três seguidos: 1936, 1937 e 1938.",
-    art: { kind: "cup", label: "Campeonato Paraibano", total: "1º título" },
-    tone: "red",
-  },
-  {
-    year: 1937,
-    title: "O vermelho chega para ficar",
-    text: "Tourinho queria o Belo parecido com o Santa Cruz do Recife. Beraldo, o fundador, era contra e já tinha deixado o clube. As três cores viraram oficiais.",
-    art: { kind: "shirt", shirt: "1937" },
-    tone: "paper",
+    text: "O empresário Antônio Tourinho assumiu o futebol, montou o time do primeiro estadual do clube e pôs o vermelho na camisa. Vieram logo três títulos seguidos: 1936, 1937 e 1938.",
   },
   {
     year: 1944,
     title: "A volta, de estrela no peito",
     text: "Brigado com a liga, o clube ficou fora dos estaduais de 1942 e 1943. Voltou de branco, com uma estrela preta. E voltou campeão.",
-    art: { kind: "shirt", shirt: "1944" },
-    tone: "red",
   },
   {
     year: 1951,
     title: "Um argentino em João Pessoa",
     text: "Em 13 de dezembro, o Vélez Sarsfield veio ao Estádio 1º de Maio para o primeiro jogo internacional do Belo. Perdeu-se por pouco, e a cidade viu futebol de fora.",
-    art: {
-      kind: "score",
-      games: [{ place: "Estádio 1º de Maio, João Pessoa", home: { ...BELO, goals: 2 }, away: { name: "Vélez Sarsfield", short: "VEL", goals: 3 } }],
-    },
-    tone: "black",
+    game: { place: "Estádio 1º de Maio, João Pessoa", home: { ...BELO, goals: 2 }, away: { name: "Vélez Sarsfield", short: "VEL", goals: 3 } },
   },
   {
     year: 1955,
     decade: true,
     title: "Por que “Belo”?",
     text: "Conta o clube que, nos anos 50, o ex-jogador e ex-presidente Tonico gritou tanto que um gol tinha sido lindo e belo que o estádio começou a repetir. O apelido nunca mais saiu.",
-    art: { kind: "shout" },
-    tone: "red",
   },
   {
     year: 1970,
     title: "Tricampeão e maior do estado",
     text: "Com o tri de 1968, 1969 e 1970, o Belo chegou a 15 estaduais e passou o Cabo Branco como maior campeão da Paraíba. É o time de Chico Matemático e do goleiro Fernando.",
-    art: { kind: "cup", label: "Campeonato Paraibano", total: "15 títulos" },
-    tone: "paper",
   },
   {
     year: 1973,
     decade: true,
     title: "Pinte a estrela",
     text: "O clube usava o mesmo escudo do Botafogo do Rio. Nos anos 70, Ivan Thomaz propôs uma mudança simples: pintar a estrela de vermelho, a cor da bandeira da Paraíba.",
-    art: { kind: "star" },
-    tone: "paper",
   },
   {
     year: 1975,
     title: "Nasce o Almeidão",
     text: "Abriu em 9 de março com outro nome, Satyrão, num jogo contra o Botafogo do Rio. Em junho, virou José Américo de Almeida Filho: o Américo Filho, campeão paraibano pelo Belo em 1938 e depois presidente.",
-    art: { kind: "stadium" },
-    tone: "black",
     link: { href: "/calendario", label: "Próximos jogos" },
   },
   {
     year: 1980,
     title: "O matador de tricampeões",
     text: "No mesmo Brasileirão, o Belo venceu o Flamengo de Zico no Maracanã e o Inter de Falcão no Almeidão, os dois tricampeões do Brasil. A revista Placar deu o apelido. Foi a melhor campanha do clube na elite: 20º.",
-    art: {
-      kind: "score",
-      games: [
-        { place: "Maracanã", home: { name: "Flamengo", short: "FLA", crest: "/escudos/flamengo.png", goals: 1 }, away: { ...BELO, goals: 2 } },
-        { place: "Almeidão", home: { ...BELO, goals: 2 }, away: { name: "Internacional", short: "INT", crest: "/escudos/internacional.png", goals: 1 } },
-      ],
-    },
-    tone: "red",
     link: { href: "/minigames/escalacao-historica", label: "Monte o time de 1980" },
   },
   {
     year: 1998,
     title: "O maior público da Paraíba",
     text: "Fazia dez anos que o Belo não era campeão. Contra o Campinense, 44.268 pessoas foram ao Almeidão. Ninguém no estado juntou tanta gente num estádio.",
-    art: { kind: "crowd", people: 44268 },
-    tone: "black",
   },
   {
     year: 2003,
     title: "Por um lugar",
     text: "Campeão paraibano, o Belo foi longe também na Série C: terminou em terceiro. Só dois subiam. Depois vieram as dívidas e, entre 2007 e 2012, nenhum campeonato nacional.",
-    art: { kind: "cup", label: "Série C do Brasileiro", total: "3º lugar" },
-    tone: "paper",
   },
   {
     year: 2013,
     title: "Campeão do Brasil",
     text: "Dez anos depois, tudo de uma vez: o estadual, com 3 a 1 no Treze na casa dele, e a Série D, com 2 a 0 no Juventude no Almeidão. É o primeiro título nacional de um clube da Paraíba.",
-    art: {
-      kind: "score",
-      games: [{ place: "Almeidão, final da Série D", home: { ...BELO, goals: 2 }, away: { name: "Juventude", short: "JUV", crest: "/escudos/juventude.png", goals: 0 } }],
-    },
-    tone: "red",
     link: { href: "/minigames/escalacao-historica", label: "Monte o time de 2013" },
   },
   {
     year: 2019,
     title: "Tri de novo, e quase o Nordeste",
     text: "Campeão paraibano em 2017, 2018 e 2019, o Belo ainda chegou à final da Copa do Nordeste. Parou no Fortaleza, com o Almeidão cheio.",
-    art: { kind: "cup", label: "Campeonato Paraibano", total: "Tricampeão" },
-    tone: "paper",
   },
   {
     year: 2026,
     title: "O grito que faltava",
     text: "Foram sete anos de espera. Com Nenê em campo e Lisca no banco, o Belo fez 2 a 1 no Sousa fora, segurou o empate no Almeidão e levantou o 31º.",
-    art: { kind: "cup", label: "Campeonato Paraibano", total: "31º título" },
-    tone: "red",
     link: { href: "/estatisticas", label: "Os números desse time" },
   },
 ];
