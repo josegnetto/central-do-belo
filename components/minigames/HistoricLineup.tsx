@@ -9,6 +9,9 @@ import { Confetti } from "@/components/minigames/Confetti";
 import { ShareResult } from "@/components/minigames/ShareResult";
 import { FORMATIONS, compactName, nameRoom } from "@/lib/football/lineup";
 import { HISTORIC_MATCHES, MISSING, MISTAKES, type HistoricMatch } from "@/lib/minigames/historicos";
+import { burst, centerOf, flyText, shake } from "@/lib/minigames/juice";
+import { addPoints } from "@/lib/minigames/points";
+import { sound } from "@/lib/minigames/sound";
 import { dice, hash, shuffle } from "@/lib/minigames/random";
 import { save, useSaved } from "@/lib/minigames/store";
 import { plural } from "@/components/estatisticas/parts";
@@ -111,6 +114,8 @@ function Board({ match, round, onAgain, onNext, onDone }: {
   const { missing, options } = useMemo(() => setUp(match, round), [match, round]);
   const [found, setFound] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string[]>([]);
+  /** Acertos seguidos. */
+  const [run, setRun] = useState(0);
   const pitch = useRef<HTMLDivElement>(null);
   const flight = useRef<{ name: string; from: DOMRect } | null>(null);
 
@@ -139,13 +144,28 @@ function Board({ match, round, onAgain, onNext, onDone }: {
     if (over || found.includes(name) || wrong.includes(name)) return;
     if (!missing.has(name)) {
       setWrong([...wrong, name]);
+      setRun(0);
+      sound.wrong();
+      shake(pitch.current, 10);
       navigator.vibrate?.([50, 40, 50]);
       return;
     }
     flight.current = { name, from: button.getBoundingClientRect() };
     setFound([...found, name]);
     navigator.vibrate?.(25);
-    if (found.length + 1 === missing.size) onDone(wrong.length);
+    const at = centerOf(button);
+    const complete = found.length + 1 === missing.size;
+    const points = 10 * Math.min(run + 1, 5) + (complete ? 50 - wrong.length * 10 : 0);
+    setRun(run + 1);
+    burst(at, 24 + run * 8);
+    flyText(at, `+${points}`);
+    addPoints(points);
+    if (complete) {
+      sound.win();
+      onDone(wrong.length);
+    } else {
+      sound.right(run);
+    }
   }
 
   return (
@@ -243,8 +263,9 @@ function Board({ match, round, onAgain, onNext, onDone }: {
       <>
         <div className="flex items-center justify-between gap-4 text-sm text-ink-soft">
           <p aria-live="polite">
-            Quem começou jogando? Falta{missing.size - found.length === 1 ? "" : "m"}{" "}
-            <strong className="text-ink">{missing.size - found.length}</strong>
+            {run >= 2 ? null : "Quem começou jogando? "}Falta{missing.size - found.length === 1 ? "" : "m"}{" "}
+            <strong key={found.length} className="tick inline-block text-ink">{missing.size - found.length}</strong>
+            {run >= 2 ? <span key={`r${run}`} className="spot-in ml-3 inline-block bg-hit px-2 py-0.5 font-display font-black text-black">{run} seguidos</span> : null}
           </p>
           <span className="flex gap-1.5" role="img" aria-label={`${wrong.length} de ${MISTAKES} erros`}>
             {Array.from({ length: MISTAKES }, (_, i) => (

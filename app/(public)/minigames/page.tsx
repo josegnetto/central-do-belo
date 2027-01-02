@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FanBar } from "@/components/minigames/FanBar";
 import { Posters } from "@/components/minigames/Posters";
 import { PageHeader } from "@/components/public/PageHeader";
 import { getPool } from "@/lib/minigames/data";
@@ -21,7 +22,8 @@ export default async function MinigamesPage() {
         label="Minigames"
         description="Quatro jeitos de provar que você conhece o Belo. Sem cadastro: é abrir e jogar."
       />
-      <div className="mt-8 md:mt-12">
+      <FanBar className="mt-8 md:mt-10" />
+      <div className="mt-5 md:mt-6">
         <Posters pool={players} wide />
       </div>
     </div>

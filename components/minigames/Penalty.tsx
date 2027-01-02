@@ -5,6 +5,9 @@ import { RotateCcw } from "lucide-react";
 import { Confetti } from "@/components/minigames/Confetti";
 import { Ball, GOAL, Keeper, SPOT, Stadium } from "@/components/minigames/goal";
 import { ShareResult } from "@/components/minigames/ShareResult";
+import { burst, flyText, shake } from "@/lib/minigames/juice";
+import { addPoints } from "@/lib/minigames/points";
+import { sound } from "@/lib/minigames/sound";
 import { save, useSaved } from "@/lib/minigames/store";
 import { cn } from "@/lib/cn";
 
@@ -72,6 +75,8 @@ interface Shot {
   dive: Dive;
   /** 0 = em cheio; 1 = fraquinha. */
   weak: number;
+  /** Soltou no ponto exato. */
+  perfect: boolean;
   word: string;
 }
 
@@ -95,7 +100,7 @@ function shoot(aim: Point, ring: number, past: number[]): Shot {
   const stretch = outcome === "saved" ? Math.max(0, 1 - 9 / Math.max(gap.size, 1)) : 0;
   const leap = { ...dive, dx: dive.dx + gap.x * stretch, dy: dive.dy + gap.y * stretch };
   const words = WORDS[outcome];
-  return { to, outcome, dive: leap, weak, word: words[Math.floor(Math.random() * words.length)] };
+  return { to, outcome, dive: leap, weak, perfect: weak === 0 && wild === 0, word: words[Math.floor(Math.random() * words.length)] };
 }
 
 const ENDINGS = [
@@ -119,6 +124,7 @@ export function Penalty() {
   const frame = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const svg = useRef<SVGSVGElement>(null);
+  const field = useRef<HTMLDivElement>(null);
 
   useEffect(
     () => () => {
@@ -136,6 +142,12 @@ export function Penalty() {
     const x = ((event.clientX - box.left) / box.width) * 400;
     const y = ((event.clientY - box.top) / box.height) * 340;
     return { x: Math.min(346, Math.max(54, x)), y: Math.min(198, Math.max(88, y)) };
+  }
+
+  /** Um ponto do desenho, em lugar da tela. */
+  function onScreen({ x, y }: Point): Point {
+    const box = svg.current!.getBoundingClientRect();
+    return { x: box.left + (x / 400) * box.width, y: box.top + (y / 340) * box.height };
   }
 
   function charge(at: Point) {
@@ -161,6 +173,8 @@ export function Penalty() {
     zones.current = [...zones.current, zoneOf(at)];
     setShot(next);
     setStage("flying");
+    sound.kick();
+    if (next.perfect) flyText(onScreen(at), "Em cheio!", "#fff");
     const fly = 380 + next.weak * 320;
     timers.current = [
       setTimeout(() => {
@@ -168,6 +182,19 @@ export function Penalty() {
         const all = [...kicks, next.outcome];
         setKicks(all);
         navigator.vibrate?.(next.outcome === "goal" ? [30, 40, 90] : 50);
+        if (next.outcome === "goal") {
+          // Gols seguidos valem mais.
+          const run = all.length - 1 - all.findLastIndex((k) => k !== "goal");
+          const points = 10 + run * 10 + (next.perfect ? 10 : 0);
+          sound.goal(run - 1);
+          burst(onScreen(next.to), 40 + run * 14);
+          flyText(onScreen({ x: 200, y: 130 }), `+${points}`);
+          addPoints(points);
+          if (run > 1) setShot({ ...next, word: run === KICKS ? "Cinco!" : `${run} seguidos!` });
+        } else {
+          sound.wrong();
+        }
+        shake(field.current, next.outcome === "out" ? 4 : 10);
         const total = all.filter((k) => k === "goal").length;
         if (all.length === KICKS && total > best) save(SLUG, { best: total });
       }, fly),
@@ -208,7 +235,7 @@ export function Penalty() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
-      <div className="relative select-none overflow-hidden max-md:-mx-4 lg:w-[min(48rem,calc((100svh-17rem)*1.17))] lg:min-w-[30rem]">
+      <div ref={field} className="relative select-none overflow-hidden max-md:-mx-4 lg:w-[min(48rem,calc((100svh-17rem)*1.17))] lg:min-w-[30rem]">
         {over && goals === KICKS ? <Confetti /> : null}
         <div
           role="application"
@@ -267,7 +294,7 @@ export function Penalty() {
         {told ? (
           <p
             role="status"
-            className="spot-in display-title pointer-events-none absolute inset-x-0 bottom-[7%] text-center text-[clamp(2.5rem,12vw,5.5rem)] text-white"
+            className="spot-in display-title pointer-events-none absolute inset-x-0 bottom-[7%] text-center text-[clamp(2.25rem,10.5vw,5rem)] text-white"
           >
             {shot.word.slice(0, -1)}
             <span className="text-accent">!</span>
@@ -294,7 +321,7 @@ export function Penalty() {
                   kicks[i] === undefined
                     ? "bg-white/12"
                     : kicks[i] === "goal"
-                      ? "spot-in bg-accent"
+                      ? "spot-in bg-hit"
                       : "spot-in border-2 border-white/50",
                 )}
               />

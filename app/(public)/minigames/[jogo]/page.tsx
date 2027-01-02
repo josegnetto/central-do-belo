@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FanBar } from "@/components/minigames/FanBar";
 import { GuessPlayer } from "@/components/minigames/GuessPlayer";
 import { HistoricLineup } from "@/components/minigames/HistoricLineup";
 import { MoreOrLess } from "@/components/minigames/MoreOrLess";
@@ -43,7 +44,8 @@ export default async function MinigamePage({ params }: Props) {
         <p className="mt-1.5 text-sm text-muted md:mt-3 md:text-base">{game.how}</p>
       </header>
 
-      <div className="mt-4 md:mt-8">
+      <FanBar className="mt-3 md:mt-5" />
+      <div className="mt-4 md:mt-6">
         {game.slug === "penalti" ? (
           <Penalty />
         ) : game.slug === "escalacao-historica" ? (

@@ -1,16 +1,16 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import type { MinigameSlug, Saved } from "@/lib/minigames/games";
+import type { Saved } from "@/lib/minigames/games";
 
 /** O que a pessoa fez nos minigames fica só no aparelho dela. */
 
 const CHANGED = "cdb:minigames-mudou";
-const keyOf = (slug: MinigameSlug) => `cdb:minigames:${slug}`;
+const keyOf = (slug: keyof Saved) => `cdb:minigames:${slug}`;
 /** Sem armazenamento (navegação anônima), vale enquanto a página estiver aberta. */
 const memory = new Map<string, string>();
 
-function read(slug: MinigameSlug): string {
+function read(slug: keyof Saved): string {
   const key = keyOf(slug);
   try {
     return localStorage.getItem(key) ?? memory.get(key) ?? "";
@@ -19,7 +19,7 @@ function read(slug: MinigameSlug): string {
   }
 }
 
-export function save<S extends MinigameSlug>(slug: S, value: Saved[S]) {
+export function save<S extends keyof Saved>(slug: S, value: Saved[S]) {
   const raw = JSON.stringify(value);
   memory.set(keyOf(slug), raw);
   try {
@@ -39,21 +39,28 @@ function subscribe(callback: () => void) {
   };
 }
 
+/** O mesmo, fora de um componente. */
+export function load<S extends keyof Saved>(slug: S): Saved[S] | null {
+  return parse<S>(read(slug));
+}
+
+function parse<S extends keyof Saved>(raw: string): Saved[S] | null {
+  try {
+    const value = raw ? (JSON.parse(raw) as unknown) : null;
+    return value && typeof value === "object" ? (value as Saved[S]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** O que está guardado; null se não há nada, ou enquanto o navegador não assumiu a página. */
-export function useSaved<S extends MinigameSlug>(slug: S): Saved[S] | null {
+export function useSaved<S extends keyof Saved>(slug: S): Saved[S] | null {
   const raw = useSyncExternalStore(
     subscribe,
     () => read(slug),
     () => "",
   );
-  return useMemo(() => {
-    try {
-      const value = raw ? (JSON.parse(raw) as unknown) : null;
-      return value && typeof value === "object" ? (value as Saved[S]) : null;
-    } catch {
-      return null;
-    }
-  }, [raw]);
+  return useMemo(() => parse<S>(raw), [raw]);
 }
 
 const DAY = 86_400_000;

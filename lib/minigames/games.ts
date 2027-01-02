@@ -3,29 +3,29 @@ export const MINIGAMES = [
   {
     slug: "quem-e-o-jogador",
     title: "Quem é o jogador?",
-    teaser: "Um rosto escondido por dia. Você tem 5 chances.",
-    how: "Chute um nome. A cada erro a foto fica mais nítida e você ganha uma pista.",
-    seo: "Descubra o jogador do Botafogo-PB escondido na foto de hoje. Um por dia, igual para todo mundo, em até 5 chances.",
+    teaser: "Um rosto escondido por dia. Dá para jogar sem conhecer o elenco.",
+    how: "Descubra de quem é o rosto. Cada erro mostra mais.",
+    seo: "Descubra o jogador do Botafogo-PB escondido na foto de hoje. Um por dia, igual para todo mundo, em até 3 chances.",
   },
   {
     slug: "penalti",
     title: "Pênalti",
     teaser: "Cinco cobranças. O goleiro aprende o seu canto.",
-    how: "Segure o dedo no canto do gol e solte quando o anel encostar no alvo.",
+    how: "Segure no canto do gol e solte com o anel no alvo.",
     seo: "Bata cinco pênaltis pelo Botafogo-PB: escolha o canto, acerte a força e engane o goleiro.",
   },
   {
     slug: "mais-ou-menos",
     title: "Mais ou menos",
-    teaser: "Dois jogadores, um número. Errou, acabou.",
-    how: "Toque em quem tem o número maior. Cada acerto soma um. Errou, acabou.",
+    teaser: "Dois jogadores, um número e três vidas.",
+    how: "Toque em quem tem o número maior.",
     seo: "Quem tem mais gols, jogos ou minutos pelo Botafogo-PB? Acerte em sequência e bata o seu recorde.",
   },
   {
     slug: "escalacao-historica",
     title: "Escalação histórica",
     teaser: "Jogos que marcaram o Belo, com seis nomes faltando.",
-    how: "Toque em quem começou jogando nesse dia. Com três erros, acabou.",
+    how: "Toque em quem começou jogando nesse dia.",
     seo: "Complete o time do Botafogo-PB em jogos marcantes: Maracanã em 1980, o título da Série D de 2013 e outros.",
   },
 ] as const;
@@ -54,4 +54,7 @@ export interface Saved {
   "mais-ou-menos": { best: number };
   /** Jogo completado → com quantos erros, na melhor vez. */
   "escalacao-historica": Record<string, number>;
+  /** Pontos somados em todos os jogos: dão o nível de torcedor. */
+  pontos: { total: number };
+  som: { off: boolean };
 }
